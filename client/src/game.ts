@@ -995,9 +995,10 @@ export class NeonHockeyGame {
     c.arc(ARENA_W / 2, ARENA_H / 2, 75, 0, Math.PI * 2);
     c.stroke();
 
-    // Sol (Cyan) ve Sağ (Magenta) çerçeve
+    // Sol (Cyan) ve Sağ (Magenta) çerçeve veya seçili çerçeve rengi
+    const borderCol = localStorage.getItem('neon_border_color') || 'cyber';
     c.lineWidth = 5;
-    c.strokeStyle = '#22d3ee';
+    c.strokeStyle = borderCol === 'cyber' ? '#22d3ee' : borderCol;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 12);
     c.lineTo(12, 12);
@@ -1007,7 +1008,7 @@ export class NeonHockeyGame {
     c.lineTo(ARENA_W / 2, ARENA_H - 12);
     c.stroke();
 
-    c.strokeStyle = '#f472b6';
+    c.strokeStyle = borderCol === 'cyber' ? '#f472b6' : borderCol;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 12);
     c.lineTo(ARENA_W - 12, 12);
@@ -1027,7 +1028,7 @@ export class NeonHockeyGame {
       c.stroke();
     }
     if (this.p2.shieldTimer > 0) {
-      c.strokeStyle = '#f472b6';
+      c.strokeStyle = borderCol === 'cyber' ? '#f472b6' : borderCol;
       c.lineWidth = 6;
       c.beginPath();
       c.moveTo(ARENA_W - 14, GOAL_TOP);
@@ -1136,6 +1137,16 @@ export class NeonHockeyGame {
       }
     }
 
+    const puckPalettes: Record<string, { fill: string; shadow: string; rgb: string }> = {
+      gold: { fill: '#fbbf24', shadow: '#f97316', rgb: '251, 191, 36' },
+      ice: { fill: '#38bdf8', shadow: '#0284c7', rgb: '56, 189, 248' },
+      fire: { fill: '#ef4444', shadow: '#f97316', rgb: '239, 68, 68' },
+      emerald: { fill: '#4ade80', shadow: '#16a34a', rgb: '74, 222, 128' },
+      purple: { fill: '#c084fc', shadow: '#9333ea', rgb: '192, 132, 252' },
+      classic: { fill: '#ffffff', shadow: '#94a3b8', rgb: '255, 255, 255' },
+    };
+    const puckPal = puckPalettes[localStorage.getItem('neon_puck') || 'gold'] || puckPalettes.gold;
+
     // Diskler + Akıcı Gradient Işık Şeridi (Motion Trail)
     for (const puck of this.pucks) {
       if (puck.trail.length > 1) {
@@ -1152,7 +1163,7 @@ export class NeonHockeyGame {
                 ? `rgba(168, 85, 247, ${ratio * 0.65})`
                 : this.trailStyle === 'rainbow'
                   ? `hsla(${(i * 28 + performance.now() * 0.2) % 360}, 90%, 60%, ${ratio * 0.65})`
-                  : `rgba(251, 146, 60, ${ratio * 0.55})`;
+                  : `rgba(${puckPal.rgb}, ${ratio * 0.55})`;
           c.strokeStyle = trailColor;
           c.lineWidth = puck.radius * 1.7 * ratio;
           c.beginPath();
@@ -1162,8 +1173,8 @@ export class NeonHockeyGame {
         }
         c.restore();
       }
-      c.fillStyle = '#fbbf24';
-      c.shadowColor = '#f97316';
+      c.fillStyle = puckPal.fill;
+      c.shadowColor = puckPal.shadow;
       c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
       c.beginPath();
       c.arc(puck.x, puck.y, puck.radius, 0, Math.PI * 2);
