@@ -159,8 +159,11 @@ export class NeonHockeyGame {
   public setDemoMode(demo: boolean): void {
     this.demoMode = demo;
     if (demo) {
-      this.paused = false;
+      this.paused = true;
       this.countdownTimer = 0;
+      this.ctx.clearRect(0, 0, ARENA_W, ARENA_H);
+    } else {
+      this.paused = false;
     }
   }
 
