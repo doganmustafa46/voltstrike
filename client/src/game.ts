@@ -171,6 +171,9 @@ export class NeonHockeyGame {
     this.ctx = ctx;
     this.canvas.width = ARENA_W;
     this.canvas.height = ARENA_H;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.canvas.width = ARENA_W * dpr;
+    this.canvas.height = ARENA_H * dpr;
     this.staticArenaCanvas = document.createElement('canvas');
     this.staticArenaCanvas.width = ARENA_W;
     this.staticArenaCanvas.height = ARENA_H;
@@ -956,6 +959,8 @@ export class NeonHockeyGame {
 
   public render(): void {
     const c = this.ctx;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save();
     if (this.shakeTimer > 0) {
       c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
