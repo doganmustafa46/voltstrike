@@ -233,6 +233,10 @@ app.innerHTML = `
     <div class="overlay hidden" id="pause-overlay">
       <div class="modal-card">
         <div class="modal-title">DURAKLATILDI</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+          <button type="button" class="secondary-btn" id="btn-pause-mute" style="font-size:11px;padding:6px;">🔊 Ses: Açık</button>
+          <button type="button" class="secondary-btn" id="btn-pause-bgm" style="font-size:11px;padding:6px;">🎵 Müzik: Açık</button>
+        </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
         <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
         <button type="button" class="secondary-btn" id="btn-lobby-pause">Ana Menü</button>
@@ -505,6 +509,7 @@ const startMatch = () => {
 };
 
 document.getElementById('btn-start')!.addEventListener('click', () => {
+  canvas.style.visibility = 'visible';
   config.mode = 'ai';
   sound.setGameActive(true);
   document.body.classList.add('in-match');
@@ -527,6 +532,7 @@ const togglePause = () => {
     else net.resumeMatch();
     return;
   }
+  sound.setGameActive(!next);
   game.setPaused(next);
   pauseOverlay.classList.toggle('hidden', !next);
 };
@@ -538,6 +544,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 const backToLobby = (isOpponentLeft = false) => {
+  canvas.style.visibility = 'hidden';
   const wasInOnlineMatch =
     !isOpponentLeft &&
     String(config.mode).includes('online') &&
@@ -1588,4 +1595,23 @@ btnMatchChatSend?.addEventListener('click', () => {
   if (!txt) return;
   net.sendChat(txt, localStorage.getItem('neon_name') || 'Oyuncu');
   if (matchChatInput) matchChatInput.value = '';
+});
+
+canvas.style.visibility = 'hidden';
+const btnPauseMute = document.getElementById('btn-pause-mute') as HTMLButtonElement | null;
+const btnPauseBgm = document.getElementById('btn-pause-bgm') as HTMLButtonElement | null;
+const syncPauseAudioLabels = () => {
+  if (btnPauseMute) btnPauseMute.textContent = sound.isMuted() ? '🔇 Ses: Kapalı' : '🔊 Ses: Açık';
+  if (btnPauseBgm) btnPauseBgm.textContent = localStorage.getItem('neon_bgm') === '0' ? '🎵 Müzik: Kapalı' : '🎵 Müzik: Açık';
+};
+syncPauseAudioLabels();
+btnPauseMute?.addEventListener('click', () => {
+  sound.setMuted(!sound.isMuted());
+  syncPauseAudioLabels();
+});
+btnPauseBgm?.addEventListener('click', () => {
+  const nextOff = localStorage.getItem('neon_bgm') !== '0';
+  localStorage.setItem('neon_bgm', nextOff ? '0' : '1');
+  sound.setMusicEnabled(!nextOff);
+  syncPauseAudioLabels();
 });
