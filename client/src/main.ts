@@ -1,0 +1,1430 @@
+import './style.css';
+import { SoundEngine } from './audio';
+import { NeonHockeyGame } from './game';
+import { NetClient, type OnlinePlayer, type PublicRoom, type PublicTournament, type RoomState, type TournamentState } from './net';
+import type { AiDifficulty, ArenaTheme, GameConfig, GameMode } from './types';
+
+const app = document.getElementById('app')!;
+app.innerHTML = `
+  <div class="game-shell">
+    <div class="scoreboard-bar">
+      <span class="score-p1" id="label-p1">PLAYER 1</span>
+      <span class="score-digits" id="score-digits">[ 00 - 00 ]</span>
+      <span class="score-p2" id="label-p2">AI BOT</span>
+      <span class="match-timer" id="match-timer">02:00</span>
+    </div>
+
+    <div class="top-controls" style="gap:6px;right:12px;">
+      <button type="button" class="icon-btn" id="btn-mute" title="Ses">🔊</button>
+      <button type="button" class="icon-btn" id="btn-music" title="Müzik">🎵</button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="Tam Ekran">⛶</button>
+      <button type="button" class="icon-btn" id="btn-pause" title="Duraklat">⏸</button>
+    </div>
+
+    <canvas id="arena"></canvas>
+    <div id="announcer-banner" class="hidden" style="display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid #fbbf24;color:#fbbf24;font-weight:900;font-size:14px;letter-spacing:1px;z-index:40;pointer-events:none;box-shadow:0 0 18px rgba(251,191,36,0.4);"></div>
+
+    <!-- Ana Menü / Çevrimiçi Lobi -->
+    <div class="overlay" id="lobby-overlay">
+      <div class="modal-card" style="width:min(1040px,96vw);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;gap:12px;">
+        <!-- 1. Tek Satır Üst Navigasyon -->
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div class="modal-title" style="font-size:20px;letter-spacing:1.5px;text-shadow:0 0 14px rgba(34,211,238,0.75);">⚡ <span style="color:#22d3ee;">VOLT</span><span style="color:#f472b6;">STRIKE</span> <span style="font-size:11px;color:#4ade80;text-shadow:none;">v1.1</span></div>
+          <div class="btn-row" id="main-nav-group" style="gap:6px;">
+            <button type="button" class="seg-btn active" data-nav="play" style="padding:6px 14px;font-size:12px;">Oyna</button>
+            <button type="button" class="seg-btn" data-nav="rooms" style="padding:6px 14px;font-size:12px;">Odalar</button>
+            <button type="button" class="seg-btn" data-nav="tournaments" style="padding:6px 14px;font-size:12px;">Turnuva</button>
+            <button type="button" class="seg-btn" data-nav="upgrade" style="padding:6px 14px;font-size:12px;">Geliştir</button>
+            <button type="button" class="seg-btn" data-nav="profile" style="padding:6px 14px;font-size:12px;">Profil</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:110px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
+            <span id="online-count" style="font-size:11px;color:#4ade80;font-weight:700;">0 Çevrimiçi</span>
+            <div id="net-ping" style="font-size:11px;color:#94a3b8;">Bağlanıyor...</div>
+          </div>
+        </div>
+
+        <!-- 2. OYNA ANA EKRANI (3 Büyük Cam Efektli Kart) -->
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+            <!-- Kart 1: Hızlı Maç -->
+            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(34,211,238,0.3);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+              <div>
+                <div style="font-size:16px;font-weight:900;color:#22d3ee;">⚡ Hızlı Maç</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Tek kişilik AI veya aynı ekranda 2 kişilik</div>
+              </div>
+              <div class="btn-row" id="mode-group">
+                <button type="button" class="seg-btn active" data-mode="ai" style="flex:1;">Tek Kişilik (AI)</button>
+                <button type="button" class="seg-btn" data-mode="local2p" style="flex:1;">2 Kişilik</button>
+              </div>
+              <button type="button" class="primary-btn" id="btn-start" style="padding:12px;font-size:14px;">HEMEN OYNA</button>
+            </div>
+
+            <!-- Kart 2: Çevrimiçi Maç -->
+            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(244,114,182,0.3);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+              <div>
+                <div style="font-size:16px;font-weight:900;color:#f472b6;">🌐 Çevrimiçi Maç</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Anında eşleş, oda kur veya kodla katıl</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="secondary-btn" id="btn-quick-online" style="flex:1;border-color:#22d3ee;color:#22d3ee;font-size:11px;">⚡ Hızlı Eşleş</button>
+                <button type="button" class="secondary-btn" id="btn-create-online" style="flex:1;font-size:11px;">+ Oda Oluştur</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="join-code-input" maxlength="6" placeholder="Oda Kodu" style="flex:1;padding:7px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;text-transform:uppercase;font-size:12px;" />
+                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:7px 12px;font-size:12px;">Katıl</button>
+              </div>
+            </div>
+
+            <!-- Kart 3: Turnuva / Lig -->
+            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(251,191,36,0.35);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+              <div>
+                <div style="font-size:16px;font-weight:900;color:#fbbf24;">🏆 Turnuva / Lig</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Round-Robin: +3G / +1B / 0M / -3Ç</div>
+              </div>
+              <button type="button" class="secondary-btn" id="btn-create-tournament" style="border-color:#fbbf24;color:#fbbf24;padding:10px;">🏆 + Turnuva Kur</button>
+              <button type="button" class="secondary-btn" id="btn-open-tournaments" style="font-size:11px;">Açık Turnuvaları Gör</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:center;">
+            <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:6px 18px;font-size:12px;">⚙️ Arena & Görünüm Ayarları</button>
+          </div>
+
+          <!-- 3. Kompakt Alt Bilgi Şeridi -->
+          <div id="compact-info-strip" style="padding:8px 14px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1;">
+            <span>🎯 Günlük Görev: 1 Maç Kazan</span>
+            <span>⚡ Rekor: <b id="strip-max-kmh">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b></span>
+            <span>❄️ Sonraki Ödül: Buz İzi (${Math.min(3, Number(localStorage.getItem('neon_wins') || 0))}/3)</span>
+          </div>
+        </div>
+
+        <!-- Odalar & Çevrimiçi Oyuncular Tam Ekran Sekmesi -->
+        <div id="nav-rooms-view" class="hidden" style="display:none;grid-template-columns:1fr 320px;gap:14px;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="field-label">Açık Odalar</div>
+              <div class="btn-row" id="room-filter-group">
+                <button type="button" class="seg-btn active" data-filter="all" style="padding:4px 8px;font-size:11px;">Tümü</button>
+                <button type="button" class="seg-btn" data-filter="waiting" style="padding:4px 8px;font-size:11px;">Bekliyor</button>
+                <button type="button" class="seg-btn" data-filter="playing" style="padding:4px 8px;font-size:11px;">Oynanıyor</button>
+              </div>
+            </div>
+            <div id="online-rooms-list" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="field-label">Çevrimiçi Oyuncular</div>
+            <div id="online-players-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- Turnuva Tam Ekran Sekmesi -->
+        <div id="nav-tournaments-view" class="hidden" style="display:none;grid-template-columns:1fr 1fr;gap:14px;">
+          <div id="online-tournaments-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+          <div id="online-standings-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+        </div>
+
+        <!-- Geliştir & Profil Sekmeleri -->
+        <div id="ltab-upgrade" class="hidden" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.7);padding:14px;border-radius:12px;font-size:12px;"></div>
+        <div id="ltab-profile" class="hidden" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.7);padding:14px;border-radius:12px;font-size:12px;">
+          <div id="profile-stats"></div>
+          <div id="trail-group" class="btn-row"></div>
+          <div id="daily-quests"></div>
+        </div>
+
+        <!-- Arena & Görünüm Ayarları Modalı -->
+        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.8);z-index:60;align-items:center;justify-content:center;">
+          <div class="modal-card" style="width:min(420px,92vw);gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="modal-title" style="font-size:16px;">⚙️ Arena & Görünüm Ayarları</div>
+              <button type="button" class="secondary-btn" id="btn-close-settings" style="padding:4px 10px;">✕</button>
+            </div>
+            <div id="ai-diff-wrap">
+              <div class="field-label">AI Zorluk & Karakter</div>
+              <div class="btn-row" id="diff-group">
+                <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
+                <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
+                <button type="button" class="seg-btn" data-diff="hard">Zor</button>
+              </div>
+              <div class="btn-row" id="persona-group" style="margin-top:4px;">
+                <button type="button" class="seg-btn" data-persona="wall" style="font-size:10px;padding:4px 6px;">🧊 Duvar</button>
+                <button type="button" class="seg-btn" data-persona="bolt" style="font-size:10px;padding:4px 6px;">⚡ Şimşek</button>
+                <button type="button" class="seg-btn active" data-persona="tactician" style="font-size:10px;padding:4px 6px;">🧠 Taktikçi</button>
+              </div>
+            </div>
+            <div class="field-label">Raket Rengi</div>
+            <div class="btn-row" id="color-group">
+              <button type="button" class="seg-btn active" data-color="#22d3ee">Cyan</button>
+              <button type="button" class="seg-btn" data-color="#f472b6">Magenta</button>
+              <button type="button" class="seg-btn" data-color="#fbbf24">Altın</button>
+              <button type="button" class="seg-btn" data-color="#4ade80">Yeşil</button>
+            </div>
+            <div class="field-label">Tema & Arena Düzeni</div>
+            <div class="btn-row" id="theme-group">
+              <button type="button" class="seg-btn active" data-theme="classic">Klasik</button>
+              <button type="button" class="seg-btn" data-theme="cyber">Cyber</button>
+              <button type="button" class="seg-btn" data-theme="ice">Buz</button>
+            </div>
+            <div class="btn-row" id="layout-group">
+              <button type="button" class="seg-btn active" data-layout="classic" style="font-size:10px;padding:4px 6px;">Klasik Pro</button>
+              <button type="button" class="seg-btn" data-layout="portal" style="font-size:10px;padding:4px 6px;">Portal Arena</button>
+              <button type="button" class="seg-btn" data-layout="barrier" style="font-size:10px;padding:4px 6px;">Bariyer Arena</button>
+            </div>
+            <div class="field-label">Bitiş Koşulu & Saha Deseni</div>
+            <div style="display:flex;gap:6px;">
+              <select id="set-end-cond" style="flex:1;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.18);font-size:11px;">
+                <option value="time-90">Süre: 90 sn</option>
+                <option value="time-60">Süre: 1 dk</option>
+                <option value="time-120">Süre: 2 dk</option>
+                <option value="time-180">Süre: 3 dk</option>
+                <option value="score-5">Skor: 5 Gol</option>
+                <option value="score-7">Skor: 7 Gol</option>
+                <option value="score-10">Skor: 10 Gol</option>
+              </select>
+              <select id="set-puck-style" style="flex:1;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.18);font-size:11px;">
+                <option value="neon">Klasik Neon Disk</option>
+                <option value="soccer">Futbol Topu</option>
+                <option value="fire">Ateş Çekirdeği</option>
+                <option value="ice">Buz Kristali</option>
+                <option value="gold">Altın Disk</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#cbd5e1;cursor:pointer;">
+              <input type="checkbox" id="set-crowd" checked /> 🏟️ Taraftar Atmosferi & Konfeti
+            </label>
+            <div style="display:flex;gap:12px;font-size:11px;color:#cbd5e1;">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-sfx" checked /> 🔊 Ses Efektleri</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-bgm" /> 🎵 Müzik</label>
+            </div>
+            <button type="button" class="primary-btn" id="btn-save-settings" style="padding:8px;font-size:12px;">💾 Ayarları Kaydet</button>
+          </div>
+        </div>
+
+        <!-- Oda İçi Bekleme Ekranı -->
+        <div id="waiting-room-view" class="hidden" style="display:none;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button type="button" class="secondary-btn" id="btn-leave-online">← Çık</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-weight:900;font-size:18px;padding:4px 10px;background:#0f172a;border-radius:8px;border:1px solid #22d3ee;">#<span id="online-room-code" style="color:#22d3ee;">------</span></span>
+              <button type="button" class="secondary-btn" id="btn-copy-code" style="padding:5px 10px;font-size:12px;">📋 Kodu Kopyala</button>
+              <button type="button" class="secondary-btn" id="btn-copy-invite" style="padding:5px 10px;font-size:12px;">🔗 Davet Linki Kopyala</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 280px;gap:12px;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="field-label">Oyuncular & İzleyiciler</div>
+              <div id="online-slots" style="display:flex;flex-direction:column;gap:6px;"></div>
+              <button type="button" class="primary-btn" id="btn-start-online">AI ile Doldur & Maçı Başlat</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="field-label">Canlı Sohbet</div>
+              <div id="online-chat-log" style="height:150px;overflow-y:auto;background:#050814;padding:8px;border-radius:8px;font-size:12px;"></div>
+              <div style="display:flex;gap:6px;">
+                <input id="online-chat-input" placeholder="Mesaj..." style="flex:1;padding:6px;border-radius:6px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;" />
+                <button type="button" class="secondary-btn" id="btn-send-online-chat" style="padding:6px 10px;">Gönder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-hint" id="controls-hint">
+          🖱️ Fare veya W/A/S/D: Hareket • ⚡ Space/Sol Tık: Smash • 😊 1-4: Tepki
+        </div>
+      </div>
+    </div>
+
+    <!-- Duraklat Menüsü -->
+    <div class="overlay hidden" id="pause-overlay">
+      <div class="modal-card">
+        <div class="modal-title">DURAKLATILDI</div>
+        <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
+        <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
+        <button type="button" class="secondary-btn" id="btn-lobby-pause">Ana Menü</button>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px;">WASD/Fare: Hareket • Space/Sol Tık: Dash • 1-6: Tepki</div>
+      </div>
+    </div>
+
+    <!-- Bitiş Ekranı -->
+    <div class="overlay hidden" id="finish-overlay">
+      <div class="modal-card">
+        <div class="modal-title" id="finish-winner">PLAYER 1 KAZANDI!</div>
+        <div style="text-align:center;font-size:22px;font-weight:800;color:#fbbf24;" id="finish-score">07 - 04</div>
+        <div id="finish-analysis" style="font-size:11px;color:#cbd5e1;background:rgba(15,23,42,0.75);padding:8px 10px;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
+        <canvas id="shot-heatmap" width="240" height="100" style="width:100%;height:90px;border-radius:8px;background:#050814;border:1px solid rgba(34,211,238,0.25);"></canvas>
+        <div id="ai-coach-tip" style="font-size:11px;color:#4ade80;text-align:center;font-weight:700;"></div>
+        <div id="finish-h2h-strip" style="display:none;font-size:11px;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);padding:5px 10px;border-radius:8px;text-align:center;font-weight:800;"></div>
+        <button type="button" class="primary-btn" id="btn-rematch">⚡ Rövanş</button>
+        <button type="button" class="secondary-btn" id="btn-lobby-finish">Lobiye Dön</button>
+      </div>
+    </div>
+  </div>
+`;
+
+const sound = new SoundEngine();
+const canvas = document.getElementById('arena') as HTMLCanvasElement;
+const scoreDigits = document.getElementById('score-digits')!;
+const labelP1 = document.getElementById('label-p1')!;
+const labelP2 = document.getElementById('label-p2')!;
+const matchTimer = document.getElementById('match-timer')!;
+const lobbyOverlay = document.getElementById('lobby-overlay')!;
+const pauseOverlay = document.getElementById('pause-overlay')!;
+const finishOverlay = document.getElementById('finish-overlay')!;
+const finishWinner = document.getElementById('finish-winner')!;
+const finishScore = document.getElementById('finish-score')!;
+
+const config: GameConfig = {
+  mode: 'ai',
+  difficulty: 'medium',
+  targetScore: 99,
+  durationSec: 90,
+  p1Color: '#22d3ee',
+  theme: 'classic',
+  loadout: ['freeze', 'aegis'],
+  upgrades: { speed: 0, power: 0, spin: 0, recharge: 0 },
+};
+
+const game = new NeonHockeyGame(canvas, config, sound);
+game.setDemoMode(true);
+
+const fmtTime = (sec: number) => {
+  const s = Math.ceil(sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+};
+
+game.onHudUpdate = (s1, s2, timeSec) => {
+  scoreDigits.textContent = `[ ${String(s1).padStart(2, '0')} - ${String(s2).padStart(2, '0')} ]`;
+  matchTimer.textContent = fmtTime(timeSec);
+};
+
+game.onMatchEnd = (winner, s1, s2) => {
+  finishWinner.textContent = winner;
+  finishScore.textContent = `${String(s1).padStart(2, '0')} - ${String(s2).padStart(2, '0')}`;
+  finishOverlay.classList.remove('hidden');
+  try {
+    const hist = JSON.parse(localStorage.getItem('neon_history') || '[]');
+    const res = s1 > s2 ? 'G' : s1 < s2 ? 'M' : 'B';
+    hist.unshift({
+      opp: labelP2.textContent || 'Rakip',
+      score: `${s1}-${s2}`,
+      res,
+      kmh: Number(localStorage.getItem('neon_max_kmh') || 0),
+    });
+    localStorage.setItem('neon_history', JSON.stringify(hist.slice(0, 10)));
+    const h2h = JSON.parse(localStorage.getItem('neon_h2h') || '{}');
+    const opp = labelP2.textContent || 'Rakip';
+    if (!h2h[opp]) h2h[opp] = { w: 0, l: 0 };
+    if (s1 > s2) h2h[opp].w++;
+    else if (s2 > s1) h2h[opp].l++;
+    localStorage.setItem('neon_h2h', JSON.stringify(h2h));
+
+    const finishH2hEl = document.getElementById('finish-h2h-strip');
+    if (String(config.mode).includes('online')) {
+      const h2hRecords = JSON.parse(localStorage.getItem('h2hRecords') || '{}');
+      const rec = h2hRecords[opp] || {
+        totalMatches: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        myPoints: 0,
+        oppPoints: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        lastMatches: [],
+      };
+      rec.totalMatches++;
+      rec.goalsFor += s1;
+      rec.goalsAgainst += s2;
+      if (s1 > s2) {
+        rec.wins++;
+        rec.myPoints += 3;
+      } else if (s1 < s2) {
+        rec.losses++;
+        rec.oppPoints += 3;
+      } else {
+        rec.draws++;
+        rec.myPoints += 1;
+        rec.oppPoints += 1;
+      }
+      rec.lastMatches.unshift({
+        res,
+        score: `${s1}-${s2}`,
+        kmh: Number(localStorage.getItem('neon_max_kmh') || 0),
+        date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+      });
+      rec.lastMatches = rec.lastMatches.slice(0, 5);
+      h2hRecords[opp] = rec;
+      localStorage.setItem('h2hRecords', JSON.stringify(h2hRecords));
+      if (finishH2hEl) {
+        finishH2hEl.textContent = `⚔️ Rekabet Durumu: ${rec.wins}G - ${rec.losses}M (${rec.myPoints}P - ${rec.oppPoints}P)`;
+        finishH2hEl.style.display = 'block';
+      }
+    } else if (finishH2hEl) {
+      finishH2hEl.style.display = 'none';
+    }
+    if (s1 > s2) {
+      const w = Number(localStorage.getItem('neon_wins') || 0) + 1;
+      const st = Number(localStorage.getItem('neon_streak') || 0) + 1;
+      localStorage.setItem('neon_wins', String(w));
+      localStorage.setItem('neon_streak', String(st));
+    } else if (s2 > s1) {
+      const l = Number(localStorage.getItem('neon_losses') || 0) + 1;
+      localStorage.setItem('neon_losses', String(l));
+      localStorage.setItem('neon_streak', '0');
+    }
+    const prevElo = Number(localStorage.getItem('neon_elo') || 1000);
+    const deltaElo = s1 > s2 ? 25 : s2 > s1 ? -15 : 0;
+    const newElo = Math.max(0, prevElo + deltaElo);
+    localStorage.setItem('neon_elo', String(newElo));
+    const badge = newElo >= 1600 ? '👑 Volt Master' : newElo >= 1400 ? '💎 Elmas' : newElo >= 1200 ? '🥇 Altın' : newElo >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
+    const eloEl = document.getElementById('ai-coach-tip');
+    if (eloEl) eloEl.textContent += ` • ${badge} (${newElo} ELO, ${deltaElo >= 0 ? '+' : ''}${deltaElo})`;
+    const xp = Number(localStorage.getItem('neon_xp') || 0) + (s1 > s2 ? 50 : 20);
+    localStorage.setItem('neon_xp', String(xp));
+    updateProfileUI();
+    renderLeftPanels();
+  } catch {
+    // ignore storage errors
+  }
+};
+
+document.querySelectorAll('#mode-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#mode-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.mode = (btn as HTMLElement).dataset.mode as GameMode;
+    document.getElementById('ai-diff-wrap')!.style.display = config.mode === 'ai' ? 'block' : 'none';
+    const ch = document.getElementById('controls-hint');
+    if (ch) {
+      ch.textContent =
+        config.mode === 'local2p'
+          ? 'P1: W/A/S/D + Space  |  P2: Yön Tuşları + Shift/Enter'
+          : 'Fare veya W/A/S/D: Hareket • Space/Sol Tık: Smash • 1-6: Tepki';
+    }
+  });
+});
+
+document.querySelectorAll('#diff-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#diff-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.difficulty = (btn as HTMLElement).dataset.diff as AiDifficulty;
+  });
+});
+
+document.querySelectorAll('#persona-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#persona-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.aiPersona = (btn as HTMLElement).dataset.persona as any;
+  });
+});
+
+document.querySelectorAll('#target-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#target-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.targetScore = Number((btn as HTMLElement).dataset.score || 7);
+  });
+});
+
+document.querySelectorAll('#color-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#color-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.p1Color = (btn as HTMLElement).dataset.color || '#22d3ee';
+    const sfx = (document.getElementById('set-sfx') as HTMLInputElement).checked;
+  const bgm = (document.getElementById('set-bgm') as HTMLInputElement).checked;
+  sound.setMuted(!sfx);
+  sound.setMusicEnabled(bgm);
+  game.setP1Color(config.p1Color);
+  });
+});
+
+document.querySelectorAll('#theme-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#theme-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.theme = ((btn as HTMLElement).dataset.theme as ArenaTheme) || 'classic';
+    game.setTheme(config.theme);
+  });
+});
+
+const musicBtn = document.getElementById('btn-music')!;
+musicBtn.addEventListener('click', () => {
+  sound.unlock();
+  sound.setMusicEnabled(!sound.isMusicEnabled());
+  musicBtn.textContent = sound.isMusicEnabled() ? '🎵 Müzik' : '🔇 Müzik';
+});
+
+document.getElementById('btn-fullscreen')!.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    void document.documentElement.requestFullscreen?.();
+  } else {
+    void document.exitFullscreen?.();
+  }
+});
+
+const startMatch = () => {
+  sound.unlock();
+  game.setDemoMode(false);
+  if (!net.currentRoom) {
+    const p1 = getPilot();
+    const p2 = config.mode === 'ai' ? 'AI BOT' : 'PLAYER 2';
+    labelP1.textContent = p1;
+    labelP2.textContent = p2;
+    game.setPlayerNames(p1, p2);
+  } else {
+    game.setPlayerNames(labelP1.textContent || 'PLAYER 1', labelP2.textContent || 'AI BOT');
+  }
+  lobbyOverlay.classList.add('hidden');
+  pauseOverlay.classList.add('hidden');
+  finishOverlay.classList.add('hidden');
+  game.resetMatch({ ...config });
+};
+
+document.getElementById('btn-start')!.addEventListener('click', startMatch);
+document.getElementById('btn-rematch')!.addEventListener('click', startMatch);
+document.getElementById('btn-restart-pause')!.addEventListener('click', startMatch);
+
+const togglePause = () => {
+  if (!lobbyOverlay.classList.contains('hidden') || !finishOverlay.classList.contains('hidden')) return;
+  const next = !game.isPaused();
+  game.setPaused(next);
+  pauseOverlay.classList.toggle('hidden', !next);
+};
+
+document.getElementById('btn-pause')!.addEventListener('click', togglePause);
+document.getElementById('btn-resume')!.addEventListener('click', togglePause);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') togglePause();
+});
+
+const backToLobby = () => {
+  sound.stopAll();
+  document.getElementById('announcer-banner')?.classList.add('hidden');
+  net.leaveRoom();
+  waitingRoomView.classList.add('hidden');
+  waitingRoomView.style.display = 'none';
+  lobbyMainGrid.classList.remove('hidden');
+  lobbyMainGrid.style.display = 'grid';
+  game.setDemoMode(true);
+  pauseOverlay.classList.add('hidden');
+  finishOverlay.classList.add('hidden');
+  lobbyOverlay.classList.remove('hidden');
+};
+
+document.getElementById('btn-lobby-pause')!.addEventListener('click', backToLobby);
+document.getElementById('btn-lobby-finish')!.addEventListener('click', backToLobby);
+
+const muteBtn = document.getElementById('btn-mute')!;
+muteBtn.addEventListener('click', () => {
+  sound.unlock();
+  sound.setMuted(!sound.isMuted());
+  muteBtn.textContent = sound.isMuted() ? '🔇 Sessiz' : '🔊 Ses';
+});
+
+const net = new NetClient();
+const netPingEl = document.getElementById('net-ping')!;
+const lobbyMainGrid = document.getElementById('lobby-main-grid')!;
+const waitingRoomView = document.getElementById('waiting-room-view')!;
+const onlineRoomsList = document.getElementById('online-rooms-list')!;
+const onlineSlots = document.getElementById('online-slots')!;
+const onlineChatLog = document.getElementById('online-chat-log')!;
+const pilotNameInput = document.getElementById('pilot-name') as HTMLInputElement;
+
+let roomFilter: 'all' | 'waiting' | 'playing' = 'all';
+let cachedRooms: PublicRoom[] = [];
+
+const getPilot = () => {
+  const v = pilotNameInput.value.trim();
+  const res = v.length >= 2 ? v.slice(0, 16) : 'Pilot';
+  localStorage.setItem('neon_pilot', res);
+  return res;
+};
+
+pilotNameInput.addEventListener('input', () => {
+  const name = getPilot();
+  net.setName(name);
+});
+
+net.onStatus = (connected, pingMs) => {
+  netPingEl.textContent = connected ? `🟢 Bağlı • ${pingMs} ms` : '🔴 Çevrimdışı';
+};
+
+const renderRooms = () => {
+  try {
+  if (!onlineRoomsList) return;
+  const list = cachedRooms.filter((r) => (roomFilter === 'all' ? true : r.status === roomFilter));
+  onlineRoomsList.innerHTML = '';
+  for (const r of list) {
+    const row = document.createElement('div');
+    row.style.cssText =
+      'display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(30,41,59,0.85);border:1px solid rgba(34,211,238,0.45);box-shadow:0 0 12px rgba(34,211,238,0.14);';
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:14px;">${r.name} <span style="color:#22d3ee;">#${r.code}</span></div>
+        <div style="font-size:12px;color:#94a3b8;">${r.mode.toUpperCase()} • ${r.players}/${r.maxPlayers} • ${r.status === 'waiting' ? 'Bekliyor' : 'Oynanıyor'}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        ${r.status === 'waiting' ? `<button type="button" class="primary-btn" style="padding:6px 12px;font-size:12px;" data-act="join">Katıl</button>` : ''}
+        <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:12px;" data-act="watch">İzle</button>
+      </div>
+    `;
+    row.querySelector('[data-act="join"]')?.addEventListener('click', async () => {
+      const rm = await net.joinRoom(r.code, getPilot());
+      if (rm) openWaiting(rm);
+    });
+    row.querySelector('[data-act="watch"]')?.addEventListener('click', async () => {
+      const rm = await net.spectateRoom(r.code, getPilot());
+      if (rm) {
+        if (rm.status === 'playing') startMatch();
+        else openWaiting(rm);
+      }
+    });
+    onlineRoomsList.appendChild(row);
+  }
+
+  const wins = Number(localStorage.getItem('neon_wins') || 0);
+  const maxKmh = Number(localStorage.getItem('neon_max_kmh') || 0);
+  const nextReward = wins < 3 ? `Buz İzi (${wins}/3)` : wins < 5 ? `Şimşek İzi (${wins}/5)` : wins < 10 ? `Gökkuşağı (${wins}/10)` : 'Tüm Ödüller Açık';
+  const arenaCard = document.createElement('div');
+  arenaCard.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:4px;';
+  arenaCard.innerHTML = `
+    <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.8);border:1px solid rgba(34,211,238,0.28);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:800;font-size:13px;color:#22d3ee;">⚡ Canlı Arena</div>
+        <div style="font-size:11px;color:#94a3b8;">Anında oda kur veya turnuva başlat</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="primary-btn" id="quick-1v1-btn" style="padding:6px 10px;font-size:11px;">Hızlı 1v1 Oda Aç</button>
+        <button type="button" class="secondary-btn" id="quick-tourn-btn" style="padding:6px 10px;font-size:11px;border-color:#fbbf24;color:#fbbf24;">Hızlı Turnuva Başlat</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <div style="padding:8px;border-radius:8px;background:rgba(30,41,59,0.6);border:1px solid rgba(255,255,255,0.08);">
+        <div style="font-size:10px;color:#94a3b8;">En Hızlı Şut</div>
+        <div style="font-size:13px;font-weight:800;color:#fbbf24;">${maxKmh} KM/S</div>
+      </div>
+      <div style="padding:8px;border-radius:8px;background:rgba(30,41,59,0.6);border:1px solid rgba(255,255,255,0.08);">
+        <div style="font-size:10px;color:#94a3b8;">Aktif Turnuva</div>
+        <div style="font-size:13px;font-weight:800;color:#4ade80;">${cachedTournaments.length}</div>
+      </div>
+      <div style="padding:8px;border-radius:8px;background:rgba(30,41,59,0.6);border:1px solid rgba(255,255,255,0.08);">
+        <div style="font-size:10px;color:#94a3b8;">Sonraki Ödül</div>
+        <div style="font-size:12px;font-weight:800;color:#22d3ee;">${nextReward}</div>
+      </div>
+    </div>
+    <div style="padding:7px 10px;border-radius:8px;background:rgba(15,23,42,0.55);font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
+      <span style="font-weight:700;color:#cbd5e1;">Nasıl Kazanılır / Puanlama</span>
+      <span>Galibiyet +3 • Beraberlik +1 • Çıkış -3</span>
+    </div>
+  `;
+  arenaCard.querySelector('#quick-1v1-btn')?.addEventListener('click', () => {
+    document.getElementById('btn-create-online')?.click();
+  });
+  arenaCard.querySelector('#quick-tourn-btn')?.addEventListener('click', () => {
+    document.getElementById('btn-create-tournament')?.click();
+  });
+  onlineRoomsList.appendChild(arenaCard);
+  } catch (err) {
+    console.error('renderRooms error:', err);
+  }
+};
+
+const openWaiting = (room: RoomState) => {
+  lobbyMainGrid.classList.add('hidden');
+  lobbyMainGrid.style.display = 'none';
+  waitingRoomView.classList.remove('hidden');
+  waitingRoomView.style.display = 'flex';
+  document.getElementById('online-room-code')!.textContent = room.code;
+  const emptySlots = Math.max(0, room.maxPlayers - room.players.length);
+  const emptyHtml = Array.from({ length: emptySlots })
+    .map(() => `<div style="padding:8px;border-radius:6px;background:rgba(15,23,42,0.5);font-size:13px;color:#64748b;border:1px dashed rgba(255,255,255,0.12);">Rakip bekleniyor...</div>`)
+    .join('');
+
+  onlineSlots.innerHTML = [
+    ...room.players.map(
+      (p) =>
+        `<div style="padding:8px;border-radius:6px;background:#0f172a;font-size:13px;">${p.name} ${p.isHost ? '👑 Host' : ''} ${p.isAi ? '(AI)' : ''}</div>`
+    ),
+    emptyHtml,
+    ...room.spectators.map(
+      (s) => `<div style="padding:6px;border-radius:6px;background:#0f172a;font-size:12px;color:#94a3b8;">👁️ ${s.name} (İzleyici)</div>`
+    ),
+  ].join('');
+
+  const startBtn = document.getElementById('btn-start-online') as HTMLButtonElement;
+  if (startBtn) {
+    const isHost = room.hostId === net.socket.id;
+    startBtn.style.display = isHost ? 'block' : 'none';
+    startBtn.textContent = emptySlots === 0 ? 'Maçı Başlat' : 'AI ile Doldur & Başlat';
+    startBtn.dataset.fillAi = emptySlots > 0 ? '1' : '0';
+  }
+};
+
+net.onRoomsUpdate = (list) => {
+  cachedRooms = list;
+  renderRooms();
+};
+net.onRoomState = (room) => openWaiting(room);
+net.onStateSync = (s) => game.applyRemoteState(s);
+net.onPaddleSync = (pos) => game.setRemoteP2(pos.x, pos.y);
+net.onChat = (msg) => {
+  const line = document.createElement('div');
+  line.textContent = `${msg.sender}: ${msg.text}`;
+  onlineChatLog.appendChild(line);
+  onlineChatLog.scrollTop = onlineChatLog.scrollHeight;
+};
+net.onMatchStart = (room) => {
+  labelP1.textContent = room.players[0]?.name || 'PLAYER 1';
+  labelP2.textContent = room.players[1]?.name || 'AI BOT';
+  if (net.isSpectator) {
+    config.mode = 'spectator';
+  } else if (room.players[1] && !room.players[1].isAi) {
+    config.mode = room.hostId === net.socket.id ? 'onlineHost' : 'onlineGuest';
+  } else {
+    config.mode = 'ai';
+  }
+  startMatch();
+};
+
+document.querySelectorAll('#room-filter-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#room-filter-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    roomFilter = ((btn as HTMLElement).dataset.filter as 'all' | 'waiting' | 'playing') || 'all';
+    renderRooms();
+  });
+});
+
+document.getElementById('btn-create-online')!.addEventListener('click', async () => {
+  const rm = await net.createRoom(`${getPilot()} Odası`, '1v1', getPilot());
+  if (rm) openWaiting(rm);
+});
+
+document.getElementById('btn-join-code')!.addEventListener('click', async () => {
+  const code = (document.getElementById('join-code-input') as HTMLInputElement).value.trim().toUpperCase();
+  if (!code) return;
+  const rm = await net.joinRoom(code, getPilot());
+  if (rm) openWaiting(rm);
+});
+
+document.getElementById('btn-leave-online')!.addEventListener('click', () => {
+  net.leaveRoom();
+  waitingRoomView.classList.add('hidden');
+  waitingRoomView.style.display = 'none';
+  lobbyMainGrid.classList.remove('hidden');
+});
+
+document.getElementById('btn-start-online')!.addEventListener('click', () => {
+  const btn = document.getElementById('btn-start-online') as HTMLButtonElement;
+  net.startMatch(btn?.dataset.fillAi === '1');
+});
+
+document.getElementById('btn-send-online-chat')!.addEventListener('click', () => {
+  const inp = document.getElementById('online-chat-input') as HTMLInputElement;
+  if (!inp.value.trim()) return;
+  net.sendChat(inp.value.trim(), getPilot());
+  inp.value = '';
+});
+
+const onlineTournamentsList = document.getElementById('online-tournaments-list')!;
+const onlineStandingsList = document.getElementById('online-standings-list')!;
+let cachedTournaments: PublicTournament[] = [];
+let activeTournament: TournamentState | null = null;
+
+const renderTournaments = () => {
+  onlineTournamentsList.innerHTML =
+    cachedTournaments.length === 0
+      ? '<div style="color:#64748b;font-size:13px;padding:12px;">Açık turnuva yok. "+ Turnuva Oluştur" ile lig başlatabilirsin.</div>'
+      : '';
+  for (const t of cachedTournaments) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(30,41,59,0.75);';
+    const btnLabel =
+      t.status === 'playing'
+        ? 'İzle (Canlı)'
+        : t.players >= t.maxPlayers
+          ? 'Dolu (Bekliyor)'
+          : 'Katıl';
+    const isJoinable = t.status === 'waiting' && t.players < t.maxPlayers;
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:14px;">🏆 ${t.name} <span style="color:#fbbf24;">#${t.code}</span></div>
+        <div style="font-size:12px;color:#94a3b8;">${t.players}/${t.maxPlayers} • ${t.status === 'waiting' ? 'Bekliyor' : t.status === 'playing' ? 'Oynanıyor' : 'Tamamlandı'}</div>
+      </div>
+      <button type="button" class="${isJoinable ? 'primary-btn' : 'secondary-btn'}" style="padding:6px 12px;font-size:12px;" ${t.status === 'waiting' && t.players >= t.maxPlayers ? 'disabled' : ''}>${btnLabel}</button>
+    `;
+    row.querySelector('button')?.addEventListener('click', async () => {
+      const st = await net.joinTournament(t.code, getPilot());
+      if (st) {
+        activeTournament = st;
+        renderStandings();
+        document.querySelector('#main-nav-group [data-nav="tournaments"]')?.dispatchEvent(new Event('click'));
+      }
+    });
+    onlineTournamentsList.appendChild(row);
+  }
+};
+
+const renderStandings = () => {
+  if (!activeTournament) {
+    onlineStandingsList.innerHTML = '<div style="color:#64748b;font-size:13px;padding:12px;">Henüz bir turnuvaya katılmadın.</div>';
+    return;
+  }
+  const sorted = [...activeTournament.players].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    const avA = a.gf - a.ga;
+    const avB = b.gf - b.ga;
+    if (avB !== avA) return avB - avA;
+    return b.gf - a.gf;
+  });
+  const rowsHtml = sorted
+    .map(
+      (p, i) => `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+        <td style="padding:4px;">${i + 1}</td>
+        <td style="padding:4px;font-weight:700;">${p.name}</td>
+        <td style="padding:4px;">${p.played}</td>
+        <td style="padding:4px;">${p.won}</td>
+        <td style="padding:4px;">${p.drawn}</td>
+        <td style="padding:4px;">${p.lost}</td>
+        <td style="padding:4px;">${p.forfeited}</td>
+        <td style="padding:4px;">${p.gf}/${p.ga}</td>
+        <td style="padding:4px;">${p.gf - p.ga}</td>
+        <td style="padding:4px;color:#fbbf24;font-weight:800;">${p.points}</td>
+      </tr>`
+    )
+    .join('');
+
+  onlineStandingsList.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-weight:800;color:#fbbf24;">🏆 ${activeTournament.name}</span>
+      ${activeTournament.status === 'waiting' && activeTournament.hostId === net.socket.id ? `<button type="button" id="btn-start-tourn" class="primary-btn" style="padding:4px 10px;font-size:11px;">Ligi Başlat</button>` : ''}
+    </div>
+    <table style="width:100%;font-size:11px;border-collapse:collapse;text-align:center;">
+      <thead><tr style="color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.15);"><th>#</th><th>Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Ç</th><th>A/Y</th><th>Av</th><th>P</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${activeTournament.status === 'finished' && sorted[0] ? `<div style="margin-top:8px;padding:8px;border-radius:8px;background:rgba(251,191,36,0.16);color:#fbbf24;font-weight:800;text-align:center;">🥇 ŞAMPİYON: ${sorted[0].name}</div>` : ''}
+  `;
+  document.getElementById('btn-start-tourn')?.addEventListener('click', () => {
+    if (activeTournament) net.startTournament(activeTournament.code);
+  });
+};
+
+net.onTournamentsUpdate = (list) => {
+  cachedTournaments = list;
+  renderTournaments();
+};
+net.onTournamentState = (t) => {
+  activeTournament = t;
+  renderStandings();
+};
+
+document.getElementById('btn-create-tournament')?.addEventListener('click', async () => {
+  const t = await net.createTournament(`${getPilot()} Ligi`, 4, getPilot());
+  if (t) {
+    activeTournament = t;
+    renderStandings();
+    document.querySelector('#main-nav-group [data-nav="tournaments"]')?.dispatchEvent(new Event('click'));
+  }
+});
+
+document.getElementById('btn-copy-code')?.addEventListener('click', () => {
+  if (!net.currentRoom) return;
+  void navigator.clipboard?.writeText(net.currentRoom.code);
+  const btn = document.getElementById('btn-copy-code')!;
+  btn.textContent = '✓ Kopyalandı!';
+  setTimeout(() => (btn.textContent = '📋 Kodu Kopyala'), 1500);
+});
+
+const onlinePlayersList = document.getElementById('online-players-list')!;
+const onlineCountEl = document.getElementById('online-count')!;
+const profileStatsEl = document.getElementById('profile-stats')!;
+let cachedPlayers: OnlinePlayer[] = [];
+
+const updateProfileUI = () => {
+  const wins = Number(localStorage.getItem('neon_wins') || 0);
+  const losses = Number(localStorage.getItem('neon_losses') || 0);
+  const streak = Number(localStorage.getItem('neon_streak') || 0);
+  const xp = Number(localStorage.getItem('neon_xp') || 0);
+  const lvl = Math.floor(xp / 100) + 1;
+  const maxKmh = Number(localStorage.getItem('neon_max_kmh') || 0);
+  const rank = wins >= 15 ? 'Cyber Usta' : wins >= 5 ? 'Pro' : 'Çaylak';
+  profileStatsEl.innerHTML = `🏅 <b>Lvl ${lvl} ${rank}</b> • ${wins}G/${losses}M • Seri: ${streak} • ⚡ Rekor: ${maxKmh} KM/S`;
+};
+updateProfileUI();
+
+const dailyQuestsEl = document.getElementById('daily-quests')!;
+const trailGroupEl = document.getElementById('trail-group')!;
+
+const renderTrailsAndQuests = () => {
+  const wins = Number(localStorage.getItem('neon_wins') || 0);
+  const qWin = Math.min(1, wins);
+  const qShot = Number(localStorage.getItem('neon_max_kmh') || 0) >= 100 ? 1 : 0;
+  const qTourn = Number(localStorage.getItem('neon_tourn_joined') || 0) >= 1 ? 1 : 0;
+
+  dailyQuestsEl.innerHTML = `
+    <div style="font-weight:800;color:#4ade80;margin-bottom:2px;">🎯 Günün Görevleri</div>
+    <div>1 Maç Kazan (${qWin}/1) <span style="float:right;color:${qWin ? '#4ade80' : '#94a3b8'};">${qWin ? '✓' : '0%'}</span></div>
+    <div>100+ KM/S Şut Çek (${qShot}/1) <span style="float:right;color:${qShot ? '#4ade80' : '#94a3b8'};">${qShot ? '✓' : '0%'}</span></div>
+    <div>Turnuvaya Katıl (${qTourn}/1) <span style="float:right;color:${qTourn ? '#4ade80' : '#94a3b8'};">${qTourn ? '✓' : '0%'}</span></div>
+  `;
+
+  const trails: { id: 'fire' | 'ice' | 'lightning' | 'rainbow'; label: string; req: number }[] = [
+    { id: 'fire', label: '🔥 Alev', req: 0 },
+    { id: 'ice', label: '❄️ Buz', req: 3 },
+    { id: 'lightning', label: '⚡ Şimşek', req: 5 },
+    { id: 'rainbow', label: '🌈 Gökkuşağı', req: 10 },
+  ];
+  const activeTrail = (localStorage.getItem('neon_trail') || 'fire') as 'fire' | 'ice' | 'lightning' | 'rainbow';
+  trailGroupEl.innerHTML = '';
+  let hintEl = document.getElementById('trail-hint');
+  if (!hintEl) {
+    hintEl = document.createElement('div');
+    hintEl.id = 'trail-hint';
+    hintEl.style.cssText = 'font-size:11px;color:#94a3b8;margin-top:4px;min-height:16px;';
+    trailGroupEl.parentElement?.insertBefore(hintEl, trailGroupEl.nextSibling);
+  }
+  const showHint = (tr: (typeof trails)[number]) => {
+    const need = Math.max(0, tr.req - wins);
+    const pct = tr.req === 0 ? 100 : Math.min(100, Math.round((wins / tr.req) * 100));
+    hintEl!.innerHTML = need > 0
+      ? `🔒 ${tr.label}: Açmak için <b>${need}</b> galibiyet daha gerekli (${wins}/${tr.req}) <div style="height:4px;background:#1e293b;border-radius:4px;margin-top:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#22d3ee;"></div></div>`
+      : `✓ ${tr.label} izi aktif/açık.`;
+  };
+  for (const tr of trails) {
+    const unlocked = wins >= tr.req;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `seg-btn${activeTrail === tr.id && unlocked ? ' active' : ''}`;
+    btn.style.cssText = 'padding:5px 8px;font-size:11px;' + (unlocked ? '' : 'opacity:0.6;');
+    btn.textContent = unlocked ? tr.label : `🔒 ${tr.label} (${tr.req}G)`;
+    btn.addEventListener('mouseenter', () => showHint(tr));
+    btn.addEventListener('click', () => {
+      showHint(tr);
+      game.setTrailStyle(tr.id);
+      if (unlocked) {
+        localStorage.setItem('neon_trail', tr.id);
+        renderTrailsAndQuests();
+      } else {
+        setTimeout(() => game.setTrailStyle(activeTrail), 1500);
+      }
+    });
+    trailGroupEl.appendChild(btn);
+  }
+};
+renderTrailsAndQuests();
+
+game.onShotSpeed = (kmh) => {
+  const prev = Number(localStorage.getItem('neon_max_kmh') || 0);
+  if (kmh > prev) {
+    localStorage.setItem('neon_max_kmh', String(kmh));
+    updateProfileUI();
+    renderTrailsAndQuests();
+  }
+};
+
+const renderPlayers = () => {
+  try {
+  if (!onlinePlayersList || !onlineCountEl) return;
+  onlineCountEl.textContent = `${cachedPlayers.length} Çevrimiçi`;
+  onlinePlayersList.innerHTML = '';
+  for (const p of cachedPlayers) {
+    if (p.id === net.socket.id) continue;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:rgba(30,41,59,0.75);';
+    const st = (p as any).status || (p.roomCode ? 'Odada' : 'Lobide');
+    row.innerHTML = `
+      <span style="font-size:13px;font-weight:700;">${p.name} <span style="color:#94a3b8;font-size:11px;">• ${st}</span></span>
+      ${st === 'Maçta' && p.roomCode ? `<button type="button" class="secondary-btn" data-watch="${p.roomCode}" style="padding:4px 10px;font-size:11px;">İzle</button>` : net.currentRoom && st === 'Lobide' ? `<button type="button" class="primary-btn" data-inv="${p.id}" style="padding:4px 10px;font-size:11px;">Davet Et</button>` : ''}
+    `;
+    row.querySelector('[data-inv]')?.addEventListener('click', () => {
+      if (net.currentRoom) net.sendInvite(p.id, net.currentRoom.code);
+    });
+    row.querySelector('[data-watch]')?.addEventListener('click', async () => {
+      if (p.roomCode) {
+        const rm = await net.spectateRoom(p.roomCode, getPilot());
+        if (rm) {
+          if (rm.status === 'playing') startMatch();
+          else openWaiting(rm);
+        }
+      }
+    });
+    onlinePlayersList.appendChild(row);
+  }
+  if (onlinePlayersList.children.length === 0) {
+    onlinePlayersList.innerHTML = '<div style="color:#64748b;font-size:13px;padding:12px;">Şu an başka çevrimiçi oyuncu yok.</div>';
+  }
+  } catch (err) {
+    console.error('renderPlayers error:', err);
+  }
+};
+
+net.onPlayersUpdate = (list) => {
+  cachedPlayers = list;
+  renderPlayers();
+};
+
+net.onInviteReceived = (inv) => {
+  sound.playPowerUp();
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:64px;right:20px;z-index:50;background:#0f172a;border:2px solid #22d3ee;border-radius:12px;padding:12px 16px;color:#fff;box-shadow:0 0 24px rgba(34,211,238,0.4);display:flex;flex-direction:column;gap:8px;';
+  toast.innerHTML = `
+    <div style="font-size:13px;font-weight:700;">${inv.fromName} seni <span style="color:#22d3ee;">#${inv.roomCode}</span> odasına davet etti</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="primary-btn" style="padding:5px 12px;font-size:12px;" data-act="acc">Kabul Et</button>
+      <button type="button" class="secondary-btn" style="padding:5px 12px;font-size:12px;" data-act="dec">Reddet</button>
+    </div>
+  `;
+  toast.querySelector('[data-act="acc"]')?.addEventListener('click', async () => {
+    toast.remove();
+    const rm = await net.joinRoom(inv.roomCode, getPilot());
+    if (rm) openWaiting(rm);
+  });
+  toast.querySelector('[data-act="dec"]')?.addEventListener('click', () => toast.remove());
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 12000);
+};
+
+document.querySelectorAll('#right-tab-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#right-tab-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = (btn as HTMLElement).dataset.tab;
+    onlineRoomsList.style.display = tab === 'rooms' ? 'flex' : 'none';
+    onlineTournamentsList.style.display = tab === 'tournaments' ? 'flex' : 'none';
+    onlinePlayersList.style.display = tab === 'players' ? 'flex' : 'none';
+    onlineStandingsList.style.display = tab === 'standings' ? 'flex' : 'none';
+    onlineTournamentsList.classList.toggle('hidden', tab !== 'tournaments');
+    onlinePlayersList.classList.toggle('hidden', tab !== 'players');
+    onlineStandingsList.classList.toggle('hidden', tab !== 'standings');
+    const filterGroup = document.getElementById('room-filter-group');
+    if (filterGroup) filterGroup.style.display = tab === 'rooms' || tab === 'tournaments' ? 'flex' : 'none';
+    if (tab === 'standings' && !onlineStandingsList.innerHTML.trim()) {
+      const wins = Number(localStorage.getItem('neon_wins') || 0);
+      const mmr = 1000 + wins * 25;
+      onlineStandingsList.innerHTML = `
+        <div style="padding:10px;border-radius:8px;background:rgba(30,41,59,0.75);font-size:12px;">
+          <div style="font-weight:800;color:#4ade80;">1. ${getPilot()} • ${mmr} MMR (${wins}G)</div>
+          <div style="color:#94a3b8;margin-top:4px;">Maç oynadıkça sıralama burada güncellenir.</div>
+        </div>
+      `;
+    }
+  });
+});
+
+const showToast = (msg: string) => {
+  announcerBanner.textContent = msg;
+  announcerBanner.style.display = 'block';
+  announcerBanner.classList.remove('hidden');
+  setTimeout(() => {
+    announcerBanner.classList.add('hidden');
+    announcerBanner.style.display = 'none';
+  }, 1800);
+};
+
+document.getElementById('btn-copy-invite')?.addEventListener('click', () => {
+  if (!net.currentRoom) return;
+  const url = `${window.location.origin}/?room=${net.currentRoom.code}`;
+  void navigator.clipboard?.writeText(url);
+  showToast('🔗 Davet linki kopyalandı!');
+  const btn = document.getElementById('btn-copy-invite')!;
+  btn.textContent = '✓ Kopyalandı!';
+  setTimeout(() => (btn.textContent = '🔗 Davet Linki Kopyala'), 1500);
+});
+
+document.getElementById('btn-quick-online')?.addEventListener('click', async () => {
+  const rm = await net.quickMatch(getPilot());
+  if (rm) openWaiting(rm);
+});
+
+const urlRoom = new URLSearchParams(window.location.search).get('room');
+if (urlRoom) {
+  net.socket.once('connect', async () => {
+    const rm = await net.joinRoom(urlRoom, getPilot());
+    if (rm) openWaiting(rm);
+    else {
+      const spec = await net.spectateRoom(urlRoom, getPilot());
+      if (spec) {
+        if (spec.status === 'playing') startMatch();
+        else openWaiting(spec);
+      }
+    }
+  });
+}
+
+let last = performance.now();
+const loop = (now: number) => {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  game.step(dt);
+  if (config.mode === 'onlineHost' && !game.isPaused()) {
+    net.sendStateSync(game.getSyncState());
+  } else if (config.mode === 'onlineGuest' && !game.isPaused()) {
+    const p2 = game.getP2Pos();
+    net.sendPaddleSync(p2.x, p2.y);
+  }
+  game.render();
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+
+const announcerBanner = document.getElementById('announcer-banner')!;
+const finishAnalysis = document.getElementById('finish-analysis')!;
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+    settingsModal.classList.add('hidden');
+    settingsModal.style.display = 'none';
+    return;
+  }
+  if (e.key === '1') game.triggerEmote('😂');
+  if (e.key === '2') game.triggerEmote('😎');
+  if (e.key === '3') game.triggerEmote('🔥');
+  if (e.key === '4') game.triggerEmote('👏');
+  if (e.key === '5') game.triggerEmote('🥶');
+  if (e.key === '6') game.triggerEmote('GG');
+});
+
+document.querySelectorAll('#layout-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#layout-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    config.arenaLayout = (btn as HTMLElement).dataset.layout as any;
+  });
+});
+
+game.onAnnounce = (text) => {
+  announcerBanner.textContent = text;
+  announcerBanner.style.display = 'block';
+  announcerBanner.classList.remove('hidden');
+  setTimeout(() => {
+    announcerBanner.classList.add('hidden');
+    announcerBanner.style.display = 'none';
+  }, 1200);
+};
+
+game.onMatchAnalysis = (a) => {
+  finishAnalysis.innerHTML = `
+    <div>⚡ En Hızlı Şut: <b>${a.maxKmh} KM/S</b></div>
+    <div>🎯 Şut / İsabet: <b>${a.shots} / ${a.shotsOnTarget}</b></div>
+    <div>🧤 Kurtarış: <b>${a.saves}</b></div>
+    <div>🛡️ Savunma: <b>${a.defenseSec} sn</b></div>
+    <div>🔥 Son 15sn Gol: <b>${a.overdriveGoals}</b></div>
+    <div>🏆 Lig Puanı: <b>+${a.shotsOnTarget * 5 + 15} XP</b></div>
+  `;
+  const hmCanvas = document.getElementById('shot-heatmap') as HTMLCanvasElement | null;
+  const coachEl = document.getElementById('ai-coach-tip');
+  const pts = a.shotHeatmap || [];
+  if (hmCanvas) {
+    const ctx = hmCanvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, hmCanvas.width, hmCanvas.height);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.strokeRect(2, 2, hmCanvas.width - 4, hmCanvas.height - 4);
+      for (const pt of pts) {
+        ctx.fillStyle = 'rgba(251,191,36,0.75)';
+        ctx.beginPath();
+        ctx.arc(pt.x * hmCanvas.width, pt.y * hmCanvas.height, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  if (coachEl) {
+    const topC = pts.filter((p) => p.y < 0.35).length;
+    const botC = pts.filter((p) => p.y > 0.65).length;
+    coachEl.textContent = topC > botC + 2 ? '🧠 AI Koç: Şutlarının çoğu üst koridordan geldi, alt köşeyi dene!' : botC > topC + 2 ? '🧠 AI Koç: Şutlarının çoğu alt koridordan geldi, üst köşeyi dene!' : '🧠 AI Koç: Harika koridor çeşitliliği!';
+  }
+};
+
+const ltabUpgrade = document.getElementById('ltab-upgrade')!;
+const ltabProfile = document.getElementById('ltab-profile')!;
+
+const renderLeftPanels = () => {
+  const coins = Number(localStorage.getItem('neon_xp') || 0);
+  const up = config.upgrades || { speed: 0, power: 0, spin: 0, recharge: 0 };
+  ltabUpgrade.innerHTML = `<div style="font-weight:800;color:#fbbf24;">Geliştir (XP: ${coins})</div>` +
+    (['speed', 'power', 'spin', 'recharge'] as const).map((k) => {
+      const names = { speed: 'Hız', power: 'Şut Gücü', spin: 'Falso', recharge: 'Enerji Dolumu' };
+      return `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${names[k]} (${up[k]}/5)</span><button type="button" class="secondary-btn" data-up="${k}" style="padding:2px 8px;font-size:10px;">+1 (50 XP)</button></div>`;
+    }).join('');
+  ltabUpgrade.querySelectorAll('[data-up]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const k = (b as HTMLElement).dataset.up as keyof typeof up;
+      if (up[k] < 5 && coins >= 50) {
+        localStorage.setItem('neon_xp', String(coins - 50));
+        up[k]++;
+        renderLeftPanels();
+      }
+    });
+  });
+
+  const mmr = Number(localStorage.getItem('neon_elo') || 1000);
+  const league = mmr >= 1600 ? '👑 Volt Master' : mmr >= 1400 ? '💎 Elmas' : mmr >= 1200 ? '🥇 Altın' : mmr >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
+  const avatarList = ['⚡', '🔥', '❄️', '🎯', '👑', '🤖', '🦊', '🛡️'];
+  const curAvatar = localStorage.getItem('neon_avatar') || '⚡';
+  const curName = localStorage.getItem('neon_name') || 'Pilot';
+  const curCity = localStorage.getItem('neon_city') || 'İstanbul, TR';
+  const curBio = localStorage.getItem('neon_bio') || 'Neon arenada hızlı refleksler.';
+  const level = Math.floor(coins / 100) + 1;
+  const xpPct = Math.min(100, coins % 100);
+
+  let hist: { opp: string; score: string; res: string; kmh: number; mode?: string; time?: string }[] = [];
+  try {
+    hist = JSON.parse(localStorage.getItem('neon_history') || '[]');
+  } catch {
+    hist = [];
+  }
+  const wins = hist.filter((h) => h.res === 'G' || h.res === 'W').length;
+  const losses = hist.filter((h) => h.res === 'M' || h.res === 'L').length;
+  const totalMatches = hist.length;
+  const winRate = totalMatches ? Math.round((wins / totalMatches) * 100) : 0;
+  const maxKmh = hist.reduce((m, h) => Math.max(m, Number(h.kmh) || 0), 0);
+
+  const histHtml = hist.length
+    ? hist.slice(0, 10).map((h) => {
+        const isWin = h.res === 'G' || h.res === 'W';
+        const isDraw = h.res === 'B' || h.res === 'D';
+        const badge = isWin ? 'G' : isDraw ? 'B' : 'M';
+        const accent = isWin ? '#22c55e' : isDraw ? '#eab308' : '#ef4444';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:rgba(15,23,42,0.85);border-radius:8px;border-left:4px solid ${accent};border-top:1px solid rgba(255,255,255,0.06);border-right:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:22px;height:22px;border-radius:50%;background:${accent}22;color:${accent};border:1px solid ${accent}66;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">${badge}</span>
+            <span style="font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.opp}</span>
+          </div>
+          <div style="font-size:14px;font-weight:900;color:#ffffff;letter-spacing:0.5px;flex-shrink:0;">${h.score}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;">
+            <span style="font-size:10px;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.12);padding:1px 6px;border-radius:999px;">⚡ ${h.kmh || 0} KM/S</span>
+            <span style="font-size:9px;color:#94a3b8;">${h.mode || 'Hızlı Maç'}${h.time ? ` • ${h.time}` : ''}</span>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="grid-column:1/-1;font-size:11px;color:#64748b;padding:12px;text-align:center;background:rgba(15,23,42,0.5);border-radius:8px;">Henüz maç geçmişi yok.</div>';
+
+  ltabProfile.innerHTML = `
+    <div style="width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,41,59,0.78));border:1px solid rgba(56,189,248,0.22);border-radius:14px;padding:14px;align-items:center;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button id="prof-avatar-btn" type="button" title="Avatarı değiştir" style="width:52px;height:52px;border-radius:12px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${curAvatar}</button>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:16px;font-weight:900;color:#f8fafc;">${curName}</span>
+                <span style="font-size:10px;color:#94a3b8;">📍 ${curCity}</span>
+              </div>
+              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR</div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curBio}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;font-weight:700;">
+              <span>Seviye ${level}</span><span>${xpPct}/100 XP</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+              <div style="height:100%;width:${xpPct}%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:999px;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Maç</div>
+            <div style="font-size:15px;font-weight:900;color:#f8fafc;">${totalMatches}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">G / M</div>
+            <div style="font-size:15px;font-weight:900;color:#4ade80;">${wins} / <span style="color:#f87171;">${losses}</span></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Kazanma %</div>
+            <div style="font-size:15px;font-weight:900;color:#fbbf24;">%${winRate}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">En Hızlı Şut</div>
+            <div style="font-size:14px;font-weight:900;color:#38bdf8;">${maxKmh} KM/S</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;gap:6px;">
+          <button id="btn-tab-hist" type="button" class="primary-btn" style="padding:4px 10px;font-size:11px;">📜 Son 10 Maç</button>
+          <button id="btn-tab-h2h" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">⚔️ Rekabetler (H2H)</button>
+        </div>
+        <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:3px 10px;font-size:11px;">✏️ Profili Düzenle</button>
+      </div>
+
+      <div id="prof-edit-box" class="hidden" style="display:none;grid-template-columns:1fr 1.5fr auto;gap:8px;background:rgba(15,23,42,0.85);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);align-items:center;">
+        <input id="prof-city" value="${curCity}" placeholder="Şehir / Ülke" style="padding:5px 8px;border-radius:6px;background:#020617;color:#fff;border:1px solid rgba(255,255,255,0.15);font-size:11px;" />
+        <input id="prof-bio" value="${curBio}" placeholder="Kısa Bio / Slogan..." style="padding:5px 8px;border-radius:6px;background:#020617;color:#fff;border:1px solid rgba(255,255,255,0.15);font-size:11px;" />
+        <button id="btn-save-prof" type="button" class="primary-btn" style="padding:5px 12px;font-size:11px;">Kaydet</button>
+      </div>
+
+      <div id="prof-hist-panel" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow-y:auto;">${histHtml}</div>
+      <div id="prof-h2h-panel" style="display:none;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
+    </div>
+  `;
+
+  let h2hRecords: Record<string, {
+    totalMatches: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    myPoints: number;
+    oppPoints: number;
+    goalsFor: number;
+    goalsAgainst: number;
+    lastMatches: { res: string; score: string; kmh: number; date?: string }[];
+  }> = {};
+  try {
+    h2hRecords = JSON.parse(localStorage.getItem('h2hRecords') || '{}');
+  } catch {
+    h2hRecords = {};
+  }
+  const h2hPanel = ltabProfile.querySelector('#prof-h2h-panel') as HTMLElement | null;
+  const histPanel = ltabProfile.querySelector('#prof-hist-panel') as HTMLElement | null;
+  const btnTabHist = ltabProfile.querySelector('#btn-tab-hist') as HTMLButtonElement | null;
+  const btnTabH2h = ltabProfile.querySelector('#btn-tab-h2h') as HTMLButtonElement | null;
+
+  if (h2hPanel) {
+    const entries = Object.entries(h2hRecords);
+    h2hPanel.innerHTML = entries.length
+      ? entries.map(([oppName, r], idx) => {
+          const diff = r.goalsFor - r.goalsAgainst;
+          const formHtml = (r.lastMatches || []).slice(0, 5).map((m) => {
+            const c = m.res === 'G' ? '#22c55e' : m.res === 'B' ? '#eab308' : '#ef4444';
+            return `<span style="width:18px;height:18px;border-radius:4px;background:${c}22;color:${c};border:1px solid ${c}66;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;">${m.res}</span>`;
+          }).join('');
+          const detailHtml = (r.lastMatches || []).map((m) =>
+            `<div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><span><b>[${m.res}]</b> ${m.score}</span><span>⚡ ${m.kmh || 0} KM/S • ${m.date || ''}</span></div>`
+          ).join('');
+          return `<div class="h2h-card" data-h2h-idx="${idx}" style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:10px;cursor:pointer;">
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+              <div style="font-weight:800;color:#38bdf8;font-size:12px;">Sen (${r.myPoints}P)</div>
+              <div style="text-align:center;">
+                <div style="font-size:16px;font-weight:900;color:#fff;">${r.wins} - ${r.losses}</div>
+                <div style="font-size:10px;color:#94a3b8;">Gol: ${r.goalsFor}-${r.goalsAgainst} (${diff >= 0 ? '+' : ''}${diff})</div>
+              </div>
+              <div style="font-weight:800;color:#f472b6;font-size:12px;text-align:right;">${oppName} (${r.oppPoints}P)</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+              <div style="display:flex;gap:4px;">${formHtml}</div>
+              <span style="font-size:10px;color:#64748b;">Detaylar ▾</span>
+            </div>
+            <div id="h2h-detail-${idx}" style="display:none;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">${detailHtml}</div>
+          </div>`;
+        }).join('')
+      : '<div style="font-size:11px;color:#64748b;padding:14px;text-align:center;background:rgba(15,23,42,0.5);border-radius:8px;">Henüz arkadaşlarınla online maç yok. Bir oda kurup rövanş başlatabilirsin.</div>';
+
+    h2hPanel.querySelectorAll('.h2h-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = (card as HTMLElement).dataset.h2hIdx;
+        const det = h2hPanel.querySelector(`#h2h-detail-${idx}`) as HTMLElement | null;
+        if (det) det.style.display = det.style.display === 'none' ? 'block' : 'none';
+      });
+    });
+  }
+
+  btnTabHist?.addEventListener('click', () => {
+    if (histPanel) histPanel.style.display = 'grid';
+    if (h2hPanel) h2hPanel.style.display = 'none';
+    btnTabHist.className = 'primary-btn';
+    if (btnTabH2h) btnTabH2h.className = 'secondary-btn';
+  });
+
+  btnTabH2h?.addEventListener('click', () => {
+    if (histPanel) histPanel.style.display = 'none';
+    if (h2hPanel) h2hPanel.style.display = 'flex';
+    btnTabH2h.className = 'primary-btn';
+    if (btnTabHist) btnTabHist.className = 'secondary-btn';
+  });
+
+  ltabProfile.querySelector('#prof-avatar-btn')?.addEventListener('click', () => {
+    const idx = avatarList.indexOf(localStorage.getItem('neon_avatar') || '⚡');
+    const next = avatarList[(idx + 1) % avatarList.length];
+    localStorage.setItem('neon_avatar', next);
+    renderLeftPanels();
+  });
+
+  ltabProfile.querySelector('#btn-toggle-prof-edit')?.addEventListener('click', () => {
+    const box = ltabProfile.querySelector('#prof-edit-box') as HTMLElement | null;
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? 'grid' : 'none';
+    box.classList.toggle('hidden', !isHidden);
+  });
+
+  ltabProfile.querySelector('#btn-save-prof')?.addEventListener('click', () => {
+    const city = (ltabProfile.querySelector('#prof-city') as HTMLInputElement)?.value || '';
+    const bio = (ltabProfile.querySelector('#prof-bio') as HTMLInputElement)?.value || '';
+    localStorage.setItem('neon_city', city);
+    localStorage.setItem('neon_bio', bio);
+    renderLeftPanels();
+  });
+};
+renderLeftPanels();
+
+document.querySelectorAll('#main-nav-group button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#main-nav-group button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const nav = (btn as HTMLElement).dataset.nav;
+    const roomsView = document.getElementById('nav-rooms-view')!;
+    const tournView = document.getElementById('nav-tournaments-view')!;
+    lobbyMainGrid.style.display = nav === 'play' ? 'flex' : 'none';
+    lobbyMainGrid.classList.toggle('hidden', nav !== 'play');
+    roomsView.style.display = nav === 'rooms' ? 'grid' : 'none';
+    roomsView.classList.toggle('hidden', nav !== 'rooms');
+    if (nav === 'rooms') {
+      renderRooms();
+      renderPlayers();
+    }
+    tournView.style.display = nav === 'tournaments' ? 'grid' : 'none';
+    tournView.classList.toggle('hidden', nav !== 'tournaments');
+    ltabUpgrade.style.display = nav === 'upgrade' ? 'flex' : 'none';
+    ltabUpgrade.classList.toggle('hidden', nav !== 'upgrade');
+    ltabProfile.style.display = nav === 'profile' ? 'flex' : 'none';
+    ltabProfile.classList.toggle('hidden', nav !== 'profile');
+  });
+});
+
+document.getElementById('btn-open-tournaments')?.addEventListener('click', () => {
+  document.querySelector('#main-nav-group [data-nav="tournaments"]')?.dispatchEvent(new Event('click'));
+});
+
+const settingsModal = document.getElementById('arena-settings-modal')!;
+document.getElementById('btn-arena-settings')?.addEventListener('click', () => {
+  settingsModal.classList.remove('hidden');
+  settingsModal.style.display = 'flex';
+});
+const closeSettingsModal = () => {
+  settingsModal.classList.add('hidden');
+  settingsModal.style.display = 'none';
+};
+document.getElementById('btn-close-settings')?.addEventListener('click', closeSettingsModal);
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) closeSettingsModal();
+});
+document.getElementById('btn-save-settings')?.addEventListener('click', () => {
+  const ec = (document.getElementById('set-end-cond') as HTMLSelectElement).value;
+  if (ec.startsWith('time-')) {
+    config.durationSec = Number(ec.split('-')[1]);
+    config.targetScore = 99;
+  } else {
+    config.targetScore = Number(ec.split('-')[1]);
+    config.durationSec = 600;
+  }
+  const sfx = (document.getElementById('set-sfx') as HTMLInputElement).checked;
+  const bgm = (document.getElementById('set-bgm') as HTMLInputElement).checked;
+  sound.setMuted(!sfx);
+  sound.setMusicEnabled(bgm);
+  game.setP1Color(config.p1Color);
+  game.setTheme(config.theme);
+  localStorage.setItem('neon_settings', JSON.stringify({ ec, puck: (document.getElementById('set-puck-style') as HTMLSelectElement).value }));
+  settingsModal.classList.add('hidden');
+  settingsModal.style.display = 'none';
+  game.onAnnounce?.('Ayarlar kaydedildi!');
+});
