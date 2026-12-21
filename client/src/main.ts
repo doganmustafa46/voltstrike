@@ -506,6 +506,11 @@ document.getElementById('btn-restart-pause')!.addEventListener('click', startMat
 const togglePause = () => {
   if (!lobbyOverlay.classList.contains('hidden') || !finishOverlay.classList.contains('hidden')) return;
   const next = !game.isPaused();
+  if (String(config.mode).includes('online')) {
+    if (next) net.pauseMatch();
+    else net.resumeMatch();
+    return;
+  }
   game.setPaused(next);
   pauseOverlay.classList.toggle('hidden', !next);
 };
@@ -516,7 +521,18 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') togglePause();
 });
 
-const backToLobby = () => {
+const backToLobby = (isOpponentLeft = false) => {
+  const wasInOnlineMatch =
+    !isOpponentLeft &&
+    String(config.mode).includes('online') &&
+    lobbyOverlay.classList.contains('hidden') &&
+    finishOverlay.classList.contains('hidden');
+  if (wasInOnlineMatch) {
+    const prevElo = Number(localStorage.getItem('neon_elo') || 1000);
+    localStorage.setItem('neon_elo', String(Math.max(0, prevElo - 3)));
+    renderLeftPanels();
+    showToast('⚠️ Maçı terk ettiniz: -3 puan uygulandı');
+  }
   document.body.classList.remove('in-match');
   sound.setGameActive(false);
   sound.stopAll();
@@ -532,8 +548,8 @@ const backToLobby = () => {
   lobbyOverlay.classList.remove('hidden');
 };
 
-document.getElementById('btn-lobby-pause')!.addEventListener('click', backToLobby);
-document.getElementById('btn-lobby-finish')!.addEventListener('click', backToLobby);
+document.getElementById('btn-lobby-pause')!.addEventListener('click', () => backToLobby(false));
+document.getElementById('btn-lobby-finish')!.addEventListener('click', () => backToLobby(true));
 
 const muteBtn = document.getElementById('btn-mute')!;
 muteBtn.addEventListener('click', () => {
@@ -545,7 +561,28 @@ muteBtn.addEventListener('click', () => {
 const net = new NetClient();
 net.onOpponentLeft = () => {
   showToast('⚠️ Rakip maçtan ayrıldı — lobiye dönülüyor...');
-  backToLobby();
+  backToLobby(true);
+};
+net.onMatchPaused = (byId) => {
+  game.setPaused(true);
+  pauseOverlay.classList.remove('hidden');
+  const titleEl = pauseOverlay.querySelector('.modal-title');
+  const resumeBtn = document.getElementById('btn-resume') as HTMLButtonElement | null;
+  const restartBtn = document.getElementById('btn-restart-pause') as HTMLButtonElement | null;
+  const isMe = byId === net.socket.id;
+  if (titleEl) titleEl.textContent = isMe ? 'DURAKLATILDI' : 'Rakip maçı duraklattı...';
+  if (resumeBtn) resumeBtn.style.display = isMe ? 'block' : 'none';
+  if (restartBtn) restartBtn.style.display = 'none';
+};
+net.onMatchResumed = () => {
+  game.setPaused(false);
+  pauseOverlay.classList.add('hidden');
+  const titleEl = pauseOverlay.querySelector('.modal-title');
+  const resumeBtn = document.getElementById('btn-resume') as HTMLButtonElement | null;
+  const restartBtn = document.getElementById('btn-restart-pause') as HTMLButtonElement | null;
+  if (titleEl) titleEl.textContent = 'DURAKLATILDI';
+  if (resumeBtn) resumeBtn.style.display = 'block';
+  if (restartBtn) restartBtn.style.display = 'block';
 };
 const netPingEl = document.getElementById('net-ping')!;
 const lobbyMainGrid = document.getElementById('lobby-main-grid')!;

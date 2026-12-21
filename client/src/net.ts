@@ -92,6 +92,12 @@ export class NetClient {
     this.socket.on('opponent_left', () => {
       this.onOpponentLeft?.();
     });
+    this.socket.on('match_paused', (data: { by: string }) => {
+      this.onMatchPaused?.(data?.by || '');
+    });
+    this.socket.on('match_resumed', () => {
+      this.onMatchResumed?.();
+    });
     this.socket.on('connect', () => {
       this.connected = true;
       this.onStatus?.(true, this.pingMs);
@@ -201,6 +207,14 @@ export class NetClient {
   }
 
   public onOpponentLeft: (() => void) | null = null;
+  public onMatchPaused: ((byId: string) => void) | null = null;
+  public onMatchResumed: (() => void) | null = null;
+  public pauseMatch(): void {
+    if (this.currentRoom) this.socket.emit('match_pause', this.currentRoom.code);
+  }
+  public resumeMatch(): void {
+    if (this.currentRoom) this.socket.emit('match_resume', this.currentRoom.code);
+  }
   public leaveRoom(): void {
     if (!this.currentRoom) return;
     this.socket.emit('leave_room');

@@ -405,6 +405,12 @@ io.on('connection', (socket) => {
     broadcastTournaments();
   });
 
+  socket.on('match_pause', (code: string) => {
+    if (code) io.to(code).emit('match_paused', { by: socket.id });
+  });
+  socket.on('match_resume', (code: string) => {
+    if (code) io.to(code).emit('match_resumed');
+  });
   socket.on('leave_room', removeSocketFromRooms);
   socket.on('disconnect', () => {
     onlinePlayers.delete(socket.id);
