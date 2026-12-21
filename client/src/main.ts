@@ -537,12 +537,12 @@ const startMatch = () => {
   game.setDemoMode(false);
   if (!net.currentRoom) {
     const p1 = getPilot();
-    const p2 = config.mode === 'ai' ? 'AI BOT' : 'PLAYER 2';
+    const p2 = config.mode === 'ai' ? 'AI BOT' : 'Rakip';
     labelP1.textContent = p1;
     labelP2.textContent = p2;
     game.setPlayerNames(p1, p2);
   } else {
-    game.setPlayerNames(labelP1.textContent || 'PLAYER 1', labelP2.textContent || 'AI BOT');
+    game.setPlayerNames(labelP1.textContent || (localStorage.getItem('neon_pilot') || 'Pilot'), labelP2.textContent || 'AI BOT');
   }
   lobbyOverlay.classList.add('hidden');
   pauseOverlay.classList.add('hidden');
@@ -818,7 +818,7 @@ net.onChat = (msg) => {
   onlineChatLog.scrollTop = onlineChatLog.scrollHeight;
 };
 net.onMatchStart = (room) => {
-  labelP1.textContent = room.players[0]?.name || 'PLAYER 1';
+  labelP1.textContent = room.players[0]?.name || (localStorage.getItem('neon_pilot') || 'Pilot');
   labelP2.textContent = room.players[1]?.name || 'AI BOT';
   if (net.isSpectator) {
     config.mode = 'spectator';
