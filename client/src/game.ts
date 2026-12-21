@@ -411,20 +411,21 @@ export class NeonHockeyGame {
 
     window.addEventListener('pointermove', (e) => {
       if (this.config.mode === 'spectator') return;
+      const mirrorX = (x: number) => (localStorage.getItem('neon_hand_mode') === 'right' ? ARENA_W - x : x);
       if ((this.config.mode === 'ai' || this.config.mode === 'onlineHost') && e.pointerType === 'mouse') {
         const pt = toArena(e.clientX, e.clientY);
-        this.pointerTargets.set(-1, { side: 1, x: pt.x, y: pt.y });
+        this.pointerTargets.set(-1, { side: 1, x: mirrorX(pt.x), y: pt.y });
         return;
       }
       if (this.config.mode === 'onlineGuest' && e.pointerType === 'mouse') {
         const pt = toArena(e.clientX, e.clientY);
-        this.pointerTargets.set(-2, { side: 2, x: pt.x, y: pt.y });
+        this.pointerTargets.set(-2, { side: 2, x: mirrorX(pt.x), y: pt.y });
         return;
       }
       const entry = this.pointerTargets.get(e.pointerId);
       if (!entry) return;
       const pt = toArena(e.clientX, e.clientY);
-      entry.x = pt.x;
+      entry.x = mirrorX(pt.x);
       entry.y = pt.y;
     });
 
@@ -962,6 +963,10 @@ export class NeonHockeyGame {
 
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
+    if (localStorage.getItem('neon_hand_mode') === 'right') {
+      c.translate(ARENA_W, 0);
+      c.scale(-1, 1);
+    }
     const activeTheme = String(this.config?.theme || localStorage.getItem('neon_theme') || 'neon').toLowerCase();
     if (activeTheme === 'ice' || activeTheme === 'buz') {
       c.fillStyle = '#c8ebff';

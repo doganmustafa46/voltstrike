@@ -273,6 +273,11 @@ app.innerHTML = `
             <button type="button" class="secondary-btn" data-pause-color="#4ade80" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Yeşil</button>
             <button type="button" class="secondary-btn" data-pause-color="#ffffff" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff;margin-right:4px;"></span>Beyaz</button>
           </div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Kontrol Tarafı:</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="secondary-btn" data-pause-hand="left" style="font-size:10px;padding:3px 7px;">🫲 Sol El (Kale Solda)</button>
+            <button type="button" class="secondary-btn" data-pause-hand="right" style="font-size:10px;padding:3px 7px;">🫱 Sağ El (Kale Sağda)</button>
+          </div>
         </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
         <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
@@ -1881,6 +1886,15 @@ document.querySelectorAll('[data-pause-border]').forEach((b) => {
     b.classList.add('active');
     const br = (b as HTMLElement).dataset.pauseBorder!;
     localStorage.setItem('neon_border_color', br);
+    game.render();
+  });
+});
+document.querySelectorAll('[data-pause-hand]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pause-hand]').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    const hand = (b as HTMLElement).dataset.pauseHand || 'left';
+    localStorage.setItem('neon_hand_mode', hand);
     game.render();
   });
 });
