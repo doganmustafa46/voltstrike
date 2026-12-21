@@ -241,23 +241,37 @@ app.innerHTML = `
         </div>
         <div style="width:100%;padding:8px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:11px;color:#94a3b8;font-weight:700;">🎨 Görünüm / Renk</div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Masa / Saha Rengi:</div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-color="#22d3ee" style="font-size:10px;padding:4px 8px;color:#22d3ee;">Cyan</button>
-            <button type="button" class="secondary-btn" data-pause-color="#f472b6" style="font-size:10px;padding:4px 8px;color:#f472b6;">Magenta</button>
-            <button type="button" class="secondary-btn" data-pause-color="#fbbf24" style="font-size:10px;padding:4px 8px;color:#fbbf24;">Altın</button>
-            <button type="button" class="secondary-btn" data-pause-color="#4ade80" style="font-size:10px;padding:4px 8px;color:#4ade80;">Yeşil</button>
+            <button type="button" class="secondary-btn" data-pause-theme="neon" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0f172a;margin-right:4px;"></span>Koyu Lacivert</button>
+            <button type="button" class="secondary-btn" data-pause-theme="ice" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c8ebff;margin-right:4px;"></span>Buz Mavisi (Açık)</button>
+            <button type="button" class="secondary-btn" data-pause-theme="emerald" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0e4f34;margin-right:4px;"></span>Zümrüt Yeşil</button>
+            <button type="button" class="secondary-btn" data-pause-theme="carbon" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#27272a;margin-right:4px;"></span>Karbon Gri</button>
+            <button type="button" class="secondary-btn" data-pause-theme="lava" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#450a0a;margin-right:4px;"></span>Lav Bordo</button>
           </div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Çerçeve Rengi:</div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-theme="neon" style="font-size:10px;padding:4px 8px;">Klasik</button>
-            <button type="button" class="secondary-btn" data-pause-theme="cyber" style="font-size:10px;padding:4px 8px;">Cyber</button>
-            <button type="button" class="secondary-btn" data-pause-theme="ice" style="font-size:10px;padding:4px 8px;">❄️ Buz</button>
+            <button type="button" class="secondary-btn" data-pause-border="cyber" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;margin-right:4px;"></span>Siber Mavi/Pembe</button>
+            <button type="button" class="secondary-btn" data-pause-border="#fbbf24" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
+            <button type="button" class="secondary-btn" data-pause-border="#e2e8f0" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e2e8f0;margin-right:4px;"></span>Buz Beyazı</button>
+            <button type="button" class="secondary-btn" data-pause-border="#4ade80" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Zümrüt</button>
+            <button type="button" class="secondary-btn" data-pause-border="#ef4444" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Kızıl</button>
           </div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Top (Puck) Rengi:</div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-puck="gold" style="font-size:10px;padding:4px 8px;color:#fbbf24;">Altın</button>
-            <button type="button" class="secondary-btn" data-pause-puck="ice" style="font-size:10px;padding:4px 8px;color:#38bdf8;">Buz</button>
-            <button type="button" class="secondary-btn" data-pause-puck="fire" style="font-size:10px;padding:4px 8px;color:#f97316;">Ateş</button>
-            <button type="button" class="secondary-btn" data-pause-puck="emerald" style="font-size:10px;padding:4px 8px;color:#4ade80;">Yeşil</button>
-            <button type="button" class="secondary-btn" data-pause-puck="classic" style="font-size:10px;padding:4px 8px;color:#fff;">Beyaz</button>
+            <button type="button" class="secondary-btn" data-pause-puck="gold" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
+            <button type="button" class="secondary-btn" data-pause-puck="ice" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span>Buz Mavisi</button>
+            <button type="button" class="secondary-btn" data-pause-puck="fire" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Ateş Kırmızı</button>
+            <button type="button" class="secondary-btn" data-pause-puck="emerald" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Neon Yeşil</button>
+            <button type="button" class="secondary-btn" data-pause-puck="classic" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff;margin-right:4px;"></span>Beyaz</button>
+          </div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Raket Rengi:</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="secondary-btn" data-pause-color="#22d3ee" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;margin-right:4px;"></span>Cyan</button>
+            <button type="button" class="secondary-btn" data-pause-color="#f472b6" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f472b6;margin-right:4px;"></span>Magenta</button>
+            <button type="button" class="secondary-btn" data-pause-color="#fbbf24" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
+            <button type="button" class="secondary-btn" data-pause-color="#4ade80" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Yeşil</button>
+            <button type="button" class="secondary-btn" data-pause-color="#ffffff" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff;margin-right:4px;"></span>Beyaz</button>
           </div>
         </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
@@ -1854,6 +1868,15 @@ document.querySelectorAll('[data-pause-theme]').forEach((b) => {
     localStorage.setItem('neon_theme', th);
     config.theme = th as any;
     game.setTheme(th as any);
+  });
+});
+document.querySelectorAll('[data-pause-border]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pause-border]').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    const br = (b as HTMLElement).dataset.pauseBorder!;
+    localStorage.setItem('neon_border_color', br);
+    game.render();
   });
 });
 document.querySelectorAll('[data-pause-puck]').forEach((b) => {

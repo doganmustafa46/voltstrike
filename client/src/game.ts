@@ -186,8 +186,8 @@ export class NeonHockeyGame {
     if (!c) return;
     const th = String(this.config?.theme || 'neon').toLowerCase();
     const palettes: Record<string, { c0: string; c1: string; c2: string; line: string; text: string }> = {
-      ice: { c0: '#e0f2fe', c1: '#bae6fd', c2: '#7dd3fc', line: 'rgba(15, 23, 42, 0.32)', text: 'rgba(15, 23, 42, 0.16)' },
-      buz: { c0: '#e0f2fe', c1: '#bae6fd', c2: '#7dd3fc', line: 'rgba(15, 23, 42, 0.32)', text: 'rgba(15, 23, 42, 0.16)' },
+      ice: { c0: '#c8ebff', c1: '#b2dff9', c2: '#9cd4f5', line: 'rgba(15, 23, 42, 0.35)', text: 'rgba(15, 23, 42, 0.18)' },
+      buz: { c0: '#c8ebff', c1: '#b2dff9', c2: '#9cd4f5', line: 'rgba(15, 23, 42, 0.35)', text: 'rgba(15, 23, 42, 0.18)' },
       cyber: { c0: '#2e1065', c1: '#170836', c2: '#090318', line: 'rgba(244, 114, 182, 0.28)', text: 'rgba(244, 114, 182, 0.12)' },
       emerald: { c0: '#064e3b', c1: '#022c22', c2: '#011812', line: 'rgba(74, 222, 128, 0.22)', text: 'rgba(74, 222, 128, 0.1)' },
       lava: { c0: '#450a0a', c1: '#2a0a0a', c2: '#140404', line: 'rgba(251, 146, 60, 0.22)', text: 'rgba(251, 146, 60, 0.1)' },
@@ -960,7 +960,15 @@ export class NeonHockeyGame {
       c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
-    c.drawImage(this.staticArenaCanvas, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    const activeTheme = String(this.config?.theme || localStorage.getItem('neon_theme') || 'neon').toLowerCase();
+    if (activeTheme === 'ice' || activeTheme === 'buz') {
+      c.fillStyle = '#c8ebff';
+      c.fillRect(0, 0, ARENA_W, ARENA_H);
+    } else {
+      c.drawImage(this.staticArenaCanvas, 0, 0);
+    }
     c.strokeStyle = this.config.theme === 'ice' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(56, 189, 248, 0.08)';
     c.lineWidth = 1;
     for (let x = 40; x < ARENA_W; x += 40) {
