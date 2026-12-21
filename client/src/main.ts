@@ -263,7 +263,7 @@ app.innerHTML = `
     <!-- Bitiş Ekranı -->
     <div class="overlay hidden" id="finish-overlay">
       <div class="modal-card">
-        <div class="modal-title" id="finish-winner">PLAYER 1 KAZANDI!</div>
+        <div class="modal-title" id="finish-winner">MAÇ SONUCU</div>
         <div style="text-align:center;font-size:22px;font-weight:800;color:#fbbf24;" id="finish-score">07 - 04</div>
         <div id="finish-analysis" style="font-size:11px;color:#cbd5e1;background:rgba(15,23,42,0.75);padding:8px 10px;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
         <canvas id="shot-heatmap" width="240" height="100" style="width:100%;height:90px;border-radius:8px;background:#050814;border:1px solid rgba(34,211,238,0.25);"></canvas>
@@ -432,12 +432,18 @@ game.onMatchEnd = (winner, s1, s2) => {
       localStorage.setItem('neon_ice_prog', String(iceProg));
       if (iceProg >= 3) localStorage.setItem('neon_ice_trail', '1');
     }
+    const finishWinnerEl = document.getElementById('finish-winner');
+    if (finishWinnerEl) {
+      const myName = localStorage.getItem('neon_pilot') || 'Pilot';
+      const myAvatar = localStorage.getItem('neon_avatar') || '⚡';
+      finishWinnerEl.textContent = s1 > s2 ? `${myAvatar} ${myName} KAZANDI!` : s2 > s1 ? '🤖 AI BOT KAZANDI!' : '🤝 BERABERE!';
+    }
     const faEl = document.getElementById('finish-analysis');
     if (faEl) {
       const iceProg = Number(localStorage.getItem('neon_ice_prog') || 0);
       faEl.innerHTML = `
         <div>⚡ +${xpGain} XP</div>
-        <div>🪙 +${vcGain} VC (Toplam: ${vc})</div>
+        <div><span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#fbbf24;color:#0f172a;font-size:9px;font-weight:900;vertical-align:middle;">V</span> +${vcGain} VC (Toplam: ${vc})</div>
         <div>🔥 Seri: ${curStreak}</div>
         <div>❄️ Buz İzi: ${iceProg}/3${iceProg >= 3 ? ' ✅' : ''}</div>
       `;
@@ -1494,7 +1500,7 @@ const renderLeftPanels = () => {
                 <span style="font-size:16px;font-weight:900;color:#f8fafc;">${curName}</span>
                 ${curCity ? `<span style="font-size:10px;color:#94a3b8;">📍 ${curCity}</span>` : ''}
               </div>
-              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR • 🪙 ${vc} VC</div>
+              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR • <span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#fbbf24;color:#0f172a;font-size:9px;font-weight:900;vertical-align:middle;">V</span> ${vc} VC</div>
               ${curBio ? `<div style="font-size:10px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curBio}</div>` : ''}
             </div>
           </div>
