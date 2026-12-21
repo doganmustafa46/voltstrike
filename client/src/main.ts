@@ -38,6 +38,7 @@ app.innerHTML = `
             <button type="button" class="seg-btn" data-nav="profile" style="padding:6px 14px;font-size:12px;">Profil</button>
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
+            <span id="nav-avatar-badge" style="font-size:15px;" title="Oyuncu Simgesi">${localStorage.getItem('neon_avatar') || '⚡'}</span>
             <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:110px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
             <span id="online-count" style="font-size:11px;color:#4ade80;font-weight:700;">0 Çevrimiçi</span>
             <div id="net-ping" style="font-size:11px;color:#94a3b8;">Bağlanıyor...</div>
@@ -1479,6 +1480,9 @@ const renderLeftPanels = () => {
     const idx = avatarList.indexOf(localStorage.getItem('neon_avatar') || '⚡');
     const next = avatarList[(idx + 1) % avatarList.length];
     localStorage.setItem('neon_avatar', next);
+    const navBadge = document.getElementById('nav-avatar-badge');
+    if (navBadge) navBadge.textContent = next;
+    socket?.emit('set_avatar', next);
     renderLeftPanels();
   });
 

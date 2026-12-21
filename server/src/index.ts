@@ -94,7 +94,7 @@ interface Tournament {
 
 const rooms = new Map<string, Room>();
 const tournaments = new Map<string, Tournament>();
-const onlinePlayers = new Map<string, { id: string; name: string; roomCode: string | null }>();
+const onlinePlayers = new Map<string, { id: string; name: string; avatar: string; roomCode: string | null }>();
 
 function broadcastTournaments() {
   io.emit(
@@ -144,10 +144,18 @@ function broadcastRooms() {
 }
 
 io.on('connection', (socket) => {
-  onlinePlayers.set(socket.id, { id: socket.id, name: `Oyuncu-${socket.id.slice(0, 4)}`, roomCode: null });
+  onlinePlayers.set(socket.id, { id: socket.id, name: `Oyuncu-${socket.id.slice(0, 4)}`, avatar: '⚡', roomCode: null });
   socket.emit('rooms_update', publicRooms());
   broadcastTournaments();
   broadcastPlayers();
+
+  socket.on('set_avatar', (avatar: string) => {
+    const op = onlinePlayers.get(socket.id);
+    if (op && typeof avatar === 'string' && avatar.trim()) {
+      op.avatar = avatar.trim().slice(0, 4);
+      broadcastPlayers();
+    }
+  });
 
   socket.on('ping_check', (ts: number, cb?: (t: number) => void) => {
     cb?.(ts);
