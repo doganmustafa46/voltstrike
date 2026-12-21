@@ -404,8 +404,28 @@ game.onMatchEnd = (winner, s1, s2) => {
     const badge = newElo >= 1600 ? '👑 Volt Master' : newElo >= 1400 ? '💎 Elmas' : newElo >= 1200 ? '🥇 Altın' : newElo >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
     const eloEl = document.getElementById('ai-coach-tip');
     if (eloEl) eloEl.textContent += ` • ${badge} (${newElo} ELO, ${deltaElo >= 0 ? '+' : ''}${deltaElo})`;
-    const xp = Number(localStorage.getItem('neon_xp') || 0) + (s1 > s2 ? 50 : 20);
+    const xpGain = s1 > s2 ? 50 : 20;
+    const xp = Number(localStorage.getItem('neon_xp') || 0) + xpGain;
     localStorage.setItem('neon_xp', String(xp));
+    const curStreak = Number(localStorage.getItem('neon_streak') || 0);
+    const vcGain = s1 > s2 ? (curStreak >= 3 ? 50 : 30) : 10;
+    const vc = Number(localStorage.getItem('neon_vc') || 0) + vcGain;
+    localStorage.setItem('neon_vc', String(vc));
+    if (s1 > s2) {
+      const iceProg = Math.min(3, Number(localStorage.getItem('neon_ice_prog') || 0) + 1);
+      localStorage.setItem('neon_ice_prog', String(iceProg));
+      if (iceProg >= 3) localStorage.setItem('neon_ice_trail', '1');
+    }
+    const faEl = document.getElementById('finish-analysis');
+    if (faEl) {
+      const iceProg = Number(localStorage.getItem('neon_ice_prog') || 0);
+      faEl.innerHTML = `
+        <div>⚡ +${xpGain} XP</div>
+        <div>🪙 +${vcGain} VC (Toplam: ${vc})</div>
+        <div>🔥 Seri: ${curStreak}</div>
+        <div>❄️ Buz İzi: ${iceProg}/3${iceProg >= 3 ? ' ✅' : ''}</div>
+      `;
+    }
     updateProfileUI();
     renderLeftPanels();
   } catch {
