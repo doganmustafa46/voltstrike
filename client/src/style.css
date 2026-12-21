@@ -367,3 +367,26 @@ body {
     max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* FC 27 Modern Clean Lobby Theme */
+#lobby-overlay {
+  background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.14), rgba(2, 6, 23, 0.96) 65%) !important;
+}
+#lobby-overlay .modal-card {
+  background: rgba(10, 15, 30, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 16px !important;
+}
+#lobby-main-grid > div {
+  border-radius: 14px !important;
+  transition: transform 0.18s ease, border-color 0.18s ease !important;
+}
+#lobby-main-grid > div:hover {
+  transform: translateY(-2px);
+}
+#btn-start {
+  letter-spacing: 0.8px;
+  font-weight: 900 !important;
+  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.25);
+}

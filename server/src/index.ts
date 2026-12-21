@@ -110,6 +110,9 @@ function broadcastTournaments() {
 }
 
 function broadcastPlayers() {
+  for (const id of onlinePlayers.keys()) {
+    if (!io.sockets.sockets.has(id)) onlinePlayers.delete(id);
+  }
   const list = Array.from(onlinePlayers.values()).map((p) => {
     const rm = p.roomCode ? rooms.get(p.roomCode) : null;
     const status = !rm ? 'Lobide' : rm.status === 'playing' ? 'Maçta' : 'Odada';
@@ -141,7 +144,7 @@ function broadcastRooms() {
 }
 
 io.on('connection', (socket) => {
-  onlinePlayers.set(socket.id, { id: socket.id, name: 'Pilot', roomCode: null });
+  onlinePlayers.set(socket.id, { id: socket.id, name: `Oyuncu-${socket.id.slice(0, 4)}`, roomCode: null });
   socket.emit('rooms_update', publicRooms());
   broadcastTournaments();
   broadcastPlayers();
