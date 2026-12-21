@@ -1496,16 +1496,14 @@ const renderLeftPanels = () => {
     ? hist.slice(0, 10).map((h) => {
         const isWin = h.res === 'G' || h.res === 'W';
         const isDraw = h.res === 'B' || h.res === 'D';
-        const badge = isWin ? 'G' : isDraw ? 'B' : 'M';
-        const accent = isWin ? '#22c55e' : isDraw ? '#eab308' : '#ef4444';
+        const badge = isWin ? 'GALİBİYET' : isDraw ? 'BERABERLİK' : 'MAĞLUBİYET';
+        const accent = isWin ? '#22c55e' : isDraw ? '#94a3b8' : '#ef4444';
+        const oppName = !h.opp || h.opp === 'Pilot' ? 'AI BOT' : h.opp;
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:rgba(15,23,42,0.85);border-radius:8px;border-left:4px solid ${accent};border-top:1px solid rgba(255,255,255,0.06);border-right:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span style="width:22px;height:22px;border-radius:50%;background:${accent}22;color:${accent};border:1px solid ${accent}66;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">${badge}</span>
-            <span style="font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.opp}</span>
-          </div>
-          <div style="font-size:14px;font-weight:900;color:#ffffff;letter-spacing:0.5px;flex-shrink:0;">${h.score}</div>
+          <span style="padding:2px 6px;border-radius:6px;background:${accent}22;color:${accent};border:1px solid ${accent}66;font-weight:800;font-size:10px;flex-shrink:0;">${badge}</span>
+          <div style="font-size:12px;font-weight:900;color:#ffffff;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curName} ${h.score} ${oppName}</div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;">
-            <span style="font-size:10px;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.12);padding:1px 6px;border-radius:999px;">⚡ ${h.kmh || 0} KM/S</span>
+            ${h.kmh ? `<span style="font-size:10px;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.12);padding:1px 6px;border-radius:999px;">⚡ ${h.kmh} KM/S</span>` : ''}
             <span style="font-size:9px;color:#94a3b8;">${h.mode || 'Hızlı Maç'}${h.time ? ` • ${h.time}` : ''}</span>
           </div>
         </div>`;
