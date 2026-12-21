@@ -64,10 +64,7 @@ export class NeonHockeyGame {
     { x: ARENA_W / 2, y: ARENA_H - 115, r: 20, color: '#f472b6' },
   ];
 
-  private boostPads = [
-    { x: ARENA_W * 0.34, y: ARENA_H * 0.28, r: 30, dir: 1 },
-    { x: ARENA_W * 0.66, y: ARENA_H * 0.72, r: 30, dir: -1 },
-  ];
+  private boostPads: { x: number; y: number; r: number; dir: number }[] = [];
 
   private p1Name = 'PLAYER 1';
   private p2Name = 'AI BOT';

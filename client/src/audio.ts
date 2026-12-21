@@ -1,6 +1,6 @@
 export class SoundEngine {
   private ctx: AudioContext | null = null;
-  private muted = false;
+  private muted = localStorage.getItem('neon_muted') === '1';
   private isGameActive = false;
   private musicEnabled = true;
   private musicTimer: number | null = null;
@@ -33,6 +33,7 @@ export class SoundEngine {
 
   public setMuted(m: boolean): void {
     this.muted = m;
+    localStorage.setItem('neon_muted', m ? '1' : '0');
   }
 
   public isMuted(): boolean {

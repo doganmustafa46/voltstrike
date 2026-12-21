@@ -254,6 +254,12 @@ app.innerHTML = `
       </div>
     </div>
 
+    <div id="online-comm-bar" class="hidden" style="position:fixed;right:12px;bottom:12px;z-index:45;display:none;align-items:center;gap:6px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.35);padding:6px 10px;border-radius:12px;">
+      <button type="button" id="btn-mic-toggle" class="secondary-btn" style="padding:4px 8px;font-size:11px;">🎙️ Kapalı</button>
+      <input id="match-chat-input" placeholder="Mesaj..." style="width:110px;padding:4px 6px;border-radius:6px;background:#020617;color:#fff;border:1px solid rgba(255,255,255,0.15);font-size:11px;" />
+      <button type="button" id="btn-match-chat-send" class="primary-btn" style="padding:4px 8px;font-size:11px;">Gönder</button>
+    </div>
+
     <div id="rotate-overlay">
       <div style="font-size:36px;">📱↻</div>
       <div>En iyi deneyim için telefonu yatay çevirin</div>
@@ -1556,3 +1562,30 @@ document.addEventListener('click', (e) => {
   // Auth overlay disabled per user request; allow direct lobby entry
   authOverlay?.classList.add('hidden');
 })();
+
+let localMicStream: MediaStream | null = null;
+const btnMicToggle = document.getElementById('btn-mic-toggle') as HTMLButtonElement | null;
+const matchChatInput = document.getElementById('match-chat-input') as HTMLInputElement | null;
+const btnMatchChatSend = document.getElementById('btn-match-chat-send') as HTMLButtonElement | null;
+
+btnMicToggle?.addEventListener('click', async () => {
+  if (localMicStream) {
+    localMicStream.getTracks().forEach((t) => t.stop());
+    localMicStream = null;
+    btnMicToggle.textContent = '🎙️ Kapalı';
+    return;
+  }
+  try {
+    localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    btnMicToggle.textContent = '🎙️ Açık';
+  } catch {
+    showToast('Mikrofon izni alınamadı.');
+  }
+});
+
+btnMatchChatSend?.addEventListener('click', () => {
+  const txt = matchChatInput?.value.trim() || '';
+  if (!txt) return;
+  net.sendChat(txt, localStorage.getItem('neon_name') || 'Oyuncu');
+  if (matchChatInput) matchChatInput.value = '';
+});
