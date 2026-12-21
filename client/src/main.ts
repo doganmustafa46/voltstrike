@@ -691,7 +691,7 @@ const renderRooms = () => {
   const maxKmh = Number(localStorage.getItem('neon_max_kmh') || 0);
   const nextReward = wins < 3 ? `Buz İzi (${wins}/3)` : wins < 5 ? `Şimşek İzi (${wins}/5)` : wins < 10 ? `Gökkuşağı (${wins}/10)` : 'Tüm Ödüller Açık';
   const arenaCard = document.createElement('div');
-  arenaCard.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:4px;';
+  arenaCard.style.cssText = 'display:none;';
   arenaCard.innerHTML = `
     <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.8);border:1px solid rgba(34,211,238,0.28);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div>
@@ -737,6 +737,11 @@ const renderRooms = () => {
 const openWaiting = (room: RoomState) => {
   lobbyMainGrid.classList.add('hidden');
   lobbyMainGrid.style.display = 'none';
+  const rv = document.getElementById('nav-rooms-view');
+  if (rv) {
+    rv.classList.add('hidden');
+    rv.style.display = 'none';
+  }
   waitingRoomView.classList.remove('hidden');
   waitingRoomView.style.display = 'flex';
   document.getElementById('online-room-code')!.textContent = room.code;
