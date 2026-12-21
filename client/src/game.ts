@@ -1216,6 +1216,8 @@ export class NeonHockeyGame {
     }
     c.globalAlpha = 1;
 
+    c.restore();
+
     // Gol Kutlama Yazısı veya Geri Sayım (üst üste binmez, koyu arka planla tampondan ayrışır)
     if (this.goalBannerTimer > 0) {
       c.save();
@@ -1246,8 +1248,6 @@ export class NeonHockeyGame {
       c.fillText(label, ARENA_W / 2, ARENA_H / 2 + 2);
       c.restore();
     }
-
-    c.restore();
   }
 
   private drawPaddle(p: Paddle, color: string): void {
