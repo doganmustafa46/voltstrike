@@ -1424,6 +1424,7 @@ const renderLeftPanels = () => {
     b.addEventListener('click', () => {
       const id = (b as HTMLElement).dataset.upTheme!;
       localStorage.setItem('neon_theme', id);
+      config.theme = id as any;
       game.setTheme(id as any);
       renderLeftPanels();
     });
@@ -1439,6 +1440,7 @@ const renderLeftPanels = () => {
     b.addEventListener('click', () => {
       const id = (b as HTMLElement).dataset.upPcolor!;
       localStorage.setItem('neon_p1_color', id);
+      config.p1Color = id;
       game.setP1Color(id);
       (net as any).socket?.emit('set_cosmetics', { color: id, style: curPStyle });
       renderLeftPanels();
