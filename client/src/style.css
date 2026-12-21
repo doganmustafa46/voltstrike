@@ -312,3 +312,46 @@ body {
     margin-bottom: 2px !important;
   }
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #lobby-overlay {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px !important;
+  }
+  #lobby-overlay .modal-card {
+    max-height: calc(100dvh - 12px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px 10px !important;
+    gap: 4px !important;
+  }
+  #lobby-overlay .modal-title {
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+  #lobby-main-grid {
+    gap: 6px !important;
+  }
+  #lobby-main-grid > * {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  #lobby-main-grid h3,
+  #lobby-main-grid .card-title {
+    font-size: 12px !important;
+    margin: 0 !important;
+  }
+  #lobby-main-grid p,
+  #lobby-main-grid .card-desc {
+    display: none !important;
+  }
+  #btn-start,
+  #btn-quick-match,
+  #btn-create-room,
+  #btn-open-tournaments {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+}
