@@ -440,3 +440,13 @@ body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
+
+#game-canvas,
+canvas#game {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1000 / 560;
+  object-fit: contain;
+}
