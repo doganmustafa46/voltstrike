@@ -339,14 +339,17 @@ export class NeonHockeyGame {
   public setTheme(theme: ArenaTheme): void {
     this.config.theme = theme;
     this.buildStaticArena();
+    this.render();
   }
 
   public setP1Color(color: string): void {
     this.config.p1Color = color;
+    this.render();
   }
 
   public setPuckSkin(skin: string): void {
     localStorage.setItem('neon_puck', skin);
+    this.render();
   }
 
   public setPaddleStyle(style: string): void {
@@ -957,11 +960,8 @@ export class NeonHockeyGame {
       c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
-    // Metalik koyu saha + tema rengi + ızgara
-    const bgMap = { classic: '#070b19', cyber: '#130724', ice: '#061a2b' };
-    c.fillStyle = bgMap[this.config.theme] || '#070b19';
-    c.fillRect(0, 0, ARENA_W, ARENA_H);
-    c.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    c.drawImage(this.staticArenaCanvas, 0, 0);
+    c.strokeStyle = this.config.theme === 'ice' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(56, 189, 248, 0.08)';
     c.lineWidth = 1;
     for (let x = 40; x < ARENA_W; x += 40) {
       c.beginPath();

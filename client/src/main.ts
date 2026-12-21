@@ -252,6 +252,13 @@ app.innerHTML = `
             <button type="button" class="secondary-btn" data-pause-theme="cyber" style="font-size:10px;padding:4px 8px;">Cyber</button>
             <button type="button" class="secondary-btn" data-pause-theme="ice" style="font-size:10px;padding:4px 8px;">❄️ Buz</button>
           </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="secondary-btn" data-pause-puck="gold" style="font-size:10px;padding:4px 8px;color:#fbbf24;">Altın</button>
+            <button type="button" class="secondary-btn" data-pause-puck="ice" style="font-size:10px;padding:4px 8px;color:#38bdf8;">Buz</button>
+            <button type="button" class="secondary-btn" data-pause-puck="fire" style="font-size:10px;padding:4px 8px;color:#f97316;">Ateş</button>
+            <button type="button" class="secondary-btn" data-pause-puck="emerald" style="font-size:10px;padding:4px 8px;color:#4ade80;">Yeşil</button>
+            <button type="button" class="secondary-btn" data-pause-puck="classic" style="font-size:10px;padding:4px 8px;color:#fff;">Beyaz</button>
+          </div>
         </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
         <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
@@ -1831,6 +1838,8 @@ btnPauseBgm?.addEventListener('click', () => {
 });
 document.querySelectorAll('[data-pause-color]').forEach((b) => {
   b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pause-color]').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
     const col = (b as HTMLElement).dataset.pauseColor!;
     localStorage.setItem('neon_p1_color', col);
     config.p1Color = col;
@@ -1839,9 +1848,19 @@ document.querySelectorAll('[data-pause-color]').forEach((b) => {
 });
 document.querySelectorAll('[data-pause-theme]').forEach((b) => {
   b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pause-theme]').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
     const th = (b as HTMLElement).dataset.pauseTheme!;
     localStorage.setItem('neon_theme', th);
     config.theme = th as any;
     game.setTheme(th as any);
+  });
+});
+document.querySelectorAll('[data-pause-puck]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pause-puck]').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    const pk = (b as HTMLElement).dataset.pausePuck!;
+    game.setPuckSkin(pk);
   });
 });

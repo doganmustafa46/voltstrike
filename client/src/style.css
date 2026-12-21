@@ -407,3 +407,9 @@ body {
   backdrop-filter: blur(6px) !important;
   border-radius: 8px !important;
 }
+
+.secondary-btn.active {
+  border-color: #22d3ee !important;
+  background: rgba(34, 211, 238, 0.22) !important;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+}
