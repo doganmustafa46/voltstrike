@@ -352,7 +352,7 @@ export class NeonHockeyGame {
       this.pointerTargets.set(e.pointerId, { side, x: pt.x, y: pt.y });
     });
 
-    this.canvas.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', (e) => {
       if (this.config.mode === 'spectator') return;
       if ((this.config.mode === 'ai' || this.config.mode === 'onlineHost') && e.pointerType === 'mouse') {
         const pt = toArena(e.clientX, e.clientY);

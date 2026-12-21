@@ -1438,6 +1438,8 @@ renderLeftPanels();
 
 document.querySelectorAll('#main-nav-group button').forEach((btn) => {
   btn.addEventListener('click', () => {
+    waitingRoomView.classList.add('hidden');
+    waitingRoomView.style.display = 'none';
     document.querySelectorAll('#main-nav-group button').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     const nav = (btn as HTMLElement).dataset.nav;
