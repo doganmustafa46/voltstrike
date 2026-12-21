@@ -19,6 +19,7 @@ interface Bumper {
 
 export class NeonHockeyGame {
   private ctx: CanvasRenderingContext2D;
+  private staticArenaCanvas: HTMLCanvasElement;
   private config: GameConfig;
   private sound: SoundEngine;
 
@@ -170,10 +171,43 @@ export class NeonHockeyGame {
     this.ctx = ctx;
     this.canvas.width = ARENA_W;
     this.canvas.height = ARENA_H;
+    this.staticArenaCanvas = document.createElement('canvas');
+    this.staticArenaCanvas.width = ARENA_W;
+    this.staticArenaCanvas.height = ARENA_H;
+    this.buildStaticArena();
     this.config = config;
     this.sound = sound;
     this.resetMatch(config);
     this.bindInput();
+  }
+
+  private buildStaticArena(): void {
+    const c = this.staticArenaCanvas.getContext('2d');
+    if (!c) return;
+    const grad = c.createRadialGradient(ARENA_W / 2, ARENA_H / 2, 40, ARENA_W / 2, ARENA_H / 2, ARENA_W * 0.65);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.65, '#070b19');
+    grad.addColorStop(1, '#02040a');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, ARENA_W, ARENA_H);
+
+    // Subtle center emblem & ice lines
+    c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(ARENA_W / 2, 14);
+    c.lineTo(ARENA_W / 2, ARENA_H - 14);
+    c.stroke();
+
+    c.beginPath();
+    c.arc(ARENA_W / 2, ARENA_H / 2, 74, 0, Math.PI * 2);
+    c.stroke();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    c.font = '900 18px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('VOLTSTRIKE', ARENA_W / 2, ARENA_H / 2);
   }
 
   public resetMatch(config: GameConfig): void {
