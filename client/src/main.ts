@@ -51,13 +51,9 @@ app.innerHTML = `
             <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(34,211,238,0.3);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
               <div>
                 <div style="font-size:16px;font-weight:900;color:#22d3ee;">⚡ Hızlı Maç</div>
-                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Tek kişilik AI veya aynı ekranda 2 kişilik</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Tek kişilik yapay zekâ (AI) maçı</div>
               </div>
-              <div class="btn-row" id="mode-group">
-                <button type="button" class="seg-btn active" data-mode="ai" style="flex:1;">Tek Kişilik (AI)</button>
-                <button type="button" class="seg-btn" data-mode="local2p" style="flex:1;">Aynı Ekran (2P)</button>
-              </div>
-              <button type="button" class="primary-btn" id="btn-start" style="padding:12px;font-size:14px;">HEMEN OYNA</button>
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;">HEMEN OYNA</button>
             </div>
 
             <!-- Kart 2: Çevrimiçi Maç -->
@@ -503,6 +499,7 @@ const startMatch = () => {
 };
 
 document.getElementById('btn-start')!.addEventListener('click', () => {
+  config.mode = 'ai';
   sound.setGameActive(true);
   document.body.classList.add('in-match');
   try {
