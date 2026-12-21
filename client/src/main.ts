@@ -1274,8 +1274,13 @@ const renderLeftPanels = () => {
   const avatarList = ['⚡', '🔥', '❄️', '🎯', '👑', '🤖', '🦊', '🛡️'];
   const curAvatar = localStorage.getItem('neon_avatar') || '⚡';
   const curName = localStorage.getItem('neon_name') || 'Oyuncu';
-  const curCity = localStorage.getItem('neon_city') || 'İstanbul, TR';
-  const curBio = localStorage.getItem('neon_bio') || 'Neon arenada hızlı refleksler.';
+  const curCity = localStorage.getItem('neon_city') || '';
+  const curBio = localStorage.getItem('neon_bio') || '';
+  const vc = Number(localStorage.getItem('neon_vc') || 0);
+  const streak = Number(localStorage.getItem('neon_streak') || 0);
+  const nextLeagueMmr = mmr < 1000 ? 1000 : mmr < 1200 ? 1200 : mmr < 1400 ? 1400 : mmr < 1600 ? 1600 : 2000;
+  const mmrLeft = Math.max(0, nextLeagueMmr - mmr);
+  const mmrPct = Math.min(100, Math.round((mmr / nextLeagueMmr) * 100));
   const level = Math.floor(coins / 100) + 1;
   const xpPct = Math.min(100, coins % 100);
 
@@ -1320,37 +1325,45 @@ const renderLeftPanels = () => {
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;">
                 <span style="font-size:16px;font-weight:900;color:#f8fafc;">${curName}</span>
-                <span style="font-size:10px;color:#94a3b8;">📍 ${curCity}</span>
+                ${curCity ? `<span style="font-size:10px;color:#94a3b8;">📍 ${curCity}</span>` : ''}
               </div>
-              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR</div>
-              <div style="font-size:10px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curBio}</div>
+              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR • 🪙 ${vc} VC</div>
+              ${curBio ? `<div style="font-size:10px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curBio}</div>` : ''}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:3px;">
             <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;font-weight:700;">
-              <span>Seviye ${level}</span><span>${xpPct}/100 XP</span>
+              <span>Sonraki Lige: ${mmrLeft} MMR</span><span>Seviye ${level} (${xpPct}/100 XP)</span>
             </div>
             <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
-              <div style="height:100%;width:${xpPct}%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:999px;"></div>
+              <div style="height:100%;width:${mmrPct}%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:999px;"></div>
             </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
-            <div style="font-size:10px;color:#94a3b8;">Maç</div>
-            <div style="font-size:15px;font-weight:900;color:#f8fafc;">${totalMatches}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">Maç</div>
+            <div style="font-size:14px;font-weight:900;color:#f8fafc;">${totalMatches}</div>
           </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
-            <div style="font-size:10px;color:#94a3b8;">G / M</div>
-            <div style="font-size:15px;font-weight:900;color:#4ade80;">${wins} / <span style="color:#f87171;">${losses}</span></div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">G / M</div>
+            <div style="font-size:14px;font-weight:900;color:#4ade80;">${wins}/<span style="color:#f87171;">${losses}</span></div>
           </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
-            <div style="font-size:10px;color:#94a3b8;">Kazanma %</div>
-            <div style="font-size:15px;font-weight:900;color:#fbbf24;">%${winRate}</div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">Kazanma</div>
+            <div style="font-size:14px;font-weight:900;color:#fbbf24;">%${winRate}</div>
           </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
-            <div style="font-size:10px;color:#94a3b8;">En Hızlı Şut</div>
-            <div style="font-size:14px;font-weight:900;color:#38bdf8;">${maxKmh} KM/S</div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">En Hızlı</div>
+            <div style="font-size:13px;font-weight:900;color:#38bdf8;">${maxKmh}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">Seri</div>
+            <div style="font-size:14px;font-weight:900;color:#fb923c;">🔥 ${streak}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
+            <div style="font-size:9px;color:#94a3b8;">Başarım</div>
+            <div style="font-size:13px;font-weight:900;color:#a78bfa;">${(wins >= 1 ? 1 : 0) + (maxKmh >= 150 ? 1 : 0) + (streak >= 3 ? 1 : 0) + (totalMatches >= 10 ? 1 : 0)}/4</div>
           </div>
         </div>
       </div>
