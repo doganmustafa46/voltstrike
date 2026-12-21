@@ -324,10 +324,19 @@ export class NeonHockeyGame {
 
   public setTheme(theme: ArenaTheme): void {
     this.config.theme = theme;
+    this.buildStaticArena();
   }
 
   public setP1Color(color: string): void {
     this.config.p1Color = color;
+  }
+
+  public setPuckSkin(skin: string): void {
+    localStorage.setItem('neon_puck', skin);
+  }
+
+  public setPaddleStyle(style: string): void {
+    localStorage.setItem('neon_paddle_style', style);
   }
 
   public setPaused(p: boolean): void {

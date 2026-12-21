@@ -1267,11 +1267,150 @@ const ltabProfile = document.getElementById('ltab-profile')!;
 const renderLeftPanels = () => {
   const coins = Number(localStorage.getItem('neon_xp') || 0);
   const up = config.upgrades || { speed: 0, power: 0, spin: 0, recharge: 0 };
-  ltabUpgrade.innerHTML = `<div style="font-weight:800;color:#fbbf24;">Geliştir (XP: ${coins})</div>` +
-    (['speed', 'power', 'spin', 'recharge'] as const).map((k) => {
-      const names = { speed: 'Hız', power: 'Şut Gücü', spin: 'Falso', recharge: 'Enerji Dolumu' };
-      return `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${names[k]} (${up[k]}/5)</span><button type="button" class="secondary-btn" data-up="${k}" style="padding:2px 8px;font-size:10px;">+1 (50 XP)</button></div>`;
-    }).join('');
+  const curTheme = localStorage.getItem('neon_theme') || 'neon';
+  const curPuck = localStorage.getItem('neon_puck') || 'gold';
+  const curPColor = localStorage.getItem('neon_p1_color') || '#22d3ee';
+  const curPStyle = localStorage.getItem('neon_paddle_style') || 'classic';
+
+  const themes = [
+    { id: 'neon', label: 'Gece Neon', bg: '#070b14', line: '#22d3ee' },
+    { id: 'ice', label: 'Buz Arenası', bg: '#0f2942', line: '#7dd3fc' },
+    { id: 'emerald', label: 'Zümrüt Stadyum', bg: '#052e16', line: '#4ade80' },
+    { id: 'lava', label: 'Volkan / Lav', bg: '#2a0a0a', line: '#fb923c' },
+    { id: 'carbon', label: 'Gümüş Karbon', bg: '#18181b', line: '#e4e4e7' },
+  ];
+  const pucks = [
+    { id: 'gold', label: 'Altın Enerji', color: '#fbbf24' },
+    { id: 'ice', label: 'Buz Kristali', color: '#38bdf8' },
+    { id: 'fire', label: 'Ateş Topu', color: '#f97316' },
+    { id: 'emerald', label: 'Zümrüt Plazma', color: '#4ade80' },
+    { id: 'purple', label: 'Mor Kozmos', color: '#c084fc' },
+    { id: 'classic', label: 'Klasik Turnuva', color: '#ffffff' },
+  ];
+  const pColors = [
+    { id: '#22d3ee', label: 'Siber Mavi' },
+    { id: '#ef4444', label: 'Kızıl Plazma' },
+    { id: '#fbbf24', label: 'Altın Taç' },
+    { id: '#4ade80', label: 'Zümrüt Yeşil' },
+    { id: '#c084fc', label: 'Mor Neon' },
+    { id: '#f8fafc', label: 'Titanyum Beyaz' },
+  ];
+  const pStyles = [
+    { id: 'classic', label: 'Klasik Disk' },
+    { id: 'turbine', label: 'Türbin / Pervane' },
+    { id: 'ring', label: 'Çift Halka' },
+    { id: 'star', label: 'Yıldız / Şimşek' },
+  ];
+
+  ltabUpgrade.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:900;color:#fbbf24;font-size:14px;">🎨 Arena, Top & Raket Özelleştirme</div>
+        <span style="font-size:11px;color:#4ade80;">Tüm Öğeler Açık • XP: ${coins}</span>
+      </div>
+      <canvas id="upgrade-mini-preview" width="360" height="120" style="width:100%;max-width:420px;height:120px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);align-self:center;"></canvas>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Saha Teması (5)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${themes.map((t) => `<button type="button" class="${curTheme === t.id ? 'primary-btn' : 'secondary-btn'}" data-up-theme="${t.id}" style="padding:4px 10px;font-size:11px;">${t.label}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Top Tasarımı (6)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${pucks.map((p) => `<button type="button" class="${curPuck === p.id ? 'primary-btn' : 'secondary-btn'}" data-up-puck="${p.id}" style="padding:4px 10px;font-size:11px;"><span style="color:${p.color};">●</span> ${p.label}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Raket Rengi (6)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${pColors.map((c) => `<button type="button" class="${curPColor === c.id ? 'primary-btn' : 'secondary-btn'}" data-up-pcolor="${c.id}" style="padding:4px 10px;font-size:11px;"><span style="color:${c.id};">■</span> ${c.label}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Raket Stili (4)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${pStyles.map((s) => `<button type="button" class="${curPStyle === s.id ? 'primary-btn' : 'secondary-btn'}" data-up-pstyle="${s.id}" style="padding:4px 10px;font-size:11px;">${s.label}</button>`).join('')}
+        </div>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+        ${(['speed', 'power', 'spin', 'recharge'] as const).map((k) => {
+          const names = { speed: 'Hız', power: 'Şut Gücü', spin: 'Falso', recharge: 'Enerji Dolumu' };
+          return `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${names[k]} (${up[k]}/5)</span><button type="button" class="secondary-btn" data-up="${k}" style="padding:2px 8px;font-size:10px;">+1 (50 XP)</button></div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  const mini = ltabUpgrade.querySelector('#upgrade-mini-preview') as HTMLCanvasElement | null;
+  if (mini) {
+    const mctx = mini.getContext('2d');
+    if (mctx) {
+      const th = themes.find((t) => t.id === curTheme) || themes[0];
+      const pk = pucks.find((p) => p.id === curPuck) || pucks[0];
+      mctx.fillStyle = th.bg;
+      mctx.fillRect(0, 0, mini.width, mini.height);
+      mctx.strokeStyle = th.line;
+      mctx.lineWidth = 2;
+      mctx.strokeRect(6, 6, mini.width - 12, mini.height - 12);
+      mctx.beginPath();
+      mctx.moveTo(mini.width / 2, 6);
+      mctx.lineTo(mini.width / 2, mini.height - 6);
+      mctx.stroke();
+      mctx.beginPath();
+      mctx.arc(mini.width / 2, mini.height / 2, 22, 0, Math.PI * 2);
+      mctx.stroke();
+      // Left paddle
+      mctx.fillStyle = curPColor;
+      mctx.beginPath();
+      mctx.arc(70, mini.height / 2, 16, 0, Math.PI * 2);
+      mctx.fill();
+      if (curPStyle === 'ring') {
+        mctx.strokeStyle = '#fff';
+        mctx.beginPath();
+        mctx.arc(70, mini.height / 2, 9, 0, Math.PI * 2);
+        mctx.stroke();
+      }
+      // Puck
+      mctx.fillStyle = pk.color;
+      mctx.beginPath();
+      mctx.arc(mini.width / 2, mini.height / 2, 9, 0, Math.PI * 2);
+      mctx.fill();
+    }
+  }
+
+  ltabUpgrade.querySelectorAll('[data-up-theme]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const id = (b as HTMLElement).dataset.upTheme!;
+      localStorage.setItem('neon_theme', id);
+      game.setTheme(id as any);
+      renderLeftPanels();
+    });
+  });
+  ltabUpgrade.querySelectorAll('[data-up-puck]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const id = (b as HTMLElement).dataset.upPuck!;
+      game.setPuckSkin(id);
+      renderLeftPanels();
+    });
+  });
+  ltabUpgrade.querySelectorAll('[data-up-pcolor]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const id = (b as HTMLElement).dataset.upPcolor!;
+      localStorage.setItem('neon_p1_color', id);
+      game.setP1Color(id);
+      socket?.emit('set_cosmetics', { color: id, style: curPStyle });
+      renderLeftPanels();
+    });
+  });
+  ltabUpgrade.querySelectorAll('[data-up-pstyle]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const id = (b as HTMLElement).dataset.upPstyle!;
+      game.setPaddleStyle(id);
+      socket?.emit('set_cosmetics', { color: curPColor, style: id });
+      renderLeftPanels();
+    });
+  });
   ltabUpgrade.querySelectorAll('[data-up]').forEach((b) => {
     b.addEventListener('click', () => {
       const k = (b as HTMLElement).dataset.up as keyof typeof up;

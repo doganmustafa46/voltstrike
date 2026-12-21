@@ -157,6 +157,13 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('set_cosmetics', (data: { color?: string; style?: string }) => {
+    const op = onlinePlayers.get(socket.id) as any;
+    if (op && data) {
+      op.cosmetics = { color: data.color || '#22d3ee', style: data.style || 'classic' };
+    }
+  });
+
   socket.on('ping_check', (ts: number, cb?: (t: number) => void) => {
     cb?.(ts);
   });
