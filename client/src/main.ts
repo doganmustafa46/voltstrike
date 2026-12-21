@@ -55,7 +55,7 @@ app.innerHTML = `
               </div>
               <div class="btn-row" id="mode-group">
                 <button type="button" class="seg-btn active" data-mode="ai" style="flex:1;">Tek Kişilik (AI)</button>
-                <button type="button" class="seg-btn" data-mode="local2p" style="flex:1;">2 Kişilik</button>
+                <button type="button" class="seg-btn" data-mode="local2p" style="flex:1;">Aynı Ekran (2P)</button>
               </div>
               <button type="button" class="primary-btn" id="btn-start" style="padding:12px;font-size:14px;">HEMEN OYNA</button>
             </div>
