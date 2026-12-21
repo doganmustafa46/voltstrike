@@ -1564,13 +1564,15 @@ const renderLeftPanels = () => {
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;gap:6px;">
           <button id="btn-tab-hist" type="button" class="primary-btn" style="padding:4px 10px;font-size:11px;">📜 Son 10 Maç</button>
           <button id="btn-tab-h2h" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">⚔️ Rekabetler (H2H)</button>
         </div>
-        <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:3px 10px;font-size:11px;">✏️ Profili Düzenle</button>
-        <button id="btn-logout" type="button" class="secondary-btn" style="padding:3px 10px;font-size:11px;color:#f87171;">🚪 Çıkış Yap</button>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">✏️ Profili Düzenle</button>
+          <button id="btn-logout" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;color:#f87171;">🚪 Çıkış Yap</button>
+        </div>
       </div>
 
       <div id="prof-edit-box" class="hidden" style="display:none;grid-template-columns:1fr 1.5fr auto;gap:8px;background:rgba(15,23,42,0.85);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);align-items:center;">
