@@ -413,3 +413,25 @@ body {
   background: rgba(34, 211, 238, 0.22) !important;
   box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
 }
+
+#pause-overlay .modal-card,
+#finish-overlay .modal-card,
+#arena-settings-overlay .modal-card,
+.overlay .modal-card {
+  max-height: 92dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-height: 520px) {
+  .overlay {
+    align-items: flex-start !important;
+    padding: 8px !important;
+    overflow-y: auto;
+  }
+  .overlay .modal-card {
+    max-height: 94dvh;
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+}
