@@ -1,28 +1,48 @@
 export class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private activeNodes: Set<OscillatorNode> = new Set();
   private muted = localStorage.getItem('neon_muted') === '1';
   private isGameActive = false;
-  private musicEnabled = true;
+  private musicEnabled = localStorage.getItem('neon_bgm') === '1';
   private musicTimer: number | null = null;
   private stepIdx = 0;
 
-  public setGameActive(active: boolean): void {
-    this.isGameActive = active;
-    if (!active && this.ctx && this.ctx.state === 'running') {
-      void this.ctx.suspend();
-    } else if (active && this.ctx && this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-  }
-
-  public unlock(): void {
-    this.isGameActive = true;
+  private ensureContext(): void {
     if (!this.ctx) {
       const AC =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (AC) {
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 1;
+        this.masterGain.connect(this.ctx.destination);
+      }
     }
+  }
+
+  public setGameActive(active: boolean): void {
+    this.isGameActive = active;
+    if (!active || this.muted) {
+      this.stopAll();
+      if (this.ctx && this.ctx.state === 'running') {
+        void this.ctx.suspend();
+      }
+    } else if (active && !this.muted) {
+      this.ensureContext();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+      if (this.musicEnabled && this.musicTimer === null && this.ctx) {
+        this.startMusicLoop();
+      }
+    }
+  }
+
+  public unlock(): void {
+    if (this.muted || !this.isGameActive) return;
+    this.ensureContext();
     if (this.ctx && this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
@@ -34,6 +54,20 @@ export class SoundEngine {
   public setMuted(m: boolean): void {
     this.muted = m;
     localStorage.setItem('neon_muted', m ? '1' : '0');
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(m ? 0 : 1, this.ctx.currentTime);
+    }
+    if (m) {
+      this.stopAll();
+      if (this.ctx && this.ctx.state === 'running') {
+        void this.ctx.suspend();
+      }
+    } else if (this.isGameActive) {
+      this.ensureContext();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+    }
   }
 
   public isMuted(): boolean {
@@ -42,11 +76,13 @@ export class SoundEngine {
 
   public setMusicEnabled(enabled: boolean): void {
     this.musicEnabled = enabled;
+    localStorage.setItem('neon_bgm', enabled ? '1' : '0');
     if (!enabled && this.musicTimer !== null) {
       window.clearInterval(this.musicTimer);
       this.musicTimer = null;
-    } else if (enabled && this.musicTimer === null && this.ctx) {
-      this.startMusicLoop();
+    } else if (enabled && this.isGameActive && !this.muted && this.musicTimer === null) {
+      this.ensureContext();
+      if (this.ctx) this.startMusicLoop();
     }
   }
 
@@ -71,7 +107,7 @@ export class SoundEngine {
     type: OscillatorType = 'sine',
     vol = 0.14
   ): void {
-    if (this.muted || !this.isGameActive || !this.ctx) return;
+    if (this.muted || !this.isGameActive || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -81,7 +117,11 @@ export class SoundEngine {
     gain.gain.setValueAtTime(vol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.masterGain);
+    this.activeNodes.add(osc);
+    osc.onended = () => {
+      this.activeNodes.delete(osc);
+    };
     osc.start(now);
     osc.stop(now + dur);
   }
@@ -133,6 +173,19 @@ export class SoundEngine {
   }
 
   public stopAll(): void {
+    if (this.musicTimer !== null) {
+      window.clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    for (const node of this.activeNodes) {
+      try {
+        node.stop();
+        node.disconnect();
+      } catch {
+        // already stopped
+      }
+    }
+    this.activeNodes.clear();
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }

@@ -41,6 +41,7 @@ app.innerHTML = `
             <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:110px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
             <span id="online-count" style="font-size:11px;color:#4ade80;font-weight:700;">0 Çevrimiçi</span>
             <div id="net-ping" style="font-size:11px;color:#94a3b8;">Bağlanıyor...</div>
+            <button type="button" class="icon-btn" id="btn-nav-mute" title="Ses Kapat/Aç" style="padding:4px 10px;font-size:13px;">🔊</button>
           </div>
         </div>
 
@@ -595,10 +596,22 @@ document.getElementById('btn-lobby-pause')!.addEventListener('click', () => back
 document.getElementById('btn-lobby-finish')!.addEventListener('click', () => backToLobby(true));
 
 const muteBtn = document.getElementById('btn-mute')!;
+const navMuteBtn = document.getElementById('btn-nav-mute') as HTMLButtonElement | null;
+const syncMuteButtons = () => {
+  const muted = sound.isMuted();
+  muteBtn.textContent = muted ? '🔇 Sessiz' : '🔊 Ses';
+  if (navMuteBtn) navMuteBtn.textContent = muted ? '🔇' : '🔊';
+  const pauseMuteEl = document.getElementById('btn-pause-mute');
+  if (pauseMuteEl) pauseMuteEl.textContent = muted ? '🔇 Ses: Kapalı' : '🔊 Ses: Açık';
+};
+syncMuteButtons();
 muteBtn.addEventListener('click', () => {
-  sound.unlock();
   sound.setMuted(!sound.isMuted());
-  muteBtn.textContent = sound.isMuted() ? '🔇 Sessiz' : '🔊 Ses';
+  syncMuteButtons();
+});
+navMuteBtn?.addEventListener('click', () => {
+  sound.setMuted(!sound.isMuted());
+  syncMuteButtons();
 });
 
 const net = new NetClient();
