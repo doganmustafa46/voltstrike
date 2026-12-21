@@ -1419,7 +1419,7 @@ const renderLeftPanels = () => {
       const id = (b as HTMLElement).dataset.upPcolor!;
       localStorage.setItem('neon_p1_color', id);
       game.setP1Color(id);
-      socket?.emit('set_cosmetics', { color: id, style: curPStyle });
+      (net as any).socket?.emit('set_cosmetics', { color: id, style: curPStyle });
       renderLeftPanels();
     });
   });
@@ -1427,7 +1427,7 @@ const renderLeftPanels = () => {
     b.addEventListener('click', () => {
       const id = (b as HTMLElement).dataset.upPstyle!;
       game.setPaddleStyle(id);
-      socket?.emit('set_cosmetics', { color: curPColor, style: id });
+      (net as any).socket?.emit('set_cosmetics', { color: curPColor, style: id });
       renderLeftPanels();
     });
   });
@@ -1641,7 +1641,7 @@ const renderLeftPanels = () => {
     localStorage.setItem('neon_avatar', next);
     const navBadge = document.getElementById('nav-avatar-badge');
     if (navBadge) navBadge.textContent = next;
-    socket?.emit('set_avatar', next);
+    (net as any).socket?.emit('set_avatar', next);
     renderLeftPanels();
   });
 
