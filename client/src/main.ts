@@ -1469,7 +1469,7 @@ const renderLeftPanels = () => {
   const league = mmr >= 1600 ? '👑 Volt Master' : mmr >= 1400 ? '💎 Elmas' : mmr >= 1200 ? '🥇 Altın' : mmr >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
   const avatarList = ['⚡', '🔥', '❄️', '🎯', '👑', '🤖', '🦊', '🛡️'];
   const curAvatar = localStorage.getItem('neon_avatar') || '⚡';
-  const curName = localStorage.getItem('neon_name') || 'Oyuncu';
+  const curName = (document.getElementById('pilot-name') as HTMLInputElement)?.value.trim() || localStorage.getItem('neon_pilot') || localStorage.getItem('neon_name') || 'Pilot';
   const curCity = localStorage.getItem('neon_city') || '';
   const curBio = localStorage.getItem('neon_bio') || '';
   const vc = Number(localStorage.getItem('neon_vc') || 0);
