@@ -262,6 +262,19 @@ app.innerHTML = `
       <div style="font-size:36px;">📱↻</div>
       <div>En iyi deneyim için telefonu yatay çevirin</div>
     </div>
+
+    <div class="overlay hidden" id="auth-overlay" style="z-index:200;">
+      <div class="modal-card" style="max-width:360px;width:92vw;gap:10px;">
+        <div class="modal-title">⚡ VOLTSTRIKE GİRİŞ / KAYIT</div>
+        <input id="auth-username" placeholder="Kullanıcı Adı" style="padding:8px 10px;border-radius:8px;background:#020617;color:#fff;border:1px solid rgba(56,189,248,0.35);font-size:13px;" />
+        <input id="auth-password" type="password" placeholder="Şifre / PIN" style="padding:8px 10px;border-radius:8px;background:#020617;color:#fff;border:1px solid rgba(56,189,248,0.35);font-size:13px;" />
+        <div id="auth-error" style="font-size:11px;color:#f87171;min-height:14px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="primary-btn" id="btn-auth-login">Giriş Yap</button>
+          <button type="button" class="secondary-btn" id="btn-auth-register">Kayıt Ol</button>
+        </div>
+      </div>
+    </div>
   </div>
 `;
 
@@ -1225,7 +1238,7 @@ const renderLeftPanels = () => {
   const league = mmr >= 1600 ? '👑 Volt Master' : mmr >= 1400 ? '💎 Elmas' : mmr >= 1200 ? '🥇 Altın' : mmr >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
   const avatarList = ['⚡', '🔥', '❄️', '🎯', '👑', '🤖', '🦊', '🛡️'];
   const curAvatar = localStorage.getItem('neon_avatar') || '⚡';
-  const curName = localStorage.getItem('neon_name') || 'Pilot';
+  const curName = localStorage.getItem('neon_name') || 'Oyuncu';
   const curCity = localStorage.getItem('neon_city') || 'İstanbul, TR';
   const curBio = localStorage.getItem('neon_bio') || 'Neon arenada hızlı refleksler.';
   const level = Math.floor(coins / 100) + 1;
@@ -1313,6 +1326,7 @@ const renderLeftPanels = () => {
           <button id="btn-tab-h2h" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">⚔️ Rekabetler (H2H)</button>
         </div>
         <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:3px 10px;font-size:11px;">✏️ Profili Düzenle</button>
+        <button id="btn-logout" type="button" class="secondary-btn" style="padding:3px 10px;font-size:11px;color:#f87171;">🚪 Çıkış Yap</button>
       </div>
 
       <div id="prof-edit-box" class="hidden" style="display:none;grid-template-columns:1fr 1.5fr auto;gap:8px;background:rgba(15,23,42,0.85);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);align-items:center;">
@@ -1486,3 +1500,72 @@ document.getElementById('btn-save-settings')?.addEventListener('click', () => {
   settingsModal.style.display = 'none';
   game.onAnnounce?.('Ayarlar kaydedildi!');
 });
+
+const authOverlay = document.getElementById('auth-overlay');
+const authErrEl = document.getElementById('auth-error');
+const authUserEl = document.getElementById('auth-username') as HTMLInputElement | null;
+const authPassEl = document.getElementById('auth-password') as HTMLInputElement | null;
+
+const applyAuthUser = (u: { username: string; elo: number; avatar: string; token: string }) => {
+  localStorage.setItem('voltstrike_token', u.token);
+  localStorage.setItem('neon_name', u.username);
+  localStorage.setItem('neon_elo', String(u.elo));
+  localStorage.setItem('neon_avatar', u.avatar || '⚡');
+  if (pilotNameInput) pilotNameInput.value = u.username;
+  net.setName(u.username);
+  authOverlay?.classList.add('hidden');
+  renderLeftPanels();
+};
+
+const handleAuth = async (mode: 'login' | 'register') => {
+  const username = authUserEl?.value.trim() || '';
+  const password = authPassEl?.value || '';
+  if (!username || !password) {
+    if (authErrEl) authErrEl.textContent = 'Kullanıcı adı ve şifre girin.';
+    return;
+  }
+  try {
+    const base = import.meta.env.DEV ? 'http://localhost:3001' : window.location.origin;
+    const res = await fetch(`${base}/api/auth/${mode}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      if (authErrEl) authErrEl.textContent = data.error || 'İşlem başarısız.';
+      return;
+    }
+    applyAuthUser(data.user);
+  } catch {
+    if (authErrEl) authErrEl.textContent = 'Sunucuya bağlanılamadı.';
+  }
+};
+
+document.getElementById('btn-auth-login')?.addEventListener('click', () => void handleAuth('login'));
+document.getElementById('btn-auth-register')?.addEventListener('click', () => void handleAuth('register'));
+
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement)?.id === 'btn-logout') {
+    localStorage.removeItem('voltstrike_token');
+    localStorage.removeItem('neon_name');
+    authOverlay?.classList.remove('hidden');
+  }
+});
+
+(async () => {
+  const token = localStorage.getItem('voltstrike_token');
+  if (!token) {
+    authOverlay?.classList.remove('hidden');
+    return;
+  }
+  try {
+    const base = import.meta.env.DEV ? 'http://localhost:3001' : window.location.origin;
+    const res = await fetch(`${base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json();
+    if (data.ok && data.user) applyAuthUser(data.user);
+    else authOverlay?.classList.remove('hidden');
+  } catch {
+    authOverlay?.classList.remove('hidden');
+  }
+})();

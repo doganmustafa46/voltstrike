@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { registerUser, loginUser, getUserByToken } from './authStorage.js';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 
@@ -30,6 +31,26 @@ interface Room {
 
 const app = express();
 app.use(cors());
+app.use(express.json());
+
+app.post('/api/auth/register', (req, res) => {
+  const { username, password } = req.body || {};
+  const result = registerUser(String(username || ''), String(password || ''));
+  res.status(result.ok ? 200 : 400).json(result);
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const result = loginUser(String(username || ''), String(password || ''));
+  res.status(result.ok ? 200 : 401).json(result);
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const user = getUserByToken(token);
+  if (!user) return res.status(401).json({ ok: false });
+  res.json({ ok: true, user });
+});
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
 const httpServer = createServer(app);

@@ -1,0 +1,22 @@
+{
+  "testusera": {
+    "username": "TestUserA",
+    "passwordHash": "45e7e809513b060f13ef06360129b2c343f6c3cc0e131935e10cd94d3b0d48e4",
+    "elo": 1000,
+    "wins": 0,
+    "losses": 0,
+    "maxKmh": 0,
+    "avatar": "⚡",
+    "token": "9663177c63662a57f6ebe9279c782b3e8df55cc0517f9b6d"
+  },
+  "testuserb": {
+    "username": "TestUserB",
+    "passwordHash": "45e7e809513b060f13ef06360129b2c343f6c3cc0e131935e10cd94d3b0d48e4",
+    "elo": 1000,
+    "wins": 0,
+    "losses": 0,
+    "maxKmh": 0,
+    "avatar": "⚡",
+    "token": "90d27ced690bee211e1117633be61d66ffbfcddd60c8cbdf"
+  }
+}
