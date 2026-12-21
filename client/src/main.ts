@@ -1554,18 +1554,6 @@ document.addEventListener('click', (e) => {
 });
 
 (async () => {
-  const token = localStorage.getItem('voltstrike_token');
-  if (!token) {
-    authOverlay?.classList.remove('hidden');
-    return;
-  }
-  try {
-    const base = import.meta.env.DEV ? 'http://localhost:3001' : window.location.origin;
-    const res = await fetch(`${base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
-    const data = await res.json();
-    if (data.ok && data.user) applyAuthUser(data.user);
-    else authOverlay?.classList.remove('hidden');
-  } catch {
-    authOverlay?.classList.remove('hidden');
-  }
+  // Auth overlay disabled per user request; allow direct lobby entry
+  authOverlay?.classList.add('hidden');
 })();
