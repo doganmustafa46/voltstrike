@@ -210,3 +210,62 @@ canvas#arena {
   text-align: center;
   line-height: 1.5;
 }
+
+html,
+body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(2, 6, 23, 0.96);
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  #lobby-overlay .modal-card,
+  .modal-card {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    padding: clamp(10px, 3vw, 18px) !important;
+  }
+  #lobby-main-grid,
+  #nav-rooms-view,
+  #nav-tournaments-view {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  body.in-match #rotate-overlay {
+    display: flex;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #game-wrap,
+  #arena {
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .touch-controls,
+  #hud-bar {
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+}

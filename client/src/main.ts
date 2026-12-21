@@ -257,6 +257,11 @@ app.innerHTML = `
         <button type="button" class="secondary-btn" id="btn-lobby-finish">Lobiye Dön</button>
       </div>
     </div>
+
+    <div id="rotate-overlay">
+      <div style="font-size:36px;">📱↻</div>
+      <div>En iyi deneyim için telefonu yatay çevirin</div>
+    </div>
   </div>
 `;
 
@@ -484,7 +489,16 @@ const startMatch = () => {
   game.resetMatch({ ...config });
 };
 
-document.getElementById('btn-start')!.addEventListener('click', startMatch);
+document.getElementById('btn-start')!.addEventListener('click', () => {
+  document.body.classList.add('in-match');
+  try {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape')?.catch(() => {});
+  } catch {
+    // ignore on unsupported browsers (e.g. iOS Safari)
+  }
+  startMatch();
+});
 document.getElementById('btn-rematch')!.addEventListener('click', startMatch);
 document.getElementById('btn-restart-pause')!.addEventListener('click', startMatch);
 
@@ -502,6 +516,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 const backToLobby = () => {
+  document.body.classList.remove('in-match');
   sound.stopAll();
   document.getElementById('announcer-banner')?.classList.add('hidden');
   net.leaveRoom();
