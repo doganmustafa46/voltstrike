@@ -554,6 +554,9 @@ document.getElementById('btn-fullscreen')!.addEventListener('click', () => {
 });
 
 const startMatch = () => {
+  canvas.style.visibility = 'visible';
+  sound.setGameActive(true);
+  document.body.classList.add('in-match');
   sound.unlock();
   game.setDemoMode(false);
   if (!net.currentRoom) {
