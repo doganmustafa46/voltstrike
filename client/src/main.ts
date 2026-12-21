@@ -543,6 +543,10 @@ muteBtn.addEventListener('click', () => {
 });
 
 const net = new NetClient();
+net.onOpponentLeft = () => {
+  showToast('⚠️ Rakip maçtan ayrıldı — lobiye dönülüyor...');
+  backToLobby();
+};
 const netPingEl = document.getElementById('net-ping')!;
 const lobbyMainGrid = document.getElementById('lobby-main-grid')!;
 const waitingRoomView = document.getElementById('waiting-room-view')!;

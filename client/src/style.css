@@ -355,3 +355,15 @@ body {
     font-size: 12px !important;
   }
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #game-wrap {
+    padding-top: 68px !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+  #arena {
+    height: 100% !important;
+    max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
+  }
+}

@@ -89,6 +89,9 @@ export class NetClient {
   constructor() {
     this.socket = io(SERVER_URL, { transports: ['websocket', 'polling'] });
 
+    this.socket.on('opponent_left', () => {
+      this.onOpponentLeft?.();
+    });
     this.socket.on('connect', () => {
       this.connected = true;
       this.onStatus?.(true, this.pingMs);
@@ -197,6 +200,7 @@ export class NetClient {
     this.socket.emit('player:setName', name);
   }
 
+  public onOpponentLeft: (() => void) | null = null;
   public leaveRoom(): void {
     if (!this.currentRoom) return;
     this.socket.emit('leave_room');

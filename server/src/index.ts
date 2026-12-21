@@ -229,8 +229,12 @@ io.on('connection', (socket) => {
       if (pIdx !== -1) room.players.splice(pIdx, 1);
       if (sIdx !== -1) room.spectators.splice(sIdx, 1);
       if (pIdx !== -1 || sIdx !== -1) {
+        const wasPlaying = pIdx !== -1 && room.status !== 'waiting';
         socket.leave(code);
-        if (room.players.filter((p) => !p.isAi).length === 0) {
+        if (wasPlaying) {
+          io.to(code).emit('opponent_left', { code });
+          rooms.delete(code);
+        } else if (room.players.filter((p) => !p.isAi).length === 0) {
           rooms.delete(code);
         } else {
           room.status = 'waiting';
