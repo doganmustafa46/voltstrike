@@ -239,6 +239,20 @@ app.innerHTML = `
           <button type="button" class="secondary-btn" id="btn-pause-mute" style="font-size:11px;padding:6px;">🔊 Ses: Açık</button>
           <button type="button" class="secondary-btn" id="btn-pause-bgm" style="font-size:11px;padding:6px;">🎵 Müzik: Açık</button>
         </div>
+        <div style="width:100%;padding:8px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;">🎨 Görünüm / Renk</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="secondary-btn" data-pause-color="#22d3ee" style="font-size:10px;padding:4px 8px;color:#22d3ee;">Cyan</button>
+            <button type="button" class="secondary-btn" data-pause-color="#f472b6" style="font-size:10px;padding:4px 8px;color:#f472b6;">Magenta</button>
+            <button type="button" class="secondary-btn" data-pause-color="#fbbf24" style="font-size:10px;padding:4px 8px;color:#fbbf24;">Altın</button>
+            <button type="button" class="secondary-btn" data-pause-color="#4ade80" style="font-size:10px;padding:4px 8px;color:#4ade80;">Yeşil</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="secondary-btn" data-pause-theme="neon" style="font-size:10px;padding:4px 8px;">Klasik</button>
+            <button type="button" class="secondary-btn" data-pause-theme="cyber" style="font-size:10px;padding:4px 8px;">Cyber</button>
+            <button type="button" class="secondary-btn" data-pause-theme="ice" style="font-size:10px;padding:4px 8px;">❄️ Buz</button>
+          </div>
+        </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
         <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
         <button type="button" class="secondary-btn" id="btn-lobby-pause">Ana Menü</button>
@@ -1808,4 +1822,20 @@ btnPauseBgm?.addEventListener('click', () => {
   localStorage.setItem('neon_bgm', nextOff ? '0' : '1');
   sound.setMusicEnabled(!nextOff);
   syncPauseAudioLabels();
+});
+document.querySelectorAll('[data-pause-color]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const col = (b as HTMLElement).dataset.pauseColor!;
+    localStorage.setItem('neon_p1_color', col);
+    config.p1Color = col;
+    game.setP1Color(col);
+  });
+});
+document.querySelectorAll('[data-pause-theme]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const th = (b as HTMLElement).dataset.pauseTheme!;
+    localStorage.setItem('neon_theme', th);
+    config.theme = th as any;
+    game.setTheme(th as any);
+  });
 });

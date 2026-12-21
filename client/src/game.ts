@@ -184,15 +184,28 @@ export class NeonHockeyGame {
   private buildStaticArena(): void {
     const c = this.staticArenaCanvas.getContext('2d');
     if (!c) return;
+    const th = String(this.config?.theme || 'neon').toLowerCase();
+    const palettes: Record<string, { c0: string; c1: string; c2: string; line: string; text: string }> = {
+      ice: { c0: '#e0f2fe', c1: '#bae6fd', c2: '#7dd3fc', line: 'rgba(15, 23, 42, 0.32)', text: 'rgba(15, 23, 42, 0.16)' },
+      buz: { c0: '#e0f2fe', c1: '#bae6fd', c2: '#7dd3fc', line: 'rgba(15, 23, 42, 0.32)', text: 'rgba(15, 23, 42, 0.16)' },
+      cyber: { c0: '#2e1065', c1: '#170836', c2: '#090318', line: 'rgba(244, 114, 182, 0.28)', text: 'rgba(244, 114, 182, 0.12)' },
+      emerald: { c0: '#064e3b', c1: '#022c22', c2: '#011812', line: 'rgba(74, 222, 128, 0.22)', text: 'rgba(74, 222, 128, 0.1)' },
+      lava: { c0: '#450a0a', c1: '#2a0a0a', c2: '#140404', line: 'rgba(251, 146, 60, 0.22)', text: 'rgba(251, 146, 60, 0.1)' },
+      carbon: { c0: '#27272a', c1: '#18181b', c2: '#09090b', line: 'rgba(228, 228, 231, 0.2)', text: 'rgba(228, 228, 231, 0.08)' },
+      neon: { c0: '#0f172a', c1: '#070b19', c2: '#02040a', line: 'rgba(56, 189, 248, 0.16)', text: 'rgba(255, 255, 255, 0.06)' },
+      klasik: { c0: '#0f172a', c1: '#070b19', c2: '#02040a', line: 'rgba(56, 189, 248, 0.16)', text: 'rgba(255, 255, 255, 0.06)' },
+    };
+    const pal = palettes[th] || palettes.neon;
+
     const grad = c.createRadialGradient(ARENA_W / 2, ARENA_H / 2, 40, ARENA_W / 2, ARENA_H / 2, ARENA_W * 0.65);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(0.65, '#070b19');
-    grad.addColorStop(1, '#02040a');
+    grad.addColorStop(0, pal.c0);
+    grad.addColorStop(0.65, pal.c1);
+    grad.addColorStop(1, pal.c2);
     c.fillStyle = grad;
     c.fillRect(0, 0, ARENA_W, ARENA_H);
 
     // Subtle center emblem & ice lines
-    c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    c.strokeStyle = pal.line;
     c.lineWidth = 2;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 14);
@@ -203,7 +216,7 @@ export class NeonHockeyGame {
     c.arc(ARENA_W / 2, ARENA_H / 2, 74, 0, Math.PI * 2);
     c.stroke();
 
-    c.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    c.fillStyle = pal.text;
     c.font = '900 18px system-ui, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -212,6 +225,7 @@ export class NeonHockeyGame {
 
   public resetMatch(config: GameConfig): void {
     this.config = config;
+    this.buildStaticArena();
     this.score1 = 0;
     this.score2 = 0;
     this.timeLeft = config.durationSec;
