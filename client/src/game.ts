@@ -6,6 +6,8 @@ export const ARENA_H = 560;
 const GOAL_H = 190;
 const GOAL_TOP = (ARENA_H - GOAL_H) / 2;
 const GOAL_BOT = GOAL_TOP + GOAL_H;
+const WALL_THICKNESS = 14;
+const OUTER_PAD = 4;
 const MAX_PUCK_SPEED = 1350;
 
 interface Bumper {
@@ -22,6 +24,20 @@ export class NeonHockeyGame {
 
   private p1!: Paddle;
   private p2!: Paddle;
+
+  private clampPaddle(p: Paddle, isLeft: boolean): void {
+    const pad = WALL_THICKNESS + p.radius + OUTER_PAD;
+    const minX = isLeft ? pad : ARENA_W / 2 + p.radius + OUTER_PAD;
+    const maxX = isLeft ? ARENA_W / 2 - p.radius - OUTER_PAD : ARENA_W - pad;
+    const minY = pad;
+    const maxY = ARENA_H - pad;
+    const cx = Math.max(minX, Math.min(maxX, p.x));
+    const cy = Math.max(minY, Math.min(maxY, p.y));
+    if (cx !== p.x) p.vx = 0;
+    if (cy !== p.y) p.vy = 0;
+    p.x = cx;
+    p.y = cy;
+  }
   private pucks: Puck[] = [];
   private particles: Particle[] = [];
   private rings: { x: number; y: number; r: number; maxR: number; color: string; life: number }[] = [];
@@ -500,7 +516,7 @@ export class NeonHockeyGame {
     const minX = side === 1 ? p.radius + 14 : ARENA_W / 2 + p.radius + 6;
     const maxX = side === 1 ? ARENA_W / 2 - p.radius - 6 : ARENA_W - p.radius - 14;
     p.x = Math.max(minX, Math.min(maxX, p.x));
-    p.y = Math.max(p.radius + 14, Math.min(ARENA_H - p.radius - 14, p.y));
+    this.clampPaddle(p, p === this.p1);
 
     p.vx = (p.x - oldX) / Math.max(dt, 0.001);
     p.vy = (p.y - oldY) / Math.max(dt, 0.001);
@@ -532,7 +548,7 @@ export class NeonHockeyGame {
       p.y += (dy / dist) * step;
     }
     p.x = Math.max(minX, Math.min(maxX, p.x));
-    p.y = Math.max(p.radius + 14, Math.min(ARENA_H - p.radius - 14, p.y));
+    this.clampPaddle(p, p === this.p1);
     p.vx = (p.x - oldX) / Math.max(dt, 0.001);
     p.vy = (p.y - oldY) / Math.max(dt, 0.001);
   }
@@ -606,7 +622,7 @@ export class NeonHockeyGame {
     }
 
     p.x = Math.max(ARENA_W / 2 + p.radius + 6, Math.min(ARENA_W - p.radius - 14, p.x));
-    p.y = Math.max(p.radius + 14, Math.min(ARENA_H - p.radius - 14, p.y));
+    this.clampPaddle(p, p === this.p1);
     p.vx = (p.x - oldX) / Math.max(dt, 0.001);
     p.vy = (p.y - oldY) / Math.max(dt, 0.001);
   }
