@@ -904,6 +904,10 @@ export class NeonHockeyGame {
       return;
     }
     this.countdownTimer = 2.8;
+    this.p1.shieldTimer = 0;
+    this.p2.shieldTimer = 0;
+    this.p1.freezeTimer = 0;
+    this.p2.freezeTimer = 0;
     this.resetPuck(scorer === 1 ? -1 : 1);
   }
 

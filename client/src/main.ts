@@ -551,6 +551,16 @@ musicBtn.addEventListener('click', () => {
 });
 
 document.getElementById('btn-fullscreen')!.addEventListener('click', () => {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && !document.fullscreenElement) {
+    window.scrollTo(0, 1);
+    const toast = document.createElement('div');
+    toast.textContent = 'Tam ekran için: Paylaş → Ana Ekrana Ekle';
+    toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.95);color:#38bdf8;border:1px solid #38bdf8;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+    return;
+  }
   if (!document.fullscreenElement) {
     void document.documentElement.requestFullscreen?.();
   } else {
