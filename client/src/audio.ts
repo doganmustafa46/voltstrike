@@ -1,11 +1,22 @@
 export class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private isGameActive = false;
   private musicEnabled = true;
   private musicTimer: number | null = null;
   private stepIdx = 0;
 
+  public setGameActive(active: boolean): void {
+    this.isGameActive = active;
+    if (!active && this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend();
+    } else if (active && this.ctx && this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+  }
+
   public unlock(): void {
+    this.isGameActive = true;
     if (!this.ctx) {
       const AC =
         window.AudioContext ||
@@ -59,7 +70,7 @@ export class SoundEngine {
     type: OscillatorType = 'sine',
     vol = 0.14
   ): void {
-    if (this.muted || !this.ctx) return;
+    if (this.muted || !this.isGameActive || !this.ctx) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();

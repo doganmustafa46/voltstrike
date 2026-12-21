@@ -490,6 +490,7 @@ const startMatch = () => {
 };
 
 document.getElementById('btn-start')!.addEventListener('click', () => {
+  sound.setGameActive(true);
   document.body.classList.add('in-match');
   try {
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -517,6 +518,7 @@ window.addEventListener('keydown', (e) => {
 
 const backToLobby = () => {
   document.body.classList.remove('in-match');
+  sound.setGameActive(false);
   sound.stopAll();
   document.getElementById('announcer-banner')?.classList.add('hidden');
   net.leaveRoom();
