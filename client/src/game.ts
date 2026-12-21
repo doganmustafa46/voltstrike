@@ -802,7 +802,7 @@ export class NeonHockeyGame {
       else this.comboCount = 0;
       if (this.comboCount >= 2) this.onAnnounce?.(`⚡ VOLT KOMBO x${this.comboCount}`);
       else if (this.timeLeft <= 15) this.onAnnounce?.('SON 15 SN');
-      else this.onAnnounce?.(`GOL • ${this.lastGoalKmh} KM/S`);
+      // goalBannerText already displays the goal + speed on canvas without overlapping the top badge
     }
     if (this.demoMode) {
       this.spawnSparks(scorer === 1 ? ARENA_W - 20 : 20, ARENA_H / 2, scorer === 1 ? '#22d3ee' : '#f472b6', 20);
@@ -961,7 +961,7 @@ export class NeonHockeyGame {
       c.translate(bp.x, bp.y);
       c.strokeStyle = `rgba(74, 222, 128, ${pulse})`;
       c.shadowColor = '#4ade80';
-      c.shadowBlur = 14;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 14;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(0, 0, bp.r, 0, Math.PI * 2);
@@ -981,7 +981,7 @@ export class NeonHockeyGame {
       c.save();
       c.strokeStyle = b.color;
       c.shadowColor = b.color;
-      c.shadowBlur = 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
       c.lineWidth = 3.5;
       c.fillStyle = 'rgba(15, 23, 42, 0.92)';
       c.beginPath();
@@ -1083,7 +1083,7 @@ export class NeonHockeyGame {
       }
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f97316';
-      c.shadowBlur = 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
       c.beginPath();
       c.arc(puck.x, puck.y, puck.radius, 0, Math.PI * 2);
       c.fill();
@@ -1096,7 +1096,7 @@ export class NeonHockeyGame {
       c.globalAlpha = Math.max(0, rg.life / 0.28);
       c.strokeStyle = rg.color;
       c.shadowColor = rg.color;
-      c.shadowBlur = 14;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 14;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
@@ -1121,7 +1121,7 @@ export class NeonHockeyGame {
       c.fillRect(ARENA_W / 2 - 200, ARENA_H / 2 - 44, 400, 72);
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f59e0b';
-      c.shadowBlur = 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
       c.font = '900 42px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
@@ -1137,7 +1137,7 @@ export class NeonHockeyGame {
       c.fill();
       c.fillStyle = '#22d3ee';
       c.shadowColor = '#22d3ee';
-      c.shadowBlur = 22;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 22;
       c.font = '900 58px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
@@ -1154,7 +1154,7 @@ export class NeonHockeyGame {
     c.strokeStyle = color;
     c.lineWidth = 4;
     c.shadowColor = color;
-    c.shadowBlur = 16;
+    c.shadowBlur = window.innerWidth < 900 ? 0 : 16;
     c.fillStyle = '#0f172a';
     c.beginPath();
     c.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
