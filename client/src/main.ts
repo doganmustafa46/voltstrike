@@ -1460,11 +1460,34 @@ const renderLeagueView = () => {
   }
 };
 
+const getPlayerLevel = () => Math.max(1, Math.floor(Number(localStorage.getItem('neon_xp') || 0) / 100) + 1);
+
+const resetAllPlayerStats = () => {
+  localStorage.setItem('neon_history', '[]');
+  localStorage.setItem('neon_h2h', '{}');
+  localStorage.setItem('neon_matches', '0');
+  localStorage.setItem('neon_wins', '0');
+  localStorage.setItem('neon_losses', '0');
+  localStorage.setItem('neon_streak', '0');
+  localStorage.setItem('neon_max_kmh', '0');
+  localStorage.setItem('neon_elo', '1000');
+  localStorage.setItem('neon_mmr', '1000');
+  localStorage.setItem('neon_xp', '0');
+  localStorage.setItem('neon_vc', '100');
+  localStorage.setItem('neon_bio', '');
+  localStorage.setItem('neon_medals', '[]');
+};
+
+if (!localStorage.getItem('neon_reset_v1')) {
+  resetAllPlayerStats();
+  localStorage.setItem('neon_reset_v1', '1');
+}
+
 const updateProfileUI = () => {
   const navSum = document.getElementById('nav-player-summary');
   if (navSum) {
-    const lv = Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1);
-    const vc = Number(localStorage.getItem('neon_vc') || 0);
+    const lv = getPlayerLevel();
+    const vc = Number(localStorage.getItem('neon_vc') || 100);
     const mmr = Number(localStorage.getItem('neon_elo') || 1000);
     navSum.textContent = `Sv.${lv} • ${vc} VC • ${mmr} MMR`;
   }
@@ -1564,7 +1587,9 @@ game.onShotSpeed = (kmh) => {
 const renderPlayers = () => {
   try {
   if (!onlinePlayersList || !onlineCountEl) return;
-  onlineCountEl.textContent = `${cachedPlayers.length} Çevrimiçi`;
+  if (onlineCountEl) onlineCountEl.textContent = `${cachedPlayers.length} Çevrimiçi`;
+  const pc = document.getElementById('players-count-badge');
+  if (pc) pc.textContent = String(cachedPlayers.length);
   onlinePlayersList.innerHTML = '';
   for (const p of cachedPlayers) {
     if (p.id === net.socket.id) continue;
@@ -2159,7 +2184,7 @@ const renderLeftPanels = () => {
   });
 
   const mmr = Number(localStorage.getItem('neon_elo') || 1000);
-  const league = mmr >= 1600 ? '👑 Volt Master' : mmr >= 1400 ? '💎 Elmas' : mmr >= 1200 ? '🥇 Altın' : mmr >= 1000 ? '🥈 Gümüş' : '🥉 Bronz';
+  const league = getLeagueTier(mmr).name;
   const avatarList = ['⚡', '🔥', '❄️', '🎯', '👑', '🤖', '🦊', '🛡️'];
   const curAvatar = localStorage.getItem('neon_avatar') || '⚡';
   const curName = (document.getElementById('pilot-name') as HTMLInputElement)?.value.trim() || localStorage.getItem('neon_pilot') || localStorage.getItem('neon_name') || 'Pilot';
