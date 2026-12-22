@@ -55,9 +55,9 @@ app.innerHTML = `
                 <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyuncu Kimliği</span>
                 <div style="display:flex;justify-content:space-between;align-items:baseline;">
                   <span style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
-                  <span style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. ${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_mmr') || 1000)} MMR</span>
+                  <span style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. ${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_elo') || localStorage.getItem('neon_mmr') || 1000)} MMR</span>
                 </div>
-                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
+                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_elo') || localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
               </div>
 
               <div id="lobby-daily-quest-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);"></div>
@@ -307,8 +307,8 @@ app.innerHTML = `
           </div>
           <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Kontrol Tarafı:</div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-hand="left" style="font-size:10px;padding:3px 7px;">🫲 Sol El (Kale Solda)</button>
-            <button type="button" class="secondary-btn" data-pause-hand="right" style="font-size:10px;padding:3px 7px;">🫱 Sağ El (Kale Sağda)</button>
+            <button type="button" class="secondary-btn" data-pause-hand="left" style="font-size:10px;padding:3px 7px;">Sol El (Kale Solda)</button>
+            <button type="button" class="secondary-btn" data-pause-hand="right" style="font-size:10px;padding:3px 7px;">Sağ El (Kale Sağda)</button>
           </div>
         </div>
         <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
@@ -407,7 +407,7 @@ game.onMatchEnd = (winner, s1, s2) => {
       opp: labelP2.textContent || 'Rakip',
       score: `${s1}-${s2}`,
       res,
-      kmh: Number(localStorage.getItem('neon_max_kmh') || 0),
+      kmh: currentMatchMaxKmh,
     });
     localStorage.setItem('neon_history', JSON.stringify(hist.slice(0, 10)));
     const h2h = JSON.parse(localStorage.getItem('neon_h2h') || '{}');
@@ -448,7 +448,7 @@ game.onMatchEnd = (winner, s1, s2) => {
       rec.lastMatches.unshift({
         res,
         score: `${s1}-${s2}`,
-        kmh: Number(localStorage.getItem('neon_max_kmh') || 0),
+        kmh: currentMatchMaxKmh,
         date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
       });
       rec.lastMatches = rec.lastMatches.slice(0, 5);
@@ -1195,6 +1195,7 @@ const advanceDailyQuest = (type: 'match' | 'shot', data: { won?: boolean; goals?
   }
 };
 
+let currentMatchMaxKmh = 0;
 const updateProfileUI = () => {
   renderLobbyDailyQuest();
   const wins = Number(localStorage.getItem('neon_wins') || 0);
@@ -1277,6 +1278,7 @@ game.onShotSpeed = (kmh) => {
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 1200);
   }
+  if (kmh > currentMatchMaxKmh) currentMatchMaxKmh = kmh;
   if (kmh >= 150) {
     advanceDailyQuest('shot', { kmh });
   }
@@ -1794,10 +1796,10 @@ const renderLeftPanels = () => {
           ${pStyles.map((s) => `<button type="button" class="${curPStyle === s.id ? 'primary-btn' : 'secondary-btn'}" data-up-pstyle="${s.id}" style="padding:4px 10px;font-size:11px;">${s.label}</button>`).join('')}
         </div>
       </div>
-      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
         ${(['speed', 'power', 'spin', 'recharge'] as const).map((k) => {
           const names = { speed: 'Hız', power: 'Şut Gücü', spin: 'Falso', recharge: 'Enerji Dolumu' };
-          return `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${names[k]} (${up[k]}/5)</span><button type="button" class="secondary-btn" data-up="${k}" style="padding:2px 8px;font-size:10px;">+1 (50 XP)</button></div>`;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(7,11,24,0.65);border:1px solid rgba(255,255,255,0.08);"><span>${names[k]} (${up[k]}/5)</span><button type="button" class="secondary-btn" data-up="${k}" style="padding:4px 10px;font-size:11px;white-space:nowrap;">+1 (50 XP)</button></div>`;
         }).join('')}
       </div>
     </div>
@@ -2117,7 +2119,7 @@ document.querySelectorAll('#main-nav-group button').forEach((btn) => {
     const tournView = document.getElementById('nav-tournaments-view')!;
     lobbyMainGrid.style.display = nav === 'play' ? 'flex' : 'none';
     lobbyMainGrid.classList.toggle('hidden', nav !== 'play');
-    roomsView.style.display = nav === 'rooms' ? 'grid' : 'none';
+    roomsView.style.display = nav === 'rooms' ? 'flex' : 'none';
     roomsView.classList.toggle('hidden', nav !== 'rooms');
     if (nav === 'rooms') {
       renderRooms();
