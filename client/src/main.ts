@@ -584,6 +584,14 @@ trackMetric('visits');
 
 const startMatch = () => {
   trackMetric('matchesStarted');
+  if (('ontouchstart' in window || navigator.maxTouchPoints > 0) && !localStorage.getItem('neon_mobile_hint_seen')) {
+    localStorage.setItem('neon_mobile_hint_seen', '1');
+    const hint = document.createElement('div');
+    hint.textContent = '👆 Parmağını sürükleyerek raketi kontrol et';
+    hint.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#38bdf8;border:1px solid rgba(56,189,248,0.6);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.45);';
+    document.body.appendChild(hint);
+    setTimeout(() => hint.remove(), 2500);
+  }
   canvas.style.visibility = 'visible';
   sound.setGameActive(true);
   document.body.classList.add('in-match');
