@@ -46,47 +46,64 @@ app.innerHTML = `
           </div>
         </div>
 
-        <!-- 2. OYNA ANA EKRANI (3 Büyük Cam Efektli Kart) -->
+        <!-- 2. OYNA ANA EKRANI (2 Kolonlu Sade Modern Yapı) -->
         <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
-            <!-- Kart 1: Hızlı Maç -->
-            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(34,211,238,0.3);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
-              <div>
-                <div style="font-size:16px;font-weight:900;color:#22d3ee;">⚡ Hızlı Maç</div>
-                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Tek kişilik yapay zekâ (AI) maçı</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:stretch;">
+            <!-- Sol Kolon: Tek Eylem Merkezi -->
+            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.86);border:1px solid rgba(34,211,238,0.22);display:flex;flex-direction:column;gap:12px;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(255,255,255,0.08);">
+                <span style="font-size:20px;">${localStorage.getItem('neon_avatar') || '⚡'}</span>
+                <div style="display:flex;flex-direction:column;">
+                  <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;">Oyuncu Kimliği</span>
+                  <span style="font-size:14px;font-weight:800;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
+                </div>
               </div>
-              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;">HEMEN OYNA</button>
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;font-weight:900;">HEMEN OYNA (AI / Hızlı Maç)</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="secondary-btn" id="btn-create-online" style="flex:1;font-size:12px;">+ Oda Oluştur</button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="flex:1;font-size:12px;">⚙️ Arena & Görünüm</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:700;">
+                <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
+                <span>VEYA</span>
+                <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-size:11px;color:#94a3b8;font-weight:600;">Oda Kodu ile Katıl</span>
+                <div style="display:flex;gap:6px;">
+                  <input id="join-code-input" maxlength="6" placeholder="KOD" style="flex:1;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;" />
+                  <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-color:rgba(34,211,238,0.4);color:#22d3ee;">Katıl</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Kart 2: Çevrimiçi Maç -->
-            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(244,114,182,0.3);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
-              <div>
-                <div style="font-size:16px;font-weight:900;color:#f472b6;">🌐 Çevrimiçi Maç</div>
-                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Anında eşleş, oda kur veya kodla katıl</div>
+            <!-- Sağ Kolon: Canlı Durum & Kontroller -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="flex:1;padding:14px;border-radius:14px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:13px;font-weight:800;color:#f8fafc;">Açık Odalar</span>
+                    <span id="play-rooms-count" style="padding:2px 7px;border-radius:999px;background:rgba(34,211,238,0.15);color:#22d3ee;font-size:11px;font-weight:700;">0</span>
+                  </div>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="seg-btn active" onclick="document.querySelector('[data-nav=rooms]')?.click()" style="padding:3px 8px;font-size:11px;">Tümü / Bekliyor</button>
+                  </div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:10px;background:rgba(2,6,23,0.5);border:1px dashed rgba(255,255,255,0.1);text-align:center;">
+                  <span style="font-size:12px;color:#94a3b8;">Açık odaları görmek veya yeni oda açmak için:</span>
+                  <button type="button" class="secondary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="font-size:12px;padding:6px 14px;border-color:rgba(34,211,238,0.35);color:#22d3ee;">+ Oda Oluştur</button>
+                </div>
               </div>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="secondary-btn" id="btn-quick-online" style="flex:1;border-color:#22d3ee;color:#22d3ee;font-size:11px;">⚡ Hızlı Eşleş</button>
-                <button type="button" class="secondary-btn" id="btn-create-online" style="flex:1;font-size:11px;">+ Oda Oluştur</button>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <input id="join-code-input" maxlength="6" placeholder="Oda Kodu" style="flex:1;padding:7px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;text-transform:uppercase;font-size:12px;" />
-                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:7px 12px;font-size:12px;">Katıl</button>
+
+              <div style="padding:14px;border-radius:14px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:13px;font-weight:800;color:#f8fafc;">Nasıl Oynanır</span>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;color:#cbd5e1;">
+                  <div style="padding:8px;border-radius:8px;background:rgba(2,6,23,0.6);text-align:center;"><kbd style="color:#22d3ee;font-weight:800;">W A S D</kbd><div style="color:#94a3b8;margin-top:2px;">Hareket</div></div>
+                  <div style="padding:8px;border-radius:8px;background:rgba(2,6,23,0.6);text-align:center;"><kbd style="color:#22d3ee;font-weight:800;">Space / Sol Tık</kbd><div style="color:#94a3b8;margin-top:2px;">Dash / Şut</div></div>
+                  <div style="padding:8px;border-radius:8px;background:rgba(2,6,23,0.6);text-align:center;"><kbd style="color:#22d3ee;font-weight:800;">1 - 4</kbd><div style="color:#94a3b8;margin-top:2px;">Güçler</div></div>
+                </div>
               </div>
             </div>
-
-            <!-- Kart 3: Turnuva / Lig -->
-            <div style="padding:16px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(251,191,36,0.35);display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
-              <div>
-                <div style="font-size:16px;font-weight:900;color:#fbbf24;">🏆 Turnuva / Lig</div>
-                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Round-Robin: +3G / +1B / 0M / -3Ç</div>
-              </div>
-              <button type="button" class="secondary-btn" id="btn-create-tournament" style="border-color:#fbbf24;color:#fbbf24;padding:10px;">🏆 + Turnuva Kur</button>
-              <button type="button" class="secondary-btn" id="btn-open-tournaments" style="font-size:11px;">Açık Turnuvaları Gör</button>
-            </div>
-          </div>
-
-          <div style="display:flex;justify-content:center;">
-            <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:6px 18px;font-size:12px;">⚙️ Arena & Görünüm Ayarları</button>
           </div>
 
           <!-- 3. Kompakt Alt Bilgi Şeridi -->
