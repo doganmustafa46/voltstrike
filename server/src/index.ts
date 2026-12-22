@@ -485,3 +485,36 @@ const PORT = Number(process.env.PORT) || 3001;
 httpServer.listen(PORT, () => {
   console.log(`[NeonAirHockey Server] http://localhost:${PORT} üzerinde çalışıyor`);
 });
+
+// İzleyici taraf tutma ve tepki yayınları
+const roomCheers = new Map<string, { p1: Set<string>; p2: Set<string> }>();
+io.on('connection', (sock) => {
+  sock.on('spectator_cheer', (payload: { code: string; side: 'p1' | 'p2' }) => {
+    const code = String(payload?.code || '').toUpperCase();
+    if (!code || (payload?.side !== 'p1' && payload?.side !== 'p2')) return;
+    let entry = roomCheers.get(code);
+    if (!entry) {
+      entry = { p1: new Set(), p2: new Set() };
+      roomCheers.set(code, entry);
+    }
+    entry.p1.delete(sock.id);
+    entry.p2.delete(sock.id);
+    entry[payload.side].add(sock.id);
+    io.to(code).emit('spectator_cheers_update', { p1: entry.p1.size, p2: entry.p2.size });
+  });
+
+  sock.on('spectator_react', (payload: { code: string; side: 'p1' | 'p2'; emoji: string }) => {
+    const code = String(payload?.code || '').toUpperCase();
+    if (!code || (payload?.side !== 'p1' && payload?.side !== 'p2')) return;
+    const emoji = ['🔥', '👏', '⚡'].includes(payload?.emoji) ? payload.emoji : '🔥';
+    io.to(code).emit('spectator_react_fx', { side: payload.side, emoji });
+  });
+
+  sock.on('disconnect', () => {
+    roomCheers.forEach((entry, code) => {
+      if (entry.p1.delete(sock.id) || entry.p2.delete(sock.id)) {
+        io.to(code).emit('spectator_cheers_update', { p1: entry.p1.size, p2: entry.p2.size });
+      }
+    });
+  });
+});

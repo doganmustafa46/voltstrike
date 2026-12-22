@@ -110,6 +110,7 @@ app.innerHTML = `
               </div>
             </div>
           </div>
+          <div id="lobby-live-matches" style="display:none;width:100%;max-width:940px;margin-top:12px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(244,114,182,0.28);flex-direction:column;gap:8px;box-sizing:border-box;"></div>
           <div id="lobby-weekly-top3" style="width:100%;max-width:940px;margin-top:12px;padding:14px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);display:flex;flex-direction:column;gap:10px;box-sizing:border-box;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.6px;">🏅 Canlı Sıralama (Haftalık)</span>
@@ -117,7 +118,6 @@ app.innerHTML = `
             </div>
             <div id="lobby-weekly-top3-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;"></div>
           </div>
-          <div id="lobby-live-matches" style="display:none;width:100%;max-width:940px;margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(244,114,182,0.28);flex-direction:column;gap:8px;"></div>
         </div>
 
         <!-- Odalar & Çevrimiçi Oyuncular Tam Ekran Sekmesi -->
@@ -2826,4 +2826,87 @@ document.getElementById('username-gate-save')?.addEventListener('click', () => {
       requireUsername(() => document.getElementById(id)?.click());
     }
   }, true);
+});
+
+// İzleyici Taraf Tutma & Destek Çubuğu
+const ensureSpectatorCheerBar = () => {
+  if (document.getElementById('spectator-cheer-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'spectator-cheer-bar';
+  bar.style.cssText = 'display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(720px,95vw);background:rgba(11,17,32,0.92);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:8px 12px;z-index:850;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+  bar.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px;">
+      <button type="button" id="btn-cheer-p1" class="secondary-btn" style="padding:5px 10px;font-size:11px;font-weight:800;color:#22d3ee;border-color:rgba(34,211,238,0.5);">Oyuncu A'yı Tut</button>
+      <div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:90px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#cbd5e1;">
+          <span id="cheer-pct-p1" style="color:#22d3ee;">%50</span>
+          <span id="cheer-pct-p2" style="color:#f472b6;">%50</span>
+        </div>
+        <div style="height:6px;border-radius:999px;background:#f472b6;overflow:hidden;">
+          <div id="cheer-bar-fill" style="height:100%;width:50%;background:#22d3ee;transition:width 0.25s ease;"></div>
+        </div>
+      </div>
+      <button type="button" id="btn-cheer-p2" class="secondary-btn" style="padding:5px 10px;font-size:11px;font-weight:800;color:#f472b6;border-color:rgba(244,114,182,0.5);">Oyuncu B'yi Tut</button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="secondary-btn spec-react-btn" data-emoji="🔥" style="padding:4px 8px;font-size:13px;">🔥</button>
+      <button type="button" class="secondary-btn spec-react-btn" data-emoji="👏" style="padding:4px 8px;font-size:13px;">👏</button>
+      <button type="button" class="secondary-btn spec-react-btn" data-emoji="⚡" style="padding:4px 8px;font-size:13px;">⚡</button>
+    </div>
+  `;
+  document.body.appendChild(bar);
+};
+
+ensureSpectatorCheerBar();
+let myCheerSide: 'p1' | 'p2' = 'p1';
+
+const syncSpectatorBarVisibility = () => {
+  const bar = document.getElementById('spectator-cheer-bar');
+  if (!bar) return;
+  const isSpec = document.body.classList.contains('in-match') && (net as any).role === 'spectator';
+  bar.style.display = isSpec ? 'flex' : 'none';
+  if (isSpec) {
+    const p1Btn = document.getElementById('btn-cheer-p1');
+    const p2Btn = document.getElementById('btn-cheer-p2');
+    if (p1Btn) p1Btn.textContent = `${(labelP1.textContent || 'Oyuncu A').slice(0, 12)}'yı Tut`;
+    if (p2Btn) p2Btn.textContent = `${(labelP2.textContent || 'Oyuncu B').slice(0, 12)}'yı Tut`;
+  }
+};
+setInterval(syncSpectatorBarVisibility, 500);
+
+document.getElementById('btn-cheer-p1')?.addEventListener('click', () => {
+  myCheerSide = 'p1';
+  if (net.currentRoom) net.socket.emit('spectator_cheer', { code: net.currentRoom.code, side: 'p1' });
+});
+document.getElementById('btn-cheer-p2')?.addEventListener('click', () => {
+  myCheerSide = 'p2';
+  if (net.currentRoom) net.socket.emit('spectator_cheer', { code: net.currentRoom.code, side: 'p2' });
+});
+document.querySelectorAll('.spec-react-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const emoji = (btn as HTMLElement).dataset.emoji || '🔥';
+    if (net.currentRoom) net.socket.emit('spectator_react', { code: net.currentRoom.code, side: myCheerSide, emoji });
+  });
+});
+
+net.socket.on('spectator_cheers_update', (data: { p1: number; p2: number }) => {
+  const total = (data?.p1 || 0) + (data?.p2 || 0);
+  const p1Pct = total > 0 ? Math.round((data.p1 / total) * 100) : 50;
+  const p2Pct = 100 - p1Pct;
+  const el1 = document.getElementById('cheer-pct-p1');
+  const el2 = document.getElementById('cheer-pct-p2');
+  const fill = document.getElementById('cheer-bar-fill') as HTMLElement | null;
+  if (el1) el1.textContent = `%${p1Pct}`;
+  if (el2) el2.textContent = `%${p2Pct}`;
+  if (fill) fill.style.width = `${p1Pct}%`;
+});
+
+net.socket.on('spectator_react_fx', (data: { side: 'p1' | 'p2'; emoji: string }) => {
+  if (!document.body.classList.contains('in-match')) return;
+  const fx = document.createElement('div');
+  fx.className = 'spec-float-emoji';
+  fx.textContent = data?.emoji || '🔥';
+  fx.style.left = data?.side === 'p2' ? `${72 + Math.random() * 14}%` : `${14 + Math.random() * 14}%`;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 1150);
 });
