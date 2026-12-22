@@ -173,7 +173,7 @@ export class NeonHockeyGame {
     this.canvas.width = ARENA_W;
     this.canvas.height = ARENA_H;
     const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 768;
-    const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvas.width = ARENA_W * dpr;
     this.canvas.height = ARENA_H * dpr;
     this.staticArenaCanvas = document.createElement('canvas');
@@ -1009,7 +1009,7 @@ export class NeonHockeyGame {
   public render(): void {
     const c = this.ctx;
     const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 768;
-    const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save();
     if (this.shakeTimer > 0) {
@@ -1326,16 +1326,16 @@ export class NeonHockeyGame {
     // Gol Kutlama Yazısı veya Geri Sayım (üst üste binmez, koyu arka planla tampondan ayrışır)
     if (this.goalBannerTimer > 0) {
       c.save();
-      c.font = '900 42px sans-serif';
-      const boxW = Math.max(400, c.measureText(this.goalBannerText).width + 64);
-      c.fillStyle = 'rgba(5, 8, 20, 0.82)';
-      c.fillRect(ARENA_W / 2 - boxW / 2, ARENA_H / 2 - 44, boxW, 72);
+      c.font = '900 28px sans-serif';
+      const boxW = Math.max(320, c.measureText(this.goalBannerText).width + 52);
+      c.fillStyle = 'rgba(5, 8, 20, 0.85)';
+      c.fillRect(ARENA_W / 2 - boxW / 2, 24, boxW, 46);
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f59e0b';
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 8;
+      c.shadowBlur = 0;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(this.goalBannerText, ARENA_W / 2, ARENA_H / 2 - 8);
+      c.fillText(this.goalBannerText, ARENA_W / 2, 47);
       c.restore();
     } else if (this.countdownTimer > 0) {
       const n = Math.ceil(this.countdownTimer);
