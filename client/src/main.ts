@@ -186,14 +186,46 @@ app.innerHTML = `
         </div>
 
         <!-- Arena & Görünüm Ayarları Modalı -->
-        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);backdrop-filter:blur(8px);z-index:60;align-items:center;justify-content:center;">
-          <div class="modal-card" style="width:min(760px,94vw);background:#0b1120;border:1px solid rgba(56,189,248,0.25);padding:20px;border-radius:16px;gap:14px;">
+        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);z-index:60;align-items:center;justify-content:center;">
+          <div class="modal-card" style="width:min(780px,95vw);max-height:92vh;overflow-y:auto;background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:18px;border-radius:16px;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div class="modal-title" style="font-size:16px;">⚙️ Arena & Görünüm Ayarları</div>
               <button type="button" class="secondary-btn" id="btn-close-settings" style="padding:4px 10px;">✕</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
-              <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:10px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyun Ayarları</div>
+                <div>
+                  <div class="field-label">Maç Süresi</div>
+                  <div class="btn-row" id="arena-duration-group">
+                    <button type="button" class="seg-btn" data-dur="60">1 dk</button>
+                    <button type="button" class="seg-btn active" data-dur="120">2 dk</button>
+                    <button type="button" class="seg-btn" data-dur="180">3 dk</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Hedef Gol</div>
+                  <div class="btn-row" id="arena-goal-group">
+                    <button type="button" class="seg-btn" data-goal="5">5</button>
+                    <button type="button" class="seg-btn active" data-goal="7">7</button>
+                    <button type="button" class="seg-btn" data-goal="10">10</button>
+                    <button type="button" class="seg-btn" data-goal="999">∞</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Kontrol Tarafı</div>
+                  <div class="btn-row" id="arena-side-group">
+                    <button type="button" class="seg-btn active" data-side="left">Sol Kale</button>
+                    <button type="button" class="seg-btn" data-side="right">Sağ Kale</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Kontrol Tipi</div>
+                  <div class="btn-row" id="arena-ctrl-group">
+                    <button type="button" class="seg-btn active" data-ctrl="pointer">Fare / Dokunmatik</button>
+                    <button type="button" class="seg-btn" data-ctrl="keyboard">Klavye (WASD)</button>
+                  </div>
+                </div>
                 <div id="ai-diff-wrap">
                   <div class="field-label">AI Zorluk</div>
                   <div class="btn-row" id="diff-group">
@@ -2493,22 +2525,43 @@ document.getElementById('btn-close-settings')?.addEventListener('click', closeSe
 settingsModal.addEventListener('click', (e) => {
   if (e.target === settingsModal) closeSettingsModal();
 });
+const bindSegGroup = (id: string) => {
+  document.getElementById(id)?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('button.seg-btn') as HTMLButtonElement | null;
+    if (!btn) return;
+    document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+};
+bindSegGroup('arena-duration-group');
+bindSegGroup('arena-goal-group');
+bindSegGroup('arena-side-group');
+bindSegGroup('arena-ctrl-group');
+
 document.getElementById('btn-save-settings')?.addEventListener('click', () => {
-  const ec = (document.getElementById('set-end-cond') as HTMLSelectElement).value;
-  if (ec.startsWith('time-')) {
-    config.durationSec = Number(ec.split('-')[1]);
-    config.targetScore = 99;
-  } else {
-    config.targetScore = Number(ec.split('-')[1]);
-    config.durationSec = 600;
-  }
+  const durBtn = document.querySelector('#arena-duration-group .seg-btn.active') as HTMLElement | null;
+  const goalBtn = document.querySelector('#arena-goal-group .seg-btn.active') as HTMLElement | null;
+  const sideBtn = document.querySelector('#arena-side-group .seg-btn.active') as HTMLElement | null;
+  const ctrlBtn = document.querySelector('#arena-ctrl-group .seg-btn.active') as HTMLElement | null;
+
+  const durationSec = Number(durBtn?.dataset.dur || 120);
+  const targetScore = Number(goalBtn?.dataset.goal || 7);
+  const preferredSide = (sideBtn?.dataset.side as 'left' | 'right') || 'left';
+  const controlMode = (ctrlBtn?.dataset.ctrl as 'pointer' | 'keyboard') || 'pointer';
+
+  config.durationSec = durationSec;
+  config.targetScore = targetScore;
+  (config as any).preferredSide = preferredSide;
+  (config as any).controlMode = controlMode;
+  (game as any).setControlMode?.(controlMode);
+
   const sfx = (document.getElementById('set-sfx') as HTMLInputElement).checked;
   const bgm = (document.getElementById('set-bgm') as HTMLInputElement).checked;
   sound.setMuted(!sfx);
   sound.setMusicEnabled(bgm);
   game.setP1Color(config.p1Color);
   game.setTheme(config.theme);
-  localStorage.setItem('neon_settings', JSON.stringify({ ec, puck: (document.getElementById('set-puck-style') as HTMLSelectElement).value }));
+  localStorage.setItem('neon_game_prefs', JSON.stringify({ durationSec, targetScore, preferredSide, controlMode }));
   settingsModal.classList.add('hidden');
   settingsModal.style.display = 'none';
   game.onAnnounce?.('Ayarlar kaydedildi!');
