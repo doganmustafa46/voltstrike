@@ -46,56 +46,78 @@ app.innerHTML = `
           </div>
         </div>
 
-        <!-- 2. OYNA ANA EKRANI (Hibrit Neon Arena: Sol Lig/Görev + Merkez Vitrin/4 Mod + Sağ Sıralama + Alt Saha Arenaları) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:16px;min-height:75vh;justify-content:center;">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:stretch;">
-            <!-- Sol Kolon: Gerçek Lig/MMR & Günlük Görev -->
-            <div style="padding:14px;border-radius:14px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:12px;justify-content:space-between;">
-              <div style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:11px;font-weight:800;color:#22d3ee;text-transform:uppercase;letter-spacing:0.5px;">Lig / MMR</span>
+        <!-- 2. OYNA ANA EKRANI (100vh 3 Kolonlu VOLTSTRIKE Neon Arena) -->
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 84px);justify-content:space-between;">
+          <div class="lobby-3col-grid">
+            <!-- Sol Kolon: Lig/MMR & Günlük Görevler -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:6px;">
+                <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;">Lig / MMR</span>
                 <div style="font-size:20px;font-weight:900;color:#f8fafc;">${Number(localStorage.getItem('neon_mmr') || 1000)} MMR</div>
-                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:#22d3ee;"></div></div>
-                <span style="font-size:11px;color:#94a3b8;">Rekor: <b id="strip-max-kmh">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b></span>
+                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
               </div>
-              <div style="padding:10px;border-radius:10px;background:rgba(2,6,23,0.55);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:4px;">
-                <span style="font-size:11px;font-weight:700;color:#cbd5e1;">🎯 Günlük Görev</span>
-                <span style="font-size:11px;color:#94a3b8;">1 Maç Kazan (${Math.min(1, Number(localStorage.getItem('neon_wins') || 0))}/1)</span>
+              <div style="flex:1;padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+                <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">🎯 Günlük Görevler</span>
+                <span style="font-size:12px;color:#94a3b8;">• 1 Maç Kazan (${Math.min(1, Number(localStorage.getItem('neon_wins') || 0))}/1)</span>
+                <span style="font-size:12px;color:#94a3b8;">• Rekor: <b id="strip-max-kmh">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b></span>
               </div>
             </div>
 
-            <!-- Merkez Vitrin + 4 Eşit Mod Kartı -->
-            <div style="grid-column:span 2;padding:16px;border-radius:14px;background:rgba(15,23,42,0.86);border:1px solid rgba(34,211,238,0.22);display:flex;flex-direction:column;gap:12px;justify-content:space-between;">
-              <div style="display:flex;align-items:center;justify-content:center;">
-                <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:16px 24px;font-size:17px;font-weight:900;box-shadow:0 0 24px rgba(34,211,238,0.38);letter-spacing:0.8px;">⚡ HEMEN OYNA</button>
+            <!-- Merkez Vitrin: Altıgen HEMEN OYNA + 4 Renkli Mod Kartı -->
+            <div style="padding:18px;border-radius:14px;background:rgba(10,16,34,0.86);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;max-width:360px;padding:16px 28px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:linear-gradient(90deg,#00f0ff,#7c3aed,#ff00a8);color:#fff;box-shadow:0 0 28px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
+              <div style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
+                <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(245,158,11,0.65);color:#fbbf24;">⚡ Hızlı Maç</button>
+                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(0,240,255,0.65);color:#00f0ff;">👥 Arkadaşla Oyna</button>
+                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(168,85,247,0.65);color:#c084fc;">🏆 Turnuva <span style="font-size:9px;background:#a855f7;color:#fff;padding:1px 4px;border-radius:4px;">YENİ</span></button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(34,197,94,0.65);color:#4ade80;">🤖 Yapay Zekâ</button>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;">
-                <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:10px 8px;font-size:12px;font-weight:700;text-align:center;">⚡ Hızlı Maç</button>
-                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:10px 8px;font-size:12px;font-weight:700;text-align:center;">👥 Arkadaşla Oyna</button>
-                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="padding:10px 8px;font-size:12px;font-weight:700;text-align:center;">🏆 Turnuva</button>
-                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:10px 8px;font-size:12px;font-weight:700;text-align:center;">⚙️ Arena Ayarları</button>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center;">
+              <div style="width:100%;display:flex;gap:6px;align-items:center;">
                 <input id="join-code-input" maxlength="6" placeholder="Oda Kodu (KOD)" style="flex:1;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;" />
-                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-color:rgba(34,211,238,0.4);color:#22d3ee;">Katıl</button>
+                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-color:rgba(0,240,255,0.45);color:#00f0ff;">Katıl</button>
               </div>
             </div>
 
-            <!-- Sağ Kolon: Canlı Sıralama (Gerçek Veri / Boş Durum) -->
-            <div style="padding:14px;border-radius:14px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;">
-              <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.5px;">Canlı Sıralama</span>
-              <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:11px;color:#94a3b8;">
-                <div>${Number(localStorage.getItem('neon_wins') || 0) > 0 ? `1. ${localStorage.getItem('neon_pilot') || 'Pilot'} — ${Number(localStorage.getItem('neon_mmr') || 1000)} MMR` : 'Henüz kayıtlı sıralama yok.'}</div>
+            <!-- Sağ Kolon: Öne Çıkan Mod & Haftalık Turnuva -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,0,168,0.22);display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:11px;font-weight:800;color:#ff00a8;text-transform:uppercase;">Öne Çıkan Arena</span>
+                <span style="font-size:12px;color:#cbd5e1;">Raketini ve efektlerini özelleştir.</span>
+                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=upgrades]')?.click()" style="font-size:11px;padding:6px 10px;">Geliştir</button>
+              </div>
+              <div style="flex:1;padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Haftalık Turnuva</span>
+                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="font-size:11px;padding:6px 10px;border-color:rgba(0,240,255,0.4);color:#00f0ff;">Hemen Katıl</button>
               </div>
             </div>
           </div>
 
-          <!-- Alt Şerit: Saha Arenaları -->
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-            <button type="button" class="seg-btn" data-lobby-theme="cyber" style="width:100%;max-width:140px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:36px;height:16px;border-radius:4px;background:linear-gradient(90deg,#0f172a,#22d3ee);border:1px solid rgba(34,211,238,0.5);"></span>Koyu</button>
-            <button type="button" class="seg-btn" data-lobby-theme="ice" style="width:100%;max-width:140px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:36px;height:16px;border-radius:4px;background:linear-gradient(90deg,#c8ebff,#7dd3fc);border:1px solid rgba(125,211,252,0.7);"></span>Buz</button>
-            <button type="button" class="seg-btn" data-lobby-theme="lava" style="width:100%;max-width:140px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:36px;height:16px;border-radius:4px;background:linear-gradient(90deg,#450a0a,#f97316);border:1px solid rgba(249,115,22,0.6);"></span>Lav</button>
-            <button type="button" class="seg-btn" data-lobby-theme="emerald" style="width:100%;max-width:140px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:36px;height:16px;border-radius:4px;background:linear-gradient(90deg,#022c22,#10b981);border:1px solid rgba(16,185,129,0.6);"></span>Zümrüt</button>
-            <button type="button" class="seg-btn" data-lobby-theme="carbon" style="width:100%;max-width:140px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:36px;height:16px;border-radius:4px;background:linear-gradient(90deg,#18181b,#52525b);border:1px solid rgba(161,161,170,0.5);"></span>Karbon</button>
+          <!-- Alt Satır: 3 Dengeli Kart -->
+          <div class="lobby-bottom-3col">
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Özel Yetenekler</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#94a3b8;"><span>⚡ Süper Şut</span> • <span>❄️ Buz Dalgası</span> • <span>🛡️ Enerji Kalkanı</span></div>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Saha Arenaları</span>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
+                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Koyu</button>
+                <button type="button" class="seg-btn" data-lobby-theme="ice" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Buz</button>
+                <button type="button" class="seg-btn" data-lobby-theme="lava" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Lav</button>
+                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Zümrüt</button>
+                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Karbon</button>
+              </div>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Canlı Sıralama</span>
+              <span style="font-size:11px;color:#94a3b8;">${Number(localStorage.getItem('neon_wins') || 0) > 0 ? `1. ${localStorage.getItem('neon_pilot') || 'Pilot'} — ${Number(localStorage.getItem('neon_mmr') || 1000)} MMR` : 'Henüz kayıtlı sıralama yok.'}</span>
+            </div>
+          </div>
+
+          <!-- En Alt Durum Barı -->
+          <div style="padding:6px 12px;border-radius:8px;background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;">
+            <span><span style="color:#4ade80;">●</span> Gerçek Zamanlı Arena Aktif</span>
+            <span>⚡ En Yüksek Şut: ${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</span>
           </div>
         </div>
 
