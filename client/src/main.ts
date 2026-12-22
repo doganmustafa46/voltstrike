@@ -66,11 +66,11 @@ app.innerHTML = `
               <span style="font-size:11px;color:#94a3b8;">Oyun sahasını seç, tarzını belirle.</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" class="seg-btn" data-lobby-theme="cyber" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#0f172a,#00f0ff);border:1px solid rgba(0,240,255,0.5);"></span>Koyu</button>
-              <button type="button" class="seg-btn" data-lobby-theme="ice" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#c8ebff,#7dd3fc);border:1px solid rgba(125,211,252,0.7);"></span>Buz</button>
-              <button type="button" class="seg-btn" data-lobby-theme="lava" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#450a0a,#f97316);border:1px solid rgba(249,115,22,0.6);"></span>Lav</button>
-              <button type="button" class="seg-btn" data-lobby-theme="emerald" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#022c22,#10b981);border:1px solid rgba(16,185,129,0.6);"></span>Zümrüt</button>
-              <button type="button" class="seg-btn" data-lobby-theme="carbon" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#18181b,#52525b);border:1px solid rgba(161,161,170,0.5);"></span>Karbon</button>
+              <button type="button" class="seg-btn" data-lobby-theme="cyber" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#090d16" stroke="#00f0ff" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#00f0ff" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Koyu</button>
+              <button type="button" class="seg-btn" data-lobby-theme="ice" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#b2dff9" stroke="#0f172a" stroke-opacity="0.4" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#0f172a" stroke-opacity="0.35"/><rect x="1" y="5" width="2" height="10" fill="#0284c7"/><rect x="33" y="5" width="2" height="10" fill="#db2777"/></svg>Buz</button>
+              <button type="button" class="seg-btn" data-lobby-theme="lava" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#450a0a" stroke="#f97316" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#f97316" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#f97316"/></svg>Lav</button>
+              <button type="button" class="seg-btn" data-lobby-theme="emerald" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#022c22" stroke="#10b981" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#10b981" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#10b981"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Zümrüt</button>
+              <button type="button" class="seg-btn" data-lobby-theme="carbon" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#a1a1aa" stroke-opacity="0.45"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Karbon</button>
             </div>
           </div>
         </div>
@@ -1440,7 +1440,17 @@ if (lobbyPreviewCanvas) {
       lpCtx.beginPath();
       lpCtx.arc(w / 2, h / 2, 54, 0, Math.PI * 2);
       lpCtx.stroke();
-      // Center lightning emblem
+      // Center energy core & stadium pulse ring
+      const pulseR = 54 + Math.sin(lpt * 2.5) * 6;
+      lpCtx.save();
+      lpCtx.strokeStyle = 'rgba(0,240,255,0.45)';
+      lpCtx.lineWidth = 2;
+      lpCtx.setLineDash([10, 8]);
+      lpCtx.lineDashOffset = -lpt * 24;
+      lpCtx.beginPath();
+      lpCtx.arc(w / 2, h / 2, pulseR, 0, Math.PI * 2);
+      lpCtx.stroke();
+      lpCtx.restore();
       lpCtx.fillStyle = 'rgba(0,240,255,0.35)';
       lpCtx.font = 'bold 28px sans-serif';
       lpCtx.textAlign = 'center';
