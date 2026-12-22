@@ -218,7 +218,15 @@ app.innerHTML = `
               <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-sfx" checked /> 🔊 Ses Efektleri</label>
               <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-bgm" /> 🎵 Müzik</label>
             </div>
-            <button type="button" class="primary-btn" id="btn-save-settings" style="padding:8px;font-size:12px;">💾 Ayarları Kaydet</button>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+              <div class="field-label">Canlı Arena Önizlemesi</div>
+              <canvas id="settings-arena-preview" width="420" height="236" style="width:100%;max-width:440px;aspect-ratio:1000/560;border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:#020617;display:block;"></canvas>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="primary-btn" id="btn-save-settings" style="flex:1;padding:8px;font-size:12px;">💾 Ayarları Kaydet</button>
+              <button type="button" class="secondary-btn" id="btn-revert-settings" style="padding:8px 10px;font-size:11px;">↩️ Geri Al</button>
+              <button type="button" class="secondary-btn" id="btn-reset-settings" style="padding:8px 10px;font-size:11px;">🔄 Varsayılan</button>
+            </div>
           </div>
         </div>
 
@@ -1352,6 +1360,80 @@ document.querySelectorAll<HTMLButtonElement>('[data-lobby-theme]').forEach((btn)
     btn.classList.add('active');
     game.resetMatch({ ...config });
   });
+});
+
+const previewCanvas = document.getElementById('settings-arena-preview') as HTMLCanvasElement | null;
+if (previewCanvas) {
+  const pCtx = previewCanvas.getContext('2d');
+  let pt = 0;
+  const themeBg: Record<string, [string, string]> = {
+    cyber: ['#050814', '#0f172a'],
+    classic: ['#050814', '#0f172a'],
+    ice: ['#c8ebff', '#9cd4f5'],
+    lava: ['#2a0808', '#450a0a'],
+    emerald: ['#022c22', '#064e3b'],
+    carbon: ['#18181b', '#27272a'],
+  };
+  const drawSettingsPreview = () => {
+    if (pCtx && !document.getElementById('nav-settings-view')?.classList.contains('hidden')) {
+      pt += 0.035;
+      const w = previewCanvas.width;
+      const h = previewCanvas.height;
+      const [c0, c1] = themeBg[config.theme || 'cyber'] || themeBg.cyber;
+      const g = pCtx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, c0);
+      g.addColorStop(1, c1);
+      pCtx.fillStyle = g;
+      pCtx.fillRect(0, 0, w, h);
+      pCtx.strokeStyle = config.theme === 'ice' ? 'rgba(15,23,42,0.28)' : 'rgba(34,211,238,0.35)';
+      pCtx.lineWidth = 2;
+      pCtx.strokeRect(4, 4, w - 8, h - 8);
+      pCtx.beginPath();
+      pCtx.moveTo(w / 2, 4);
+      pCtx.lineTo(w / 2, h - 4);
+      pCtx.stroke();
+      pCtx.beginPath();
+      pCtx.arc(w / 2, h / 2, 34, 0, Math.PI * 2);
+      pCtx.stroke();
+      pCtx.fillStyle = '#22d3ee';
+      pCtx.fillRect(2, h * 0.3, 6, h * 0.4);
+      pCtx.fillStyle = '#f472b6';
+      pCtx.fillRect(w - 8, h * 0.3, 6, h * 0.4);
+      const p1y = h / 2 + Math.sin(pt * 1.4) * 42;
+      const p2y = h / 2 + Math.cos(pt * 1.1) * 42;
+      pCtx.fillStyle = config.p1Color || '#22d3ee';
+      pCtx.beginPath();
+      pCtx.arc(46, p1y, 13, 0, Math.PI * 2);
+      pCtx.fill();
+      pCtx.fillStyle = '#f472b6';
+      pCtx.beginPath();
+      pCtx.arc(w - 46, p2y, 13, 0, Math.PI * 2);
+      pCtx.fill();
+      const px = w / 2 + Math.sin(pt * 2.1) * 110;
+      const py = h / 2 + Math.cos(pt * 2.7) * 58;
+      pCtx.fillStyle = '#fbbf24';
+      pCtx.beginPath();
+      pCtx.arc(px, py, 8, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+    requestAnimationFrame(drawSettingsPreview);
+  };
+  requestAnimationFrame(drawSettingsPreview);
+}
+
+document.getElementById('btn-revert-settings')?.addEventListener('click', () => {
+  config.theme = (localStorage.getItem('neon_theme') || 'cyber') as typeof config.theme;
+  config.p1Color = localStorage.getItem('neon_p1_color') || '#22d3ee';
+  showToast('↩️ Değişiklikler geri alındı');
+});
+
+document.getElementById('btn-reset-settings')?.addEventListener('click', () => {
+  config.theme = 'cyber';
+  config.p1Color = '#22d3ee';
+  localStorage.setItem('neon_theme', 'cyber');
+  localStorage.setItem('neon_p1_color', '#22d3ee');
+  game.resetMatch({ ...config });
+  showToast('🔄 Varsayılan ayarlara dönüldü');
 });
 
 const urlRoom = new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase();
