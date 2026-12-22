@@ -35,7 +35,6 @@ app.innerHTML = `
             <button type="button" class="seg-btn active" data-nav="play" style="padding:6px 14px;font-size:12px;">Oyna</button>
             <button type="button" class="seg-btn" data-nav="rooms" style="padding:6px 14px;font-size:12px;">Odalar</button>
             <button type="button" class="seg-btn" data-nav="tournaments" style="padding:6px 14px;font-size:12px;">Turnuva</button>
-            <button type="button" class="seg-btn" data-nav="upgrade" style="padding:6px 14px;font-size:12px;">Geliştir</button>
             <button type="button" class="seg-btn" data-nav="profile" style="padding:6px 14px;font-size:12px;">Profil</button>
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
@@ -2150,8 +2149,8 @@ document.querySelectorAll('#main-nav-group button').forEach((btn) => {
     }
     tournView.style.display = nav === 'tournaments' ? 'grid' : 'none';
     tournView.classList.toggle('hidden', nav !== 'tournaments');
-    ltabUpgrade.style.display = nav === 'upgrade' ? 'flex' : 'none';
-    ltabUpgrade.classList.toggle('hidden', nav !== 'upgrade');
+    ltabUpgrade.style.display = 'none';
+    ltabUpgrade.classList.add('hidden');
     ltabProfile.style.display = nav === 'profile' ? 'flex' : 'none';
     ltabProfile.classList.toggle('hidden', nav !== 'profile');
   });
