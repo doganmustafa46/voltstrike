@@ -239,6 +239,7 @@ export class NeonHockeyGame {
     this.ended = false;
     this.particles = [];
     this.powerUps = [];
+    this.shotHeatmap = [];
 
     this.p1 = {
       x: 110,
@@ -915,7 +916,7 @@ export class NeonHockeyGame {
     if (this.demoMode) return;
     this.ended = true;
     const winner =
-      this.score1 > this.score2 ? 'PLAYER 1 KAZANDI!' : this.score2 > this.score1 ? 'PLAYER 2 KAZANDI!' : 'BERABERE!';
+      this.score1 > this.score2 ? `${this.p1Name} KAZANDI!` : this.score2 > this.score1 ? `${this.p2Name} KAZANDI!` : 'BERABERE!';
     this.onMatchAnalysis?.({
       maxKmh: this.maxMatchKmh,
       shots: Math.max(this.matchShots, this.score1 + this.score2),

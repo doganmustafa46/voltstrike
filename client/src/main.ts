@@ -460,9 +460,10 @@ game.onMatchEnd = (winner, s1, s2) => {
     }
     const finishWinnerEl = document.getElementById('finish-winner');
     if (finishWinnerEl) {
-      const myName = localStorage.getItem('neon_pilot') || 'Pilot';
+      const myName = getPilot();
       const myAvatar = localStorage.getItem('neon_avatar') || '⚡';
-      finishWinnerEl.textContent = s1 > s2 ? `${myAvatar} ${myName} KAZANDI!` : s2 > s1 ? '🤖 AI BOT KAZANDI!' : '🤝 BERABERE!';
+      const oppName = net.currentRoom ? (labelP2.textContent || 'Rakip') : '🤖 AI BOT';
+      finishWinnerEl.textContent = s1 > s2 ? `${myAvatar} ${myName} KAZANDI!` : s2 > s1 ? `${oppName} KAZANDI!` : '🤝 BERABERE!';
     }
     const faEl = document.getElementById('finish-analysis');
     if (faEl) {
