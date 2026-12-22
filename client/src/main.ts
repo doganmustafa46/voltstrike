@@ -3061,7 +3061,7 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     const low = txt.toLocaleLowerCase('tr-TR');
     const junk = ['çöp', 'kötü', 'boş', 'berbat', 'leş'];
     if (containsProfanity(txt)) {
-      err.textContent = 'yavşak düzgün kelime yaz!';
+      err.textContent = 'yavsak düzgün yaz yazacaksan.. :P ';
       err.style.display = 'block';
       return;
     }
