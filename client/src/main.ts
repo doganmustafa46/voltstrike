@@ -215,29 +215,64 @@ app.innerHTML = `
           </div>
         </div>
 
-        <!-- Oda İçi Bekleme Ekranı -->
+        <!-- Oda İçi Bekleme Ekranı (4 Sütunlu Sade E-Spor Düzeni) -->
         <div id="waiting-room-view" class="hidden" style="display:none;flex-direction:column;gap:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <button type="button" class="secondary-btn" id="btn-leave-online">← Çık</button>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span style="font-weight:900;font-size:18px;padding:4px 10px;background:#0f172a;border-radius:8px;border:1px solid #22d3ee;">#<span id="online-room-code" style="color:#22d3ee;">------</span></span>
-              <button type="button" class="secondary-btn" id="btn-copy-code" style="padding:5px 10px;font-size:12px;">📋 Kodu Kopyala</button>
-              <button type="button" class="secondary-btn" id="btn-copy-invite" style="padding:5px 10px;font-size:12px;">🔗 Davet Linki Kopyala</button>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="secondary-btn" id="btn-leave-online" style="padding:5px 10px;font-size:12px;">← Çık</button>
+              <span id="online-room-name" style="font-size:13px;font-weight:800;color:#f8fafc;">Oda</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span id="btn-copy-code" title="Kodu Kopyala" style="cursor:pointer;font-weight:900;font-size:14px;padding:4px 10px;background:#020617;border-radius:8px;border:1px solid rgba(34,211,238,0.45);color:#22d3ee;">#<span id="online-room-code">------</span></span>
+              <button type="button" class="secondary-btn" id="btn-copy-invite" style="padding:5px 10px;font-size:12px;border-color:rgba(34,211,238,0.35);color:#22d3ee;">🔗 Davet Linkini Kopyala</button>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 280px;gap:12px;">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div class="field-label">Oyuncular & İzleyiciler</div>
-              <div id="online-slots" style="display:flex;flex-direction:column;gap:6px;"></div>
-              <button type="button" class="primary-btn" id="btn-start-online">AI ile Doldur & Maçı Başlat</button>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
+            <!-- Sütun 1: Takım A (Sol) -->
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(34,211,238,0.22);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
+              <div style="font-size:11px;font-weight:800;color:#22d3ee;text-transform:uppercase;">Takım A (Sol)</div>
+              <div id="online-slot-p1" style="flex:1;display:flex;flex-direction:column;gap:6px;"></div>
+              <button type="button" class="secondary-btn" style="font-size:11px;padding:5px 8px;opacity:0.8;">Bu Takımdasın</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <div class="field-label">Canlı Sohbet</div>
-              <div id="online-chat-log" style="height:150px;overflow-y:auto;background:#050814;padding:8px;border-radius:8px;font-size:12px;"></div>
-              <div style="display:flex;gap:6px;">
-                <input id="online-chat-input" placeholder="Mesaj..." style="flex:1;padding:6px;border-radius:6px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;" />
-                <button type="button" class="secondary-btn" id="btn-send-online-chat" style="padding:6px 10px;">Gönder</button>
+
+            <!-- Sütun 2: İzleyiciler (Orta) -->
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
+              <div style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;">İzleyiciler</div>
+              <div id="online-slot-spec" style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#64748b;">İzleyici yok</div>
+              <button type="button" class="secondary-btn" id="btn-become-spectator" style="font-size:11px;padding:5px 8px;">İzleyici Ol</button>
+            </div>
+
+            <!-- Sütun 3: Takım B (Sağ) -->
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
+              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Takım B (Sağ)</div>
+              <div id="online-slot-p2" style="flex:1;display:flex;flex-direction:column;gap:6px;"></div>
+              <button type="button" class="secondary-btn" id="btn-switch-team" style="font-size:11px;padding:5px 8px;">Takım Değiştir</button>
+            </div>
+
+            <!-- Sütun 4: Canlı Sohbet (En Sağ) -->
+            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;min-height:170px;">
+              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Canlı Sohbet</div>
+              <div id="online-chat-log" style="flex:1;height:120px;overflow-y:auto;background:#020617;padding:8px;border-radius:8px;font-size:11px;"></div>
+              <div style="display:flex;gap:4px;">
+                <input id="online-chat-input" placeholder="Mesaj yaz..." style="flex:1;min-width:0;padding:6px 8px;border-radius:6px;background:#020617;border:1px solid rgba(255,255,255,0.14);color:#fff;font-size:11px;" />
+                <button type="button" class="secondary-btn" id="btn-send-online-chat" style="padding:6px 10px;font-size:11px;">Gönder</button>
               </div>
+            </div>
+          </div>
+
+          <div id="online-slots" style="display:none;"></div>
+
+          <!-- Alt Tek Satır Maç Ayarları & Başlat Çubuğu -->
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.08);font-size:11px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+              <div style="display:flex;align-items:center;gap:4px;"><span style="color:#94a3b8;">Süre:</span><button type="button" class="seg-btn" data-room-dur="60" style="padding:3px 7px;font-size:11px;">1 dk</button><button type="button" class="seg-btn active" data-room-dur="120" style="padding:3px 7px;font-size:11px;">2 dk</button><button type="button" class="seg-btn" data-room-dur="180" style="padding:3px 7px;font-size:11px;">3 dk</button></div>
+              <div style="display:flex;align-items:center;gap:4px;"><span style="color:#94a3b8;">Gol:</span><button type="button" class="seg-btn" data-room-goal="5" style="padding:3px 7px;font-size:11px;">5</button><button type="button" class="seg-btn active" data-room-goal="7" style="padding:3px 7px;font-size:11px;">7</button><button type="button" class="seg-btn" data-room-goal="10" style="padding:3px 7px;font-size:11px;">10</button><button type="button" class="seg-btn" data-room-goal="99" style="padding:3px 7px;font-size:11px;">∞</button></div>
+              <div style="display:flex;align-items:center;gap:4px;"><span style="color:#94a3b8;">Saha:</span><button type="button" class="seg-btn active" data-room-theme="cyber" style="padding:3px 7px;font-size:11px;">Koyu</button><button type="button" class="seg-btn" data-room-theme="ice" style="padding:3px 7px;font-size:11px;">Buz</button><button type="button" class="seg-btn" data-room-theme="emerald" style="padding:3px 7px;font-size:11px;">Zümrüt</button><button type="button" class="seg-btn" data-room-theme="carbon" style="padding:3px 7px;font-size:11px;">Karbon</button><button type="button" class="seg-btn" data-room-theme="lava" style="padding:3px 7px;font-size:11px;">Lav</button></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="secondary-btn" id="btn-start-online" style="padding:7px 12px;font-size:12px;">AI ile Başlat</button>
+              <button type="button" class="primary-btn" id="btn-start-match" onclick="document.getElementById('btn-start-online')?.click()" style="padding:7px 16px;font-size:12px;font-weight:800;">Maçı Başlat</button>
             </div>
           </div>
         </div>
@@ -852,6 +887,8 @@ const renderRooms = () => {
 };
 
 const openWaiting = (room: RoomState) => {
+  const navGrp = document.getElementById('main-nav-group');
+  if (navGrp) navGrp.style.display = 'none';
   lobbyMainGrid.classList.add('hidden');
   lobbyMainGrid.style.display = 'none';
   const rv = document.getElementById('nav-rooms-view');
@@ -861,7 +898,29 @@ const openWaiting = (room: RoomState) => {
   }
   waitingRoomView.classList.remove('hidden');
   waitingRoomView.style.display = 'flex';
+  const rNameEl = document.getElementById('online-room-name');
+  if (rNameEl) rNameEl.textContent = room.name || 'Oda';
   document.getElementById('online-room-code')!.textContent = room.code;
+  const p1 = room.players[0];
+  const p2 = room.players[1];
+  const s1El = document.getElementById('online-slot-p1');
+  if (s1El) {
+    s1El.innerHTML = p1
+      ? `<div style="padding:8px;border-radius:8px;background:#020617;font-size:12px;font-weight:700;color:#f8fafc;">${p1.isHost ? '👑 ' : ''}${p1.name} ${p1.isHost ? '<span style="font-size:10px;color:#22d3ee;">Host</span>' : ''}</div>`
+      : `<div style="padding:8px;border-radius:8px;background:rgba(2,6,23,0.45);font-size:12px;color:#64748b;border:1px dashed rgba(255,255,255,0.12);">Oyuncu bekleniyor...</div>`;
+  }
+  const s2El = document.getElementById('online-slot-p2');
+  if (s2El) {
+    s2El.innerHTML = p2
+      ? `<div style="padding:8px;border-radius:8px;background:#020617;font-size:12px;font-weight:700;color:#f8fafc;">${p2.name} ${p2.isAi ? '(AI)' : ''}</div>`
+      : `<div style="padding:8px;border-radius:8px;background:rgba(2,6,23,0.45);font-size:12px;color:#64748b;border:1px dashed rgba(255,255,255,0.12);">Rakip bekleniyor...</div>`;
+  }
+  const specEl = document.getElementById('online-slot-spec');
+  if (specEl) {
+    specEl.innerHTML = room.spectators.length
+      ? room.spectators.map((s) => `<div style="padding:5px 8px;border-radius:6px;background:#020617;font-size:11px;color:#94a3b8;">👁️ ${s.name}</div>`).join('')
+      : '<div style="font-size:12px;color:#64748b;">İzleyici yok</div>';
+  }
   const emptySlots = Math.max(0, room.maxPlayers - room.players.length);
   const emptyHtml = Array.from({ length: emptySlots })
     .map(() => `<div style="padding:8px;border-radius:6px;background:rgba(15,23,42,0.5);font-size:13px;color:#64748b;border:1px dashed rgba(255,255,255,0.12);">Rakip bekleniyor...</div>`)
@@ -936,6 +995,8 @@ document.getElementById('btn-join-code')!.addEventListener('click', async () => 
 });
 
 document.getElementById('btn-leave-online')!.addEventListener('click', () => {
+  const navGrp = document.getElementById('main-nav-group');
+  if (navGrp) navGrp.style.display = 'flex';
   net.leaveRoom();
   waitingRoomView.classList.add('hidden');
   waitingRoomView.style.display = 'none';
