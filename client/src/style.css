@@ -524,3 +524,10 @@ canvas#game {
   object-fit: contain;
   display: block;
 }
+
+/* Always hide match HUD/scoreboard outside active match */
+body:not(.in-match) #hud-bar,
+body:not(.in-match) .hud,
+body:not(.in-match) .scoreboard-bar {
+  display: none !important;
+}

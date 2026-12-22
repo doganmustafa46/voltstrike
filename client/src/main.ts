@@ -1587,12 +1587,12 @@ game.onShotSpeed = (kmh) => {
 const renderPlayers = () => {
   try {
   if (!onlinePlayersList || !onlineCountEl) return;
+  const otherPlayers = cachedPlayers.filter((p) => p.id !== net.socket.id);
   if (onlineCountEl) onlineCountEl.textContent = `${cachedPlayers.length} Çevrimiçi`;
   const pc = document.getElementById('players-count-badge');
-  if (pc) pc.textContent = String(cachedPlayers.length);
+  if (pc) pc.textContent = String(otherPlayers.length);
   onlinePlayersList.innerHTML = '';
-  for (const p of cachedPlayers) {
-    if (p.id === net.socket.id) continue;
+  for (const p of otherPlayers) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:rgba(30,41,59,0.75);';
     const st = (p as any).status || (p.roomCode ? 'Odada' : 'Lobide');
