@@ -2943,10 +2943,10 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     bm.id = 'beta-welcome-modal';
     bm.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1300;display:flex;align-items:center;justify-content:center;';
     bm.innerHTML = `
-      <div style="width:min(420px,92vw);background:#0b1120;border:1px solid rgba(0,240,255,0.35);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;">
-        <div style="font-size:17px;font-weight:900;color:#fbbf24;">🚧 BETA TEST SÜRÜMÜ</div>
-        <div style="font-size:13px;line-height:1.5;color:#cbd5e1;">Oyun henüz geliştirme aşamasında. Eksik veya hata bulursan boş yapma, sağ alttaki 'Hata / Öneri' butonundan ekran görüntüsüyle gönder. En iyi bug'ı bulan kazanır!</div>
-        <button type="button" id="btn-beta-start" class="primary-btn" style="padding:10px 16px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">Tamam, Test Başlasın</button>
+      <div style="max-width:560px;width:92%;background:#0b1120;border:1px solid rgba(251,191,36,0.45);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;">
+        <div style="font-size:19px;font-weight:900;color:#fbbf24;">🚧 ŞANTİYE ALANI: BETA TESTİ</div>
+        <div style="font-size:13px;line-height:1.6;color:#cbd5e1;">Hoş geldin! Evet, oyun henüz yapım aşamasında ve muhtemelen bir yerleri patlayacak.<br/>'Şurası yamuk, burası kasıyor, ben daha iyisini yaparım' diye boş yapacaksan kanıtıyla gel.<br/>Hata mı buldun? Sağ alttaki <b>🐞 Hata / Öneri</b> butonundan ekran görüntüsüyle fırlat.<br/>Kanıtsız laf yapana da boş yapana da yer yok — en sağlam bug'ı bulana helal olsun!</div>
+        <button type="button" id="btn-beta-start" class="primary-btn" style="padding:12px 18px;font-size:14px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">Eyvallah, Dalıyorum</button>
       </div>
     `;
     document.body.appendChild(bm);
@@ -3060,8 +3060,13 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     const err = document.getElementById('fb-err')!;
     const low = txt.toLocaleLowerCase('tr-TR');
     const junk = ['çöp', 'kötü', 'boş', 'berbat', 'leş'];
+    if (containsProfanity(txt)) {
+      err.textContent = 'yavşak düzgün kelime yaz!';
+      err.style.display = 'block';
+      return;
+    }
     if (!fbShot && (txt.length < 8 || junk.includes(low))) {
-      err.textContent = 'Kanıtsız boş yapma! Hata varsa ekran görüntüsü ekle ya da ne olduğunu adam akıllı yaz.';
+      err.textContent = 'Kanıtsız boş yapma! Ekran görüntüsü ekle ya da adam akıllı ne olduğunu yaz.';
       err.style.display = 'block';
       return;
     }
