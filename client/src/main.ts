@@ -40,7 +40,7 @@ app.innerHTML = `
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
             <span id="nav-avatar-badge" style="font-size:15px;" title="Oyuncu Simgesi">${localStorage.getItem('neon_avatar') || '⚡'}</span>
-            <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:100px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
+            <input id="pilot-name" maxlength="16" placeholder="İsim Giriniz..." value="${localStorage.getItem('neon_pilot') || ''}" style="width:120px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
             <span id="nav-player-summary" style="font-size:11px;color:#00f0ff;font-weight:800;white-space:nowrap;">Sv.${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_vc') || 0)} VC • ${Number(localStorage.getItem('neon_elo') || 1000)} MMR</span>
             <span id="online-count" style="font-size:11px;color:#4ade80;font-weight:700;">0 Çevrimiçi</span>
             <div id="net-ping" style="font-size:11px;color:#94a3b8;">Bağlanıyor...</div>
@@ -56,7 +56,7 @@ app.innerHTML = `
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyuncu Kimliği</span>
                 <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                  <span id="lobby-identity-name" style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
+                  <span id="lobby-identity-name" style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'İsim Giriniz...'}</span>
                   <span id="lobby-identity-meta" style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. 1 • 1000 MMR</span>
                 </div>
                 <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div id="lobby-identity-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#ff00a8);transition:width 0.3s ease;"></div></div>
@@ -820,8 +820,9 @@ const getPilot = () => {
     localStorage.setItem('neon_pilot', safe);
     return safe;
   }
-  const res = v.length >= 2 ? v.slice(0, 16) : 'Pilot';
-  localStorage.setItem('neon_pilot', res);
+  const res = v.length >= 3 ? v.slice(0, 16) : '';
+  if (res) localStorage.setItem('neon_pilot', res);
+  else localStorage.removeItem('neon_pilot');
   return res;
 };
 
@@ -1499,13 +1500,13 @@ const updateProfileUI = () => {
   const lv = getPlayerLevel();
   const vc = Number(localStorage.getItem('neon_vc') || 100);
   const mmr = Number(localStorage.getItem('neon_elo') || 1000);
-  const pilot = localStorage.getItem('neon_pilot') || 'Pilot';
+  const pilot = localStorage.getItem('neon_pilot') || '';
   const navSum = document.getElementById('nav-player-summary');
   if (navSum) {
     navSum.textContent = `Sv.${lv} • ${vc} VC • ${mmr} MMR`;
   }
   const idName = document.getElementById('lobby-identity-name');
-  if (idName) idName.textContent = pilot;
+  if (idName) idName.textContent = pilot || 'İsim Giriniz...';
   const idMeta = document.getElementById('lobby-identity-meta');
   if (idMeta) idMeta.textContent = `Sv. ${lv} • ${mmr} MMR`;
   const idBar = document.getElementById('lobby-identity-bar') as HTMLElement | null;
@@ -2737,4 +2738,85 @@ document.getElementById('btn-quick-join-room')?.addEventListener('click', async 
   }
   const rm = await net.joinRoom(waitingRoom.code, getPilot());
   if (rm) openWaiting(rm);
+});
+
+// Zorunlu Kullanıcı Adı Kapısı (#username-gate-modal)
+const ensureUsernameGateModal = () => {
+  if (document.getElementById('username-gate-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'username-gate-modal';
+  wrap.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1100;align-items:center;justify-content:center;';
+  wrap.innerHTML = `
+    <div style="width:min(360px,92vw);background:#0b1120;border:1px solid rgba(0,240,255,0.35);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;">
+      <div style="font-size:16px;font-weight:900;color:#f8fafc;">Oyuncu Adını Belirle</div>
+      <div style="font-size:12px;color:#94a3b8;">Maç, oda veya turnuvaya katılmak için 3-16 karakterlik bir kullanıcı adı girin.</div>
+      <input id="username-gate-input" maxlength="16" placeholder="İsim Giriniz..." style="padding:10px 12px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;" />
+      <div id="username-gate-err" style="display:none;font-size:11px;color:#f87171;font-weight:700;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="username-gate-cancel" class="secondary-btn" style="padding:8px 14px;font-size:12px;">İptal</button>
+        <button type="button" id="username-gate-save" class="primary-btn" style="padding:8px 16px;font-size:12px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:8px;">Kaydet ve Devam Et</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+};
+
+let pendingGateAction: (() => void) | null = null;
+const requireUsername = (onSuccess: () => void): boolean => {
+  const cur = getPilot();
+  if (cur && cur.trim().length >= 3 && !containsProfanity(cur)) {
+    return true;
+  }
+  ensureUsernameGateModal();
+  pendingGateAction = onSuccess;
+  const modal = document.getElementById('username-gate-modal')!;
+  const inp = document.getElementById('username-gate-input') as HTMLInputElement;
+  const err = document.getElementById('username-gate-err')!;
+  inp.value = '';
+  err.style.display = 'none';
+  modal.style.display = 'flex';
+  setTimeout(() => inp.focus(), 50);
+  return false;
+};
+
+ensureUsernameGateModal();
+document.getElementById('username-gate-cancel')?.addEventListener('click', () => {
+  const modal = document.getElementById('username-gate-modal');
+  if (modal) modal.style.display = 'none';
+  pendingGateAction = null;
+});
+document.getElementById('username-gate-save')?.addEventListener('click', () => {
+  const modal = document.getElementById('username-gate-modal')!;
+  const inp = document.getElementById('username-gate-input') as HTMLInputElement;
+  const err = document.getElementById('username-gate-err')!;
+  const val = inp.value.trim();
+  if (val.length < 3 || val.length > 16) {
+    err.textContent = 'Kullanıcı adı 3 ile 16 karakter arasında olmalıdır.';
+    err.style.display = 'block';
+    return;
+  }
+  if (containsProfanity(val)) {
+    err.textContent = 'Bu kullanıcı adı uygunsuz ifadeler içerdiği için kullanılamaz.';
+    err.style.display = 'block';
+    return;
+  }
+  localStorage.setItem('neon_pilot', val);
+  if (pilotNameInput) pilotNameInput.value = val;
+  net.setName(val);
+  updateProfileUI();
+  modal.style.display = 'none';
+  const cb = pendingGateAction;
+  pendingGateAction = null;
+  if (cb) cb();
+});
+
+['btn-start', 'btn-create-online', 'btn-join-code', 'btn-quick-join-room'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('click', (e) => {
+    const cur = getPilot();
+    if (!cur || cur.trim().length < 3 || containsProfanity(cur)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      requireUsername(() => document.getElementById(id)?.click());
+    }
+  }, true);
 });
