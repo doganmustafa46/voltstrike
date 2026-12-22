@@ -72,7 +72,7 @@ app.innerHTML = `
                 <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(168,85,247,0.65);color:#c084fc;">🏆 Turnuva <span style="font-size:9px;background:#a855f7;color:#fff;padding:1px 4px;border-radius:4px;">YENİ</span></button>
                 <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(34,197,94,0.65);color:#4ade80;">🤖 Yapay Zekâ</button>
               </div>
-              <div style="width:100%;display:flex;gap:6px;align-items:center;">
+              <div style="width:100%;max-width:360px;margin:12px auto 0;display:flex;gap:6px;align-items:center;">
                 <input id="join-code-input" maxlength="6" placeholder="Oda Kodu (KOD)" style="flex:1;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;" />
                 <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-color:rgba(0,240,255,0.45);color:#00f0ff;">Katıl</button>
               </div>
@@ -85,7 +85,7 @@ app.innerHTML = `
                 <span style="font-size:12px;color:#cbd5e1;">Raketini ve efektlerini özelleştir.</span>
                 <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=upgrades]')?.click()" style="font-size:11px;padding:6px 10px;">Geliştir</button>
               </div>
-              <div style="flex:1;padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div style="height:auto;align-self:start;width:100%;padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;">
                 <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Haftalık Turnuva</span>
                 <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="font-size:11px;padding:6px 10px;border-color:rgba(0,240,255,0.4);color:#00f0ff;">Hemen Katıl</button>
               </div>
