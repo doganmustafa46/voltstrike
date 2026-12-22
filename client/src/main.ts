@@ -123,7 +123,10 @@ app.innerHTML = `
         <!-- Odalar & Çevrimiçi Oyuncular Tam Ekran Sekmesi -->
         <div id="nav-rooms-view" class="hidden" style="display:none;flex-direction:column;gap:16px;width:100%;max-width:1040px;margin:16px auto 0;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);">
-            <button type="button" class="primary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="padding:10px 18px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;box-shadow:0 0 18px rgba(0,240,255,0.35);">+ Oda Oluştur</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="primary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="padding:10px 18px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">+ Oda Oluştur</button>
+              <button type="button" class="secondary-btn" id="btn-quick-join-room" style="padding:10px 14px;font-size:12px;font-weight:800;color:#fbbf24;border-color:rgba(251,191,36,0.45);background:rgba(7,11,24,0.85);">⚡ Hızlı Katıl</button>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <input id="rooms-join-code-input" maxlength="6" placeholder="ODA KODU" style="width:120px;padding:9px 12px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:1px;" />
               <button type="button" class="secondary-btn" onclick="const v=(document.getElementById('rooms-join-code-input') as HTMLInputElement)?.value?.trim().toUpperCase();if(v){const j=document.getElementById('join-code-input') as HTMLInputElement;if(j)j.value=v;document.getElementById('btn-join-code')?.click();}" style="padding:9px 14px;font-size:12px;font-weight:800;color:#00f0ff;border-color:rgba(0,240,255,0.4);">Katıl</button>
@@ -334,56 +337,19 @@ app.innerHTML = `
 
     <!-- Duraklat Menüsü -->
     <div class="overlay hidden" id="pause-overlay">
-      <div class="modal-card">
-        <div class="modal-title">DURAKLATILDI</div>
+      <div class="modal-card" style="width:min(380px,92vw);background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:20px;border-radius:16px;gap:12px;">
+        <div class="modal-title" style="font-size:18px;letter-spacing:1px;">DURAKLATILDI</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
-          <button type="button" class="secondary-btn" id="btn-pause-mute" style="font-size:11px;padding:6px;">🔊 Ses: Açık</button>
-          <button type="button" class="secondary-btn" id="btn-pause-bgm" style="font-size:11px;padding:6px;">🎵 Müzik: Açık</button>
+          <button type="button" class="secondary-btn" id="btn-pause-mute" style="font-size:11px;padding:7px;">🔊 Ses: Açık</button>
+          <button type="button" class="secondary-btn" id="btn-pause-bgm" style="font-size:11px;padding:7px;">🎵 Müzik: Açık</button>
         </div>
-        <div style="width:100%;padding:8px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:11px;color:#94a3b8;font-weight:700;">🎨 Görünüm / Renk</div>
-          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Masa / Saha Rengi:</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-theme="neon" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0f172a;margin-right:4px;"></span>Koyu Lacivert</button>
-            <button type="button" class="secondary-btn" data-pause-theme="ice" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c8ebff;margin-right:4px;"></span>Buz Mavisi (Açık)</button>
-            <button type="button" class="secondary-btn" data-pause-theme="emerald" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0e4f34;margin-right:4px;"></span>Zümrüt Yeşil</button>
-            <button type="button" class="secondary-btn" data-pause-theme="carbon" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#27272a;margin-right:4px;"></span>Karbon Gri</button>
-            <button type="button" class="secondary-btn" data-pause-theme="lava" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#450a0a;margin-right:4px;"></span>Lav Bordo</button>
-          </div>
-          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Çerçeve Rengi:</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-border="cyber" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;margin-right:4px;"></span>Siber Mavi/Pembe</button>
-            <button type="button" class="secondary-btn" data-pause-border="#fbbf24" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
-            <button type="button" class="secondary-btn" data-pause-border="#e2e8f0" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e2e8f0;margin-right:4px;"></span>Buz Beyazı</button>
-            <button type="button" class="secondary-btn" data-pause-border="#4ade80" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Zümrüt</button>
-            <button type="button" class="secondary-btn" data-pause-border="#ef4444" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Kızıl</button>
-          </div>
-          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Top (Puck) Rengi:</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-puck="gold" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
-            <button type="button" class="secondary-btn" data-pause-puck="ice" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span>Buz Mavisi</button>
-            <button type="button" class="secondary-btn" data-pause-puck="fire" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Ateş Kırmızı</button>
-            <button type="button" class="secondary-btn" data-pause-puck="emerald" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Neon Yeşil</button>
-            <button type="button" class="secondary-btn" data-pause-puck="classic" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff;margin-right:4px;"></span>Beyaz</button>
-          </div>
-          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Raket Rengi:</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-color="#22d3ee" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;margin-right:4px;"></span>Cyan</button>
-            <button type="button" class="secondary-btn" data-pause-color="#f472b6" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f472b6;margin-right:4px;"></span>Magenta</button>
-            <button type="button" class="secondary-btn" data-pause-color="#fbbf24" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-right:4px;"></span>Altın</button>
-            <button type="button" class="secondary-btn" data-pause-color="#4ade80" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>Yeşil</button>
-            <button type="button" class="secondary-btn" data-pause-color="#ffffff" style="font-size:10px;padding:3px 7px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff;margin-right:4px;"></span>Beyaz</button>
-          </div>
-          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">Kontrol Tarafı:</div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="secondary-btn" data-pause-hand="left" style="font-size:10px;padding:3px 7px;">Sol El (Kale Solda)</button>
-            <button type="button" class="secondary-btn" data-pause-hand="right" style="font-size:10px;padding:3px 7px;">Sağ El (Kale Sağda)</button>
-          </div>
+        <button type="button" class="primary-btn" id="btn-resume" style="width:100%;padding:11px;font-size:14px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">Devam Et</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+          <button type="button" class="secondary-btn" id="btn-restart-pause" style="padding:9px;font-size:12px;">Yeniden Başlat</button>
+          <button type="button" class="secondary-btn" id="btn-lobby-pause" style="padding:9px;font-size:12px;">Ana Menü</button>
         </div>
-        <button type="button" class="primary-btn" id="btn-resume">Devam Et</button>
-        <button type="button" class="secondary-btn" id="btn-restart-pause">Yeniden Başlat</button>
-        <button type="button" class="secondary-btn" id="btn-lobby-pause">Ana Menü</button>
-        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px;">WASD/Fare: Hareket • Space/Sol Tık: Dash • 1-6: Tepki</div>
+        <button type="button" class="secondary-btn" onclick="document.getElementById('btn-arena-settings')?.click()" style="width:100%;padding:8px;font-size:11px;color:#cbd5e1;border-color:rgba(255,255,255,0.14);">⚙️ Görünüm Ayarları</button>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:2px;">WASD/Fare: Hareket • Space/Sol Tık: Dash • 1-6: Tepki</div>
       </div>
     </div>
 
@@ -891,23 +857,26 @@ const renderRooms = () => {
     empty.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#94a3b8;';
     empty.innerHTML = `
       <div style="font-size:14px;font-weight:800;color:#e2e8f0;">Şu an açık oda yok</div>
-      <div style="font-size:12px;color:#64748b;">İlk odayı oluştur veya davet koduyla katıl.</div>
-      <button type="button" class="primary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="margin-top:4px;padding:8px 14px;font-size:12px;font-weight:800;background:#00f0ff;color:#020617;border:none;border-radius:8px;">+ Oda Oluştur</button>
+      <div style="font-size:12px;color:#64748b;">Yukarıdan yeni bir oda oluşturabilir veya AI ile hemen oynayabilirsin.</div>
+      <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="margin-top:4px;padding:8px 14px;font-size:12px;font-weight:800;color:#00f0ff;border-color:rgba(0,240,255,0.4);">🤖 AI ile Hemen Oyna</button>
     `;
     onlineRoomsList.appendChild(empty);
   }
   for (const r of list) {
     const row = document.createElement('div');
     row.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(30,41,59,0.85);border:1px solid rgba(34,211,238,0.45);box-shadow:0 0 12px rgba(34,211,238,0.14);';
+      'display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.9);border:1px solid rgba(34,211,238,0.4);';
+    const durMin = Math.max(1, Math.round(((r as any).durationSec || 120) / 60));
+    const goalVal = (r as any).targetScore || 7;
+    const goalTxt = goalVal >= 99 ? '∞' : `${goalVal} Gol`;
+    const statusTxt = r.status === 'waiting' ? `${r.players}/${r.maxPlayers} Bekliyor` : `${r.players}/${r.maxPlayers} Oynanıyor`;
     row.innerHTML = `
       <div>
-        <div style="font-weight:700;font-size:14px;">${r.name} <span style="color:#22d3ee;">#${r.code}</span></div>
-        <div style="font-size:12px;color:#94a3b8;">${r.mode.toUpperCase()} • ${r.players}/${r.maxPlayers} • ${r.status === 'waiting' ? 'Bekliyor' : 'Oynanıyor'}</div>
+        <div style="font-weight:800;font-size:13px;color:#f8fafc;">${r.name} <span style="color:#22d3ee;">#${r.code}</span></div>
+        <div style="font-size:11px;color:#94a3b8;">${durMin} dk • ${goalTxt} • ${statusTxt}</div>
       </div>
       <div style="display:flex;gap:6px;">
-        ${r.status === 'waiting' ? `<button type="button" class="primary-btn" style="padding:6px 12px;font-size:12px;" data-act="join">Katıl</button>` : ''}
-        <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:12px;" data-act="watch">İzle</button>
+        ${r.status === 'waiting' ? `<button type="button" class="primary-btn" style="padding:6px 12px;font-size:12px;" data-act="join">Katıl</button>` : `<button type="button" class="secondary-btn" style="padding:6px 10px;font-size:12px;" data-act="watch">İzle</button>`}
       </div>
     `;
     row.querySelector('[data-act="join"]')?.addEventListener('click', async () => {
@@ -1672,10 +1641,19 @@ const renderPlayers = () => {
     const st = (p as any).status || (p.roomCode ? 'Odada' : 'Lobide');
     row.innerHTML = `
       <span style="font-size:13px;font-weight:700;">${p.name} <span style="color:#94a3b8;font-size:11px;">• ${st}</span></span>
-      ${st === 'Maçta' && p.roomCode ? `<button type="button" class="secondary-btn" data-watch="${p.roomCode}" style="padding:4px 10px;font-size:11px;">İzle</button>` : net.currentRoom && st === 'Lobide' ? `<button type="button" class="primary-btn" data-inv="${p.id}" style="padding:4px 10px;font-size:11px;">Davet Et</button>` : ''}
+      ${(st === 'Maçta' || st === 'Oyunda') && p.roomCode ? `<button type="button" class="secondary-btn" data-watch="${p.roomCode}" style="padding:4px 10px;font-size:11px;">İzle</button>` : st === 'Lobide' ? `<button type="button" class="primary-btn" data-inv="${p.id}" style="padding:4px 10px;font-size:11px;">Davet Et</button>` : ''}
     `;
-    row.querySelector('[data-inv]')?.addEventListener('click', () => {
-      if (net.currentRoom) net.sendInvite(p.id, net.currentRoom.code);
+    row.querySelector('[data-inv]')?.addEventListener('click', async () => {
+      if (net.currentRoom) {
+        net.sendInvite(p.id, net.currentRoom.code);
+        game.onAnnounce?.(`${p.name} davet edildi!`);
+        return;
+      }
+      const rm = await net.createRoom(getPilot(), '1v1', `${getPilot()} Odası`);
+      if (rm) {
+        openWaiting(rm);
+        net.sendInvite(p.id, rm.code);
+      }
     });
     row.querySelector('[data-watch]')?.addEventListener('click', async () => {
       if (p.roomCode) {
@@ -2714,4 +2692,14 @@ document.querySelectorAll('[data-pause-puck]').forEach((b) => {
     const pk = (b as HTMLElement).dataset.pausePuck!;
     game.setPuckSkin(pk);
   });
+});
+
+document.getElementById('btn-quick-join-room')?.addEventListener('click', async () => {
+  const waitingRoom = cachedRooms.find((r) => r.status === 'waiting');
+  if (!waitingRoom) {
+    game.onAnnounce?.('Bekleyen oda bulunamadı.');
+    return;
+  }
+  const rm = await net.joinRoom(waitingRoom.code, getPilot());
+  if (rm) openWaiting(rm);
 });
