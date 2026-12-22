@@ -1071,7 +1071,13 @@ document.getElementById('btn-leave-online')!.addEventListener('click', () => {
   waitingRoomView.classList.add('hidden');
   waitingRoomView.style.display = 'none';
   document.body.classList.remove('in-room');
-  lobbyMainGrid.classList.remove('hidden');
+  const roomsBtn = document.querySelector('#main-nav-group [data-nav="rooms"]') as HTMLElement | null;
+  if (roomsBtn) {
+    roomsBtn.click();
+  } else {
+    lobbyMainGrid.classList.remove('hidden');
+    lobbyMainGrid.style.display = 'flex';
+  }
 });
 
 document.getElementById('btn-start-online')!.addEventListener('click', () => {
