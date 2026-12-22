@@ -35,11 +35,13 @@ app.innerHTML = `
             <button type="button" class="seg-btn active" data-nav="play" style="padding:6px 14px;font-size:12px;">Oyna</button>
             <button type="button" class="seg-btn" data-nav="rooms" style="padding:6px 14px;font-size:12px;">Odalar</button>
             <button type="button" class="seg-btn" data-nav="tournaments" style="padding:6px 14px;font-size:12px;">Turnuva</button>
+            <button type="button" class="seg-btn" data-nav="league" style="padding:6px 14px;font-size:12px;">Lig</button>
             <button type="button" class="seg-btn" data-nav="profile" style="padding:6px 14px;font-size:12px;">Profil</button>
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
             <span id="nav-avatar-badge" style="font-size:15px;" title="Oyuncu Simgesi">${localStorage.getItem('neon_avatar') || '⚡'}</span>
-            <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:110px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
+            <input id="pilot-name" maxlength="16" value="${localStorage.getItem('neon_pilot') || 'Pilot'}" style="width:100px;padding:5px 8px;border-radius:8px;background:#0f172a;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:12px;" />
+            <span id="nav-player-summary" style="font-size:11px;color:#00f0ff;font-weight:800;white-space:nowrap;">Sv.${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_vc') || 0)} VC • ${Number(localStorage.getItem('neon_elo') || 1000)} MMR</span>
             <span id="online-count" style="font-size:11px;color:#4ade80;font-weight:700;">0 Çevrimiçi</span>
             <div id="net-ping" style="font-size:11px;color:#94a3b8;">Bağlanıyor...</div>
             <button type="button" class="icon-btn" id="btn-nav-mute" title="Ses Kapat/Aç" style="padding:4px 10px;font-size:13px;">🔊</button>
@@ -70,11 +72,17 @@ app.innerHTML = `
 
             <!-- Sağ Kolon: Oyun Başlatma Merkezi -->
             <div style="display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);box-shadow:0 0 28px rgba(0,240,255,0.08);">
-              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:16px 24px;font-size:18px;font-weight:900;letter-spacing:1px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 24px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px 20px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 24px rgba(0,240,255,0.45);display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <span style="font-size:17px;font-weight:900;letter-spacing:0.8px;">🏆 DERECELİ MAÇ</span>
+                <span style="font-size:11px;font-weight:700;opacity:0.8;">Ligde Yüksel</span>
+              </button>
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);">👥 Arkadaşla Oyna</button>
-                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">⚙️ Arena Ayarları</button>
+                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:10px;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="font-size:12px;font-weight:800;white-space:nowrap;">👥 Arkadaşla Oyna</span>
+                  <span style="font-size:10px;color:#94a3b8;">Oda Kur / Katıl</span>
+                </button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">⚙️ Arena Ayarları</button>
               </div>
 
               <div style="display:flex;gap:8px;align-items:center;">
@@ -93,6 +101,10 @@ app.innerHTML = `
                 </div>
               </div>
             </div>
+          </div>
+          <div id="lobby-weekly-top3" style="width:100%;max-width:940px;margin-top:12px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);display:flex;flex-direction:column;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.6px;">🏅 Canlı Sıralama (Haftalık)</span>
+            <div id="lobby-weekly-top3-list" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#94a3b8;">Henüz kayıtlı sıralama yok.</div>
           </div>
           <div id="lobby-live-matches" style="display:none;width:100%;max-width:940px;margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(244,114,182,0.28);flex-direction:column;gap:8px;"></div>
         </div>
@@ -136,10 +148,23 @@ app.innerHTML = `
         </div>
 
         <!-- Turnuva Tam Ekran Sekmesi -->
-        <div id="nav-tournaments-view" class="hidden" style="display:none;grid-template-columns:1fr 1fr;gap:14px;">
-          <div id="online-tournaments-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
-          <div id="online-standings-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+        <div id="nav-tournaments-view" class="hidden" style="display:none;flex-direction:column;gap:14px;width:100%;max-width:980px;margin:12px auto 0;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);">
+            <input id="tourn-create-name" maxlength="24" placeholder="Turnuva Adı" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;background:#070b18;border:1px solid rgba(255,255,255,0.14);color:#fff;font-size:12px;" />
+            <select id="tourn-create-size" style="padding:8px 10px;border-radius:8px;background:#070b18;border:1px solid rgba(255,255,255,0.14);color:#fff;font-size:12px;">
+              <option value="4">4 Kişi</option>
+              <option value="8">8 Kişi</option>
+            </select>
+            <button type="button" class="primary-btn" id="btn-create-tournament" style="padding:8px 16px;font-size:12px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:8px;">+ Turnuva Oluştur</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+            <div id="online-tournaments-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+            <div id="online-standings-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+          </div>
         </div>
+
+        <!-- Lig Tam Ekran Sekmesi -->
+        <div id="nav-league-view" class="hidden" style="display:none;flex-direction:column;gap:14px;width:100%;max-width:940px;margin:12px auto 0;"></div>
 
         <!-- Geliştir & Profil Sekmeleri -->
         <div id="ltab-upgrade" class="hidden" style="display:none;flex-direction:column;gap:8px;background:rgba(15,23,42,0.7);padding:14px;border-radius:12px;font-size:12px;"></div>
@@ -1258,7 +1283,46 @@ const advanceDailyQuest = (type: 'match' | 'shot', data: { won?: boolean; goals?
 };
 
 let currentMatchMaxKmh = 0;
+const getLeagueTier = (mmr: number) => {
+  if (mmr >= 1800) return { name: '💎 Elmas', next: null as number | null, min: 1800 };
+  if (mmr >= 1500) return { name: '💠 Platin', next: 1800, min: 1500 };
+  if (mmr >= 1300) return { name: '🥇 Altın', next: 1500, min: 1300 };
+  if (mmr >= 1100) return { name: '🥈 Gümüş', next: 1300, min: 1100 };
+  return { name: '🥉 Bronz', next: 1100, min: 0 };
+};
+
+const renderLeagueView = () => {
+  const lv = document.getElementById('nav-league-view');
+  if (!lv) return;
+  const mmr = Number(localStorage.getItem('neon_elo') || 1000);
+  const tier = getLeagueTier(mmr);
+  const pct = tier.next ? Math.min(100, Math.round(((mmr - tier.min) / (tier.next - tier.min)) * 100)) : 100;
+  const rem = tier.next ? Math.max(0, tier.next - mmr) : 0;
+  lv.innerHTML = `
+    <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:18px;font-weight:900;color:#f8fafc;">${tier.name} Ligi</span>
+        <span style="font-size:14px;font-weight:800;color:#00f0ff;">${mmr} MMR</span>
+      </div>
+      <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
+      <div style="font-size:12px;color:#94a3b8;">${tier.next ? `Sonraki lige kalan: <b style="color:#f8fafc;">${rem} MMR</b>` : 'En yüksek ligdesin!'}</div>
+    </div>
+    <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px;">
+      <span style="font-size:13px;font-weight:900;color:#f8fafc;">Haftalık Lig Sıralaması</span>
+      <div style="font-size:12px;color:#94a3b8;">Bronz (&lt;1100) • Gümüş (1100+) • Altın (1300+) • Platin (1500+) • Elmas (1800+)</div>
+      <div id="league-standings-list" style="font-size:12px;color:#cbd5e1;">${document.getElementById('online-standings-list')?.innerHTML || 'Henüz kayıtlı sıralama yok.'}</div>
+    </div>
+  `;
+};
+
 const updateProfileUI = () => {
+  const navSum = document.getElementById('nav-player-summary');
+  if (navSum) {
+    const lv = Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1);
+    const vc = Number(localStorage.getItem('neon_vc') || 0);
+    const mmr = Number(localStorage.getItem('neon_elo') || 1000);
+    navSum.textContent = `Sv.${lv} • ${vc} VC • ${mmr} MMR`;
+  }
   renderLobbyDailyQuest();
   const wins = Number(localStorage.getItem('neon_wins') || 0);
   const losses = Number(localStorage.getItem('neon_losses') || 0);
@@ -2187,8 +2251,12 @@ document.querySelectorAll('#main-nav-group button').forEach((btn) => {
       renderRooms();
       renderPlayers();
     }
-    tournView.style.display = nav === 'tournaments' ? 'grid' : 'none';
+    const leagueView = document.getElementById('nav-league-view')!;
+    tournView.style.display = nav === 'tournaments' ? 'flex' : 'none';
     tournView.classList.toggle('hidden', nav !== 'tournaments');
+    leagueView.style.display = nav === 'league' ? 'flex' : 'none';
+    leagueView.classList.toggle('hidden', nav !== 'league');
+    if (nav === 'league') renderLeagueView();
     ltabUpgrade.style.display = 'none';
     ltabUpgrade.classList.add('hidden');
     ltabProfile.style.display = nav === 'profile' ? 'flex' : 'none';
