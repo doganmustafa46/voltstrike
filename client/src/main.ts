@@ -47,10 +47,10 @@ app.innerHTML = `
         </div>
 
         <!-- 2. OYNA ANA EKRANI (3 Kolonlu Yapı + Saydam Arka Planlı Arena) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100vh - 64px);padding:16px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:32px 16px 24px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
           <div style="width:100%;max-width:940px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:stretch;">
             <!-- Sol Kolon: Profil & Durum -->
-            <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
+            <div style="height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyuncu Kimliği</span>
                 <div style="display:flex;justify-content:space-between;align-items:baseline;">
