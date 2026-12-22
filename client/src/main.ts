@@ -47,7 +47,7 @@ app.innerHTML = `
         </div>
 
         <!-- 2. OYNA ANA EKRANI (100vh 3 Kolonlu VOLTSTRIKE Neon Arena) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 84px);justify-content:space-between;">
+        <div id="lobby-main-grid" style="display:grid;grid-template-rows:1fr auto auto;gap:14px;min-height:calc(100vh - 84px);">
           <div class="lobby-3col-grid">
             <!-- Sol Kolon: Lig/MMR & Günlük Görevler -->
             <div style="display:flex;flex-direction:column;gap:12px;">
@@ -64,7 +64,7 @@ app.innerHTML = `
             </div>
 
             <!-- Merkez Vitrin: Altıgen HEMEN OYNA + 4 Renkli Mod Kartı -->
-            <div style="padding:18px;border-radius:14px;background:rgba(10,16,34,0.86);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
+            <div style="min-height:300px;padding:20px;border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(0,240,255,0.16),rgba(10,16,34,0.92) 70%);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
               <button type="button" class="primary-btn" id="btn-start" style="width:100%;max-width:360px;padding:16px 28px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:linear-gradient(90deg,#00f0ff,#7c3aed,#ff00a8);color:#fff;box-shadow:0 0 28px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
               <div style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
                 <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(245,158,11,0.65);color:#fbbf24;">⚡ Hızlı Maç</button>
@@ -101,11 +101,11 @@ app.innerHTML = `
             <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
               <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Saha Arenaları</span>
               <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
-                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Koyu</button>
-                <button type="button" class="seg-btn" data-lobby-theme="ice" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Buz</button>
-                <button type="button" class="seg-btn" data-lobby-theme="lava" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Lav</button>
-                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Zümrüt</button>
-                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="padding:5px 8px;font-size:10px;background:linear-gradient(135deg,#0f172a,#1e293b);">Karbon</button>
+                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="min-width:72px;height:56px;padding:6px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:28px;height:14px;border-radius:3px;background:linear-gradient(90deg,#0f172a,#00f0ff);border:1px solid rgba(0,240,255,0.5);"></span>Koyu</button>
+                <button type="button" class="seg-btn" data-lobby-theme="ice" style="min-width:72px;height:56px;padding:6px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:28px;height:14px;border-radius:3px;background:linear-gradient(90deg,#c8ebff,#7dd3fc);border:1px solid rgba(125,211,252,0.7);"></span>Buz</button>
+                <button type="button" class="seg-btn" data-lobby-theme="lava" style="min-width:72px;height:56px;padding:6px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:28px;height:14px;border-radius:3px;background:linear-gradient(90deg,#450a0a,#f97316);border:1px solid rgba(249,115,22,0.6);"></span>Lav</button>
+                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="min-width:72px;height:56px;padding:6px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:28px;height:14px;border-radius:3px;background:linear-gradient(90deg,#022c22,#10b981);border:1px solid rgba(16,185,129,0.6);"></span>Zümrüt</button>
+                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="min-width:72px;height:56px;padding:6px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:28px;height:14px;border-radius:3px;background:linear-gradient(90deg,#18181b,#52525b);border:1px solid rgba(161,161,170,0.5);"></span>Karbon</button>
               </div>
             </div>
             <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
