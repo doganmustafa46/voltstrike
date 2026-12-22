@@ -1322,48 +1322,116 @@ const getTurkeyWeekInfo = () => {
   return { weekId, countdown: `${days}g ${hours}s` };
 };
 
+const LEAGUE_TIERS = [
+  { id: 'amateur', name: '⚡ Amatör Lig', label: 'Amatör Lig (<1100)', reward: '+100 VC' },
+  { id: 'lig3', name: '🥉 3. Lig', label: '3. Lig (1100+)', reward: '+150 VC' },
+  { id: 'lig2', name: '🥈 2. Lig', label: '2. Lig (1300+)', reward: '+200 VC' },
+  { id: 'lig1', name: '🥇 1. Lig', label: '1. Lig (1500+)', reward: '🥇 +300 VC & Altın Madalya' },
+  { id: 'super', name: '🏆 Süper Lig', label: 'Süper Lig (1800+)', reward: '🥇 +500 VC & Şampiyon Madalyası' },
+] as const;
+
+let selectedLeagueTab: string | null = null;
+
+const openPlayerProfileModal = (p: { name: string; avatar?: string; mmr?: number; rank?: number; leagueName: string; wins?: number; losses?: number; maxKmh?: number }) => {
+  let modal = document.getElementById('player-profile-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'player-profile-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);backdrop-filter:blur(8px);z-index:90;display:flex;align-items:center;justify-content:center;';
+    document.body.appendChild(modal);
+  }
+  const medals: Array<{ league: string; rank: number; weekId: string; label: string }> = (() => {
+    try { return JSON.parse(localStorage.getItem('neon_medals') || '[]'); } catch { return []; }
+  })();
+  const mmr = p.mmr ?? Number(localStorage.getItem('neon_elo') || 1000);
+  const wins = p.wins ?? Number(localStorage.getItem('neon_wins') || 0);
+  const losses = p.losses ?? Number(localStorage.getItem('neon_losses') || 0);
+  const maxKmh = p.maxKmh ?? Number(localStorage.getItem('neon_max_kmh') || 0);
+  const lv = Math.max(1, Math.floor(wins / 3) + 1);
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div style="width:min(420px,92vw);background:#0b1120;border:1px solid rgba(56,189,248,0.28);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;color:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">${p.avatar || '⚡'}</span>
+          <div>
+            <div style="font-size:16px;font-weight:900;">${p.name}</div>
+            <div style="font-size:12px;color:#00f0ff;font-weight:700;">${p.leagueName}${p.rank ? ` • #${p.rank}` : ''} • ${mmr} MMR • Sv.${lv}</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-player-profile" class="secondary-btn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+        <div style="padding:10px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.08);"><div style="font-size:10px;color:#94a3b8;">MAÇ</div><div style="font-size:15px;font-weight:900;">${wins + losses}</div></div>
+        <div style="padding:10px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.08);"><div style="font-size:10px;color:#94a3b8;">G / M</div><div style="font-size:15px;font-weight:900;">${wins} / ${losses}</div></div>
+        <div style="padding:10px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.08);"><div style="font-size:10px;color:#94a3b8;">MAX ŞUT</div><div style="font-size:15px;font-weight:900;">${maxKmh} KM/S</div></div>
+      </div>
+      <div style="padding:12px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
+        <span style="font-size:11px;font-weight:800;color:#fbbf24;text-transform:uppercase;">Kazanılan Madalyalar & Lig Ödülleri</span>
+        ${medals.length > 0 ? medals.map((m) => `<div style="font-size:12px;color:#e2e8f0;">🏅 ${m.label} (${m.league} • ${m.weekId})</div>`).join('') : '<div style="font-size:12px;color:#64748b;">Henüz lig madalyası kazanılmadı.</div>'}
+      </div>
+    </div>
+  `;
+  modal.querySelector('#btn-close-player-profile')?.addEventListener('click', () => {
+    modal!.style.display = 'none';
+  });
+};
+
 const renderLeagueView = () => {
   const lv = document.getElementById('nav-league-view');
   if (!lv) return;
   const mmr = Number(localStorage.getItem('neon_elo') || 1000);
-  const tier = getLeagueTier(mmr);
-  const pct = tier.next ? Math.min(100, Math.round(((mmr - tier.min) / (tier.next - tier.min)) * 100)) : 100;
-  const rem = tier.next ? Math.max(0, tier.next - mmr) : 0;
+  const myTier = getLeagueTier(mmr);
+  if (!selectedLeagueTab) selectedLeagueTab = myTier.name;
+  const activeTierMeta = LEAGUE_TIERS.find((t) => t.name === selectedLeagueTab) || LEAGUE_TIERS[0];
+
+  const pct = myTier.next ? Math.min(100, Math.round(((mmr - myTier.min) / (myTier.next - myTier.min)) * 100)) : 100;
+  const rem = myTier.next ? Math.max(0, myTier.next - mmr) : 0;
   const week = getTurkeyWeekInfo();
   const prevWeek = localStorage.getItem('neon_league_week_id');
-  if (prevWeek && prevWeek !== week.weekId) {
-    localStorage.setItem('neon_league_week_id', week.weekId);
-  } else if (!prevWeek) {
-    localStorage.setItem('neon_league_week_id', week.weekId);
-  }
+  if (prevWeek !== week.weekId) localStorage.setItem('neon_league_week_id', week.weekId);
 
   const standingsEl = document.getElementById('online-standings-list');
   const rowsCount = standingsEl ? standingsEl.children.length : 0;
-  const { promote, relegate } = calculatePromoRelegationCount(rowsCount, tier.name);
-  const promoText = tier.name.includes('Süper')
-    ? 'Bu hafta: 1. olan haftanın şampiyonu olur'
-    : `Bu hafta: İlk ${promote} üst lige çıkar${relegate > 0 ? ` • Son ${relegate} alt lige düşer` : ' • Düşme yok'}`;
+  const { promote, relegate } = calculatePromoRelegationCount(rowsCount, activeTierMeta.name);
+  const promoText = rowsCount === 0
+    ? 'Bu ligde henüz haftalık maç kaydı yok.'
+    : activeTierMeta.name.includes('Süper')
+      ? 'Bu hafta: 1. olan haftanın şampiyonu olur'
+      : `Bu hafta: İlk ${promote} üst lige çıkar${relegate > 0 ? ` • Son ${relegate} alt lige düşer` : ' • Düşme yok'}`;
 
   lv.innerHTML = `
     <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span style="font-size:18px;font-weight:900;color:#f8fafc;">${tier.name}</span>
+        <span style="font-size:18px;font-weight:900;color:#f8fafc;">${myTier.name}</span>
         <span style="font-size:11px;font-weight:700;color:#94a3b8;">⏳ Hafta bitimine: <b style="color:#00f0ff;">${week.countdown}</b> (${week.weekId})</span>
         <span style="font-size:14px;font-weight:800;color:#00f0ff;">${mmr} MMR</span>
       </div>
       <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span style="font-size:12px;color:#94a3b8;">${tier.next ? `Sonraki lige kalan: <b style="color:#f8fafc;">${rem} MMR</b>` : 'En yüksek ligdesin!'}</span>
+        <span style="font-size:12px;color:#94a3b8;">${myTier.next ? `Sonraki lige kalan: <b style="color:#f8fafc;">${rem} MMR</b>` : 'En yüksek ligdesin!'}</span>
         <button type="button" class="primary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:7px 14px;font-size:12px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:8px;">⚡ Dereceli Maç Oyna</button>
       </div>
     </div>
-    <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px;">
-      <span style="font-size:13px;font-weight:900;color:#f8fafc;">${tier.name} — Haftalık Puan Tablosu</span>
-      <div style="font-size:12px;color:#94a3b8;">Amatör Lig (&lt;1100) • 3. Lig (1100+) • 2. Lig (1300+) • 1. Lig (1500+) • Süper Lig (1800+)</div>
+    <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;font-weight:900;color:#f8fafc;">${activeTierMeta.name} — Haftalık Puan Tablosu (${rowsCount} Oyuncu)</span>
+        <span style="font-size:11px;font-weight:800;color:#fbbf24;padding:4px 10px;border-radius:999px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.28);">Ödül: ${activeTierMeta.reward}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="league-tier-tabs">
+        ${LEAGUE_TIERS.map((t) => `<button type="button" class="seg-btn${t.name === activeTierMeta.name ? ' active' : ''}" data-league-tab="${t.name}" style="padding:5px 10px;font-size:11px;">${t.label}</button>`).join('')}
+      </div>
       <div id="league-standings-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">${standingsEl?.innerHTML || 'Henüz kayıtlı sıralama yok.'}</div>
       <div style="margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#94a3b8;">${promoText}</div>
     </div>
   `;
+
+  lv.querySelectorAll('[data-league-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedLeagueTab = (btn as HTMLElement).dataset.leagueTab || myTier.name;
+      renderLeagueView();
+    });
+  });
 
   const listEl = lv.querySelector('#league-standings-list');
   if (listEl && rowsCount > 0) {
@@ -1378,6 +1446,10 @@ const renderLeagueView = () => {
         el.style.paddingLeft = '8px';
         el.title = 'Düşer';
       }
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', () => {
+        openPlayerProfileModal({ name: el.textContent?.split('—')[0]?.trim() || 'Pilot', rank: i + 1, leagueName: activeTierMeta.name });
+      });
     });
   }
 };
