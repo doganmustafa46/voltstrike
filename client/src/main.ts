@@ -28,7 +28,7 @@ app.innerHTML = `
     <div class="overlay" id="lobby-overlay">
       <div class="modal-card" style="width:min(1040px,96vw);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;gap:12px;">
         <!-- 1. Tek Satır Üst Navigasyon -->
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;gap:10px;flex-wrap:wrap;">
+        <div id="lobby-global-topbar" style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;gap:10px;flex-wrap:wrap;">
           <div class="modal-title" style="font-size:20px;letter-spacing:1.5px;text-shadow:0 0 14px rgba(34,211,238,0.75);">⚡ <span style="color:#22d3ee;">VOLT</span><span style="color:#f472b6;">STRIKE</span> <span style="font-size:11px;color:#4ade80;text-shadow:none;">v1.1</span></div>
           <div class="btn-row" id="main-nav-group" style="gap:6px;">
             <button type="button" class="seg-btn active" data-nav="play" style="padding:6px 14px;font-size:12px;">Oyna</button>
