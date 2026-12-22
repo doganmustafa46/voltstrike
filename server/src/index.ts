@@ -574,3 +574,26 @@ app.post('/api/feedback', async (req, res) => {
     res.status(500).json({ ok: false });
   }
 });
+
+// 101 Okey Tarzı Canlı Maç İzleyici Tepki ve Hızlı Mesaj Yayını (2s cooldown + küfür filtresi)
+const reactionCooldown = new Map<string, number>();
+io.on('connection', (sock) => {
+  sock.on('sendReaction', (payload: { roomId: string; username: string; type: 'reaction' | 'text'; text: string }) => {
+    const roomId = String(payload?.roomId || '').toUpperCase();
+    const rawText = String(payload?.text || '').trim().slice(0, 60);
+    if (!roomId || !rawText) return;
+    const now = Date.now();
+    if (now - (reactionCooldown.get(sock.id) || 0) < 2000) return;
+    if (containsProfanity(rawText)) {
+      sock.emit('reaction_error', 'yavsak düzgün yaz yazacaksan');
+      return;
+    }
+    reactionCooldown.set(sock.id, now);
+    const username = String(payload?.username || 'İzleyici').slice(0, 16);
+    io.to(roomId).emit('match_reaction', {
+      username,
+      type: payload?.type === 'text' ? 'text' : 'reaction',
+      text: rawText,
+    });
+  });
+});

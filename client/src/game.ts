@@ -8,7 +8,7 @@ const GOAL_TOP = (ARENA_H - GOAL_H) / 2;
 const GOAL_BOT = GOAL_TOP + GOAL_H;
 const WALL_THICKNESS = 14;
 const OUTER_PAD = 4;
-const MAX_PUCK_SPEED = 1350;
+const MAX_PUCK_SPEED = 1150;
 
 interface Bumper {
   x: number;
@@ -742,7 +742,7 @@ export class NeonHockeyGame {
       if (puck.boostTimer > 0) puck.boostTimer = Math.max(0, puck.boostTimer - dt);
 
       puck.trail.push({ x: puck.x, y: puck.y });
-      if (puck.trail.length > 14) puck.trail.shift();
+      if (puck.trail.length > 9) puck.trail.shift();
 
       puck.x += puck.vx * dt;
       puck.y += puck.vy * dt;
@@ -939,7 +939,7 @@ export class NeonHockeyGame {
     this.sound.playGoal();
     this.hitstopTimer = 0.12;
     this.shakeTimer = 0.28;
-    this.goalBannerTimer = 1.0;
+    this.goalBannerTimer = 1.35;
     const scorerName = scorer === 1 ? this.p1Name : this.p2Name;
     this.goalBannerText = `${scorerName} GOL! • ${this.lastGoalKmh} KM/S`;
     this.spawnSparks(scorer === 1 ? ARENA_W - 20 : 20, ARENA_H / 2, scorer === 1 ? '#22d3ee' : '#f472b6', 28);
@@ -1328,7 +1328,7 @@ export class NeonHockeyGame {
       c.save();
       c.font = '900 28px sans-serif';
       const boxW = Math.max(320, c.measureText(this.goalBannerText).width + 52);
-      c.fillStyle = 'rgba(5, 8, 20, 0.85)';
+      c.fillStyle = 'rgba(5, 8, 20, 0.45)';
       c.fillRect(ARENA_W / 2 - boxW / 2, 24, boxW, 46);
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f59e0b';

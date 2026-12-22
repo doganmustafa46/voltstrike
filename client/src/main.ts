@@ -3105,3 +3105,94 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     }
   });
 })();
+
+// 101 Okey Tarzı Canlı Maç Tepki & Hızlı Mesaj Barı + Bildirim Yığını
+(() => {
+  const bar = document.getElementById('spectator-cheer-bar');
+  if (bar && !document.getElementById('spec-101-row')) {
+    const row = document.createElement('div');
+    row.id = 'spec-101-row';
+    row.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:center;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);';
+    const presets = ['👏 Helal', '🔥 Efsane', '😂 Haha', '😱 Oha', '🤝 GG'];
+    presets.forEach((lbl) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'secondary-btn';
+      b.textContent = lbl;
+      b.style.cssText = 'padding:4px 8px;font-size:11px;font-weight:700;';
+      b.addEventListener('click', () => {
+        if (!net.currentRoom) return;
+        net.socket.emit('sendReaction', {
+          roomId: net.currentRoom.code,
+          username: getPilot() || 'İzleyici',
+          type: 'reaction',
+          text: lbl,
+        });
+      });
+      row.appendChild(b);
+    });
+    const chatBtn = document.createElement('button');
+    chatBtn.type = 'button';
+    chatBtn.className = 'secondary-btn';
+    chatBtn.textContent = '💬 Yaz';
+    chatBtn.style.cssText = 'padding:4px 8px;font-size:11px;font-weight:700;color:#00f0ff;border-color:rgba(0,240,255,0.4);';
+    const chatInput = document.createElement('input');
+    chatInput.maxLength = 50;
+    chatInput.placeholder = 'Kısa mesaj...';
+    chatInput.style.cssText = 'display:none;width:140px;padding:4px 8px;border-radius:6px;background:#070b18;border:1px solid rgba(0,240,255,0.4);color:#fff;font-size:11px;';
+    chatBtn.addEventListener('click', () => {
+      chatInput.style.display = chatInput.style.display === 'none' ? 'inline-block' : 'none';
+      if (chatInput.style.display !== 'none') chatInput.focus();
+    });
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const val = chatInput.value.trim();
+      if (!val || !net.currentRoom) return;
+      if (containsProfanity(val)) {
+        const toast = document.createElement('div');
+        toast.textContent = 'yavsak düzgün yaz yazacaksan';
+        toast.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1400;background:#0b1120;color:#f87171;border:1px solid rgba(248,113,113,0.55);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2200);
+        return;
+      }
+      net.socket.emit('sendReaction', {
+        roomId: net.currentRoom.code,
+        username: getPilot() || 'İzleyici',
+        type: 'text',
+        text: val,
+      });
+      chatInput.value = '';
+      chatInput.style.display = 'none';
+    });
+    row.appendChild(chatBtn);
+    row.appendChild(chatInput);
+    bar.appendChild(row);
+  }
+
+  let stackEl = document.getElementById('match-reaction-stack');
+  if (!stackEl) {
+    stackEl = document.createElement('div');
+    stackEl.id = 'match-reaction-stack';
+    stackEl.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:840;display:flex;flex-direction:column;gap:4px;pointer-events:none;align-items:center;';
+    document.body.appendChild(stackEl);
+  }
+
+  net.socket.on('match_reaction', (data: { username: string; type: string; text: string }) => {
+    if (!document.body.classList.contains('in-match') || !stackEl) return;
+    while (stackEl.children.length >= 3) stackEl.firstElementChild?.remove();
+    const pill = document.createElement('div');
+    pill.textContent = `${data.username}: ${data.text}`;
+    pill.style.cssText = 'background:rgba(11,17,32,0.86);color:#f8fafc;border:1px solid rgba(0,240,255,0.35);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;';
+    stackEl.appendChild(pill);
+    setTimeout(() => pill.remove(), 2300);
+  });
+
+  net.socket.on('reaction_error', (msg: string) => {
+    const toast = document.createElement('div');
+    toast.textContent = msg || 'yavsak düzgün yaz yazacaksan';
+    toast.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:1400;background:#0b1120;color:#f87171;border:1px solid rgba(248,113,113,0.55);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2200);
+  });
+})();
