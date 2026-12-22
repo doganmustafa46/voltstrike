@@ -46,16 +46,31 @@ app.innerHTML = `
           </div>
         </div>
 
-        <!-- 2. OYNA ANA EKRANI (3 Temel Öğeli Sade E-Spor Düzeni) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:calc(100vh - 90px);padding:8px 0;">
-          <canvas id="lobby-arena-preview" width="820" height="320" style="width:100%;max-width:820px;height:320px;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:#090d16;display:block;"></canvas>
-          <button type="button" class="primary-btn" id="btn-start" style="width:100%;max-width:340px;padding:15px 28px;font-size:17px;font-weight:900;letter-spacing:0.8px;background:#00f0ff;color:#020617;border:none;border-radius:10px;box-shadow:0 0 24px rgba(0,240,255,0.35);">⚡ HEMEN OYNA</button>
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:100%;max-width:620px;">
-            <button type="button" class="secondary-btn" id="btn-create-online" style="padding:8px 14px;font-size:12px;">Arkadaşla Oyna</button>
-            <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:8px 14px;font-size:12px;">AI Maçı & Ayarlar</button>
+        <!-- 2. OYNA ANA EKRANI (V3.5 Referans Görsel Düzeni) -->
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:calc(100vh - 90px);padding:8px 0;">
+          <div style="width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;">
+            <canvas id="lobby-arena-preview" width="920" height="340" style="width:100%;max-width:920px;height:340px;object-fit:contain;border-radius:16px;border:1px solid rgba(255,255,255,0.1);background:#090d16;display:block;"></canvas>
+            <button type="button" class="primary-btn" id="btn-start" style="margin-top:-26px;width:100%;max-width:340px;padding:15px 28px;font-size:17px;font-weight:900;letter-spacing:0.8px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:#00f0ff;color:#020617;border:none;box-shadow:0 0 26px rgba(0,240,255,0.45);z-index:2;">⚡ HEMEN OYNA</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:100%;max-width:760px;">
+            <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:9px 18px;font-size:12px;border-radius:999px;">⚡ AI Maçı</button>
+            <button type="button" class="secondary-btn" id="btn-create-online" style="padding:9px 18px;font-size:12px;border-radius:999px;">👥 Arkadaşla Oyna</button>
             <div style="display:flex;gap:6px;align-items:center;">
-              <input id="join-code-input" maxlength="6" placeholder="Oda Kodu" style="width:100px;padding:8px 10px;border-radius:8px;background:#090d16;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;" />
-              <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 12px;font-size:12px;color:#00f0ff;border-color:rgba(0,240,255,0.35);">Katıl</button>
+              <input id="join-code-input" maxlength="6" placeholder="Oda Kodu" style="width:96px;padding:8px 12px;border-radius:999px;background:#090d16;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;" />
+              <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-radius:999px;color:#00f0ff;border-color:rgba(0,240,255,0.35);">🔗 Oda Kodu ile Katıl</button>
+            </div>
+          </div>
+          <div style="width:100%;max-width:920px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <span style="font-size:13px;font-weight:800;color:#f8fafc;">Saha Arenası</span>
+              <span style="font-size:11px;color:#94a3b8;">Oyun sahasını seç, tarzını belirle.</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="seg-btn" data-lobby-theme="cyber" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#0f172a,#00f0ff);border:1px solid rgba(0,240,255,0.5);"></span>Koyu</button>
+              <button type="button" class="seg-btn" data-lobby-theme="ice" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#c8ebff,#7dd3fc);border:1px solid rgba(125,211,252,0.7);"></span>Buz</button>
+              <button type="button" class="seg-btn" data-lobby-theme="lava" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#450a0a,#f97316);border:1px solid rgba(249,115,22,0.6);"></span>Lav</button>
+              <button type="button" class="seg-btn" data-lobby-theme="emerald" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#022c22,#10b981);border:1px solid rgba(16,185,129,0.6);"></span>Zümrüt</button>
+              <button type="button" class="seg-btn" data-lobby-theme="carbon" style="min-width:68px;height:52px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#18181b,#52525b);border:1px solid rgba(161,161,170,0.5);"></span>Karbon</button>
             </div>
           </div>
         </div>
