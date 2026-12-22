@@ -63,9 +63,9 @@ app.innerHTML = `
               </div>
             </div>
 
-            <!-- Merkez Vitrin: Saydam Arka Planlı Arena + Ön Planda HEMEN OYNA & 4 Mod Kartı -->
-            <div style="position:relative;overflow:hidden;min-height:300px;padding:20px;border-radius:16px;background:rgba(10,16,34,0.92);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
-              <canvas id="lobby-arena-preview" width="800" height="360" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;filter:blur(1px);pointer-events:none;"></canvas>
+            <!-- Merkez Vitrin: hero-arena.webp Arka Planlı + Koyu Overlay + Ön Planda HEMEN OYNA & 4 Mod Kartı -->
+            <div style="position:relative;overflow:hidden;min-height:420px;padding:20px;border-radius:16px;background:url('/assets/hero-arena.webp') center/cover no-repeat;border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
+              <div style="position:absolute;inset:0;background:rgba(10,15,30,0.45);pointer-events:none;"></div>
               <button type="button" class="primary-btn" id="btn-start" style="position:relative;z-index:2;width:100%;max-width:340px;padding:15px 28px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:#00f0ff;color:#020617;border:none;box-shadow:0 0 28px rgba(0,240,255,0.5);">⚡ HEMEN OYNA</button>
               <div style="position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
                 <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(245,158,11,0.65);color:#fbbf24;background:rgba(15,23,42,0.85);">⚡ Hızlı Maç</button>
@@ -1208,7 +1208,7 @@ const renderTrailsAndQuests = () => {
 renderTrailsAndQuests();
 
 game.onShotSpeed = (kmh) => {
-  if (kmh >= 150) {
+  if (kmh >= 150 && document.body.classList.contains('in-match')) {
     const toast = document.createElement('div');
     toast.textContent = `⚡ SÜPER ŞUT! ${kmh} KM/S`;
     toast.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);color:#fbbf24;border:1px solid rgba(251,191,36,0.65);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.45);';

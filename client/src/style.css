@@ -329,7 +329,9 @@ body {
   body:not(.in-match) .scoreboard-bar,
 body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
-body:not(.in-match) .scoreboard {
+body:not(.in-match) .scoreboard,
+body:not(.in-match) #game-canvas,
+body:not(.in-match) canvas#game {
   display: none !important;
 }
 
@@ -391,7 +393,9 @@ body:not(.in-match) .scoreboard {
 body:not(.in-match) .scoreboard-bar,
 body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
-body:not(.in-match) .scoreboard {
+body:not(.in-match) .scoreboard,
+body:not(.in-match) #game-canvas,
+body:not(.in-match) canvas#game {
   display: none !important;
 }
 
