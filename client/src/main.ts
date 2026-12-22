@@ -47,64 +47,58 @@ app.innerHTML = `
         </div>
 
         <!-- 2. OYNA ANA EKRANI (3 Kolonlu Yapı + Saydam Arka Planlı Arena) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 90px);justify-content:center;">
-          <div class="lobby-3col-grid">
-            <!-- Sol Kolon: Lig/MMR & Günlük Görevler -->
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;">Lig / MMR</span>
-                <div style="font-size:20px;font-weight:900;color:#f8fafc;">${Number(localStorage.getItem('neon_mmr') || 1000)} MMR</div>
-                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100vh - 90px);padding:16px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
+          <div style="width:100%;max-width:940px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;align-items:stretch;">
+            <!-- Sol Kolon: Profil & Durum -->
+            <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyuncu Kimliği</span>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
+                  <span style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. ${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_mmr') || 1000)} MMR</span>
+                </div>
+                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
               </div>
-              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">🎯 Günlük Görevler</span>
-                <span style="font-size:12px;color:#94a3b8;">• 1 Maç Kazan (${Math.min(1, Number(localStorage.getItem('neon_wins') || 0))}/1)</span>
-                <span style="font-size:12px;color:#94a3b8;">• Rekor: <b id="strip-max-kmh">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b></span>
+
+              <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">🎯 Günlük Görev</span>
+                  <span style="font-size:11px;font-weight:700;color:#00f0ff;">${Math.min(1, Number(localStorage.getItem('neon_wins') || 0))}/1</span>
+                </div>
+                <span style="font-size:13px;color:#e2e8f0;">1 Maç Kazan</span>
+                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(1, Number(localStorage.getItem('neon_wins') || 0)) * 100}%;background:#00f0ff;"></div></div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:12px;font-weight:700;color:#cbd5e1;">🏆 En Yüksek Şut Hızı</span>
+                <b id="strip-max-kmh" style="font-size:16px;font-weight:900;color:#f8fafc;">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b>
               </div>
             </div>
 
-            <!-- Merkez Vitrin: hero-arena.webp Arka Planlı + Koyu Overlay + Ön Planda HEMEN OYNA & 4 Mod Kartı -->
-            <div style="position:relative;overflow:hidden;min-height:420px;padding:20px;border-radius:16px;background:url('/assets/hero-arena.webp') center/cover no-repeat;border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
-              <div style="position:absolute;inset:0;background:rgba(10,15,30,0.45);pointer-events:none;"></div>
-              <button type="button" class="primary-btn" id="btn-start" style="position:relative;z-index:2;width:100%;max-width:340px;padding:15px 28px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:#00f0ff;color:#020617;border:none;box-shadow:0 0 28px rgba(0,240,255,0.5);">⚡ HEMEN OYNA</button>
-              <div style="position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
-                <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(245,158,11,0.65);color:#fbbf24;background:rgba(15,23,42,0.85);">⚡ Hızlı Maç</button>
-                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(0,240,255,0.65);color:#00f0ff;background:rgba(15,23,42,0.85);">👥 Arkadaşla Oyna</button>
-                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=tournaments]')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(168,85,247,0.65);color:#c084fc;background:rgba(15,23,42,0.85);">🏆 Turnuva</button>
-                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(34,197,94,0.65);color:#4ade80;background:rgba(15,23,42,0.85);">🤖 Yapay Zekâ</button>
-              </div>
-              <div style="position:relative;z-index:2;width:100%;max-width:360px;margin:12px auto 0;display:flex;gap:6px;align-items:center;">
-                <input id="join-code-input" maxlength="6" placeholder="ODA KODU" style="flex:1;padding:8px 12px;border-radius:8px;background:rgba(2,6,23,0.9);border:1px solid rgba(255,255,255,0.16);color:#fff;text-transform:uppercase;font-size:12px;" />
-                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;color:#00f0ff;border-color:rgba(0,240,255,0.45);background:rgba(15,23,42,0.9);">Oda Kodu ile Katıl</button>
-              </div>
-            </div>
+            <!-- Sağ Kolon: Oyun Başlatma Merkezi -->
+            <div style="display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);box-shadow:0 0 28px rgba(0,240,255,0.08);">
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:16px 24px;font-size:18px;font-weight:900;letter-spacing:1px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 24px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
 
-            <!-- Sağ Kolon: Öne Çıkan Arena & Canlı Sıralama -->
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,0,168,0.22);display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:800;color:#ff00a8;text-transform:uppercase;">Öne Çıkan Arena</span>
-                <span style="font-size:12px;color:#cbd5e1;">Raketini ve efektlerini özelleştir.</span>
-                <button type="button" class="secondary-btn" onclick="document.querySelector('[data-nav=upgrades]')?.click()" style="font-size:11px;padding:6px 10px;">Geliştir</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:11px 10px;font-size:12px;font-weight:800;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);">👥 Arkadaşla Oyna (Oda Kur)</button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">🤖 Antrenman Modu</button>
               </div>
-              <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Canlı Sıralama</span>
-                <span style="font-size:12px;color:#94a3b8;">${Number(localStorage.getItem('neon_wins') || 0) > 0 ? `1. ${localStorage.getItem('neon_pilot') || 'Pilot'} — ${Number(localStorage.getItem('neon_mmr') || 1000)} MMR` : 'Henüz kayıtlı sıralama yok.'}</span>
-              </div>
-            </div>
-          </div>
 
-          <!-- Alt Şerit: Saha Arenası (Mini SVG Önizlemeli) -->
-          <div style="width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);">
-            <div style="display:flex;flex-direction:column;gap:2px;">
-              <span style="font-size:13px;font-weight:800;color:#f8fafc;">Saha Arenası</span>
-              <span style="font-size:11px;color:#94a3b8;">Oyun sahasını seç, tarzını belirle.</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" class="seg-btn" data-lobby-theme="cyber" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#090d16" stroke="#00f0ff" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#00f0ff" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Koyu</button>
-              <button type="button" class="seg-btn" data-lobby-theme="ice" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#b2dff9" stroke="#0f172a" stroke-opacity="0.4" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#0f172a" stroke-opacity="0.35"/><rect x="1" y="5" width="2" height="10" fill="#0284c7"/><rect x="33" y="5" width="2" height="10" fill="#db2777"/></svg>Buz</button>
-              <button type="button" class="seg-btn" data-lobby-theme="lava" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#450a0a" stroke="#f97316" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#f97316" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#f97316"/></svg>Lav</button>
-              <button type="button" class="seg-btn" data-lobby-theme="emerald" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#022c22" stroke="#10b981" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#10b981" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#10b981"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Zümrüt</button>
-              <button type="button" class="seg-btn" data-lobby-theme="carbon" style="min-width:68px;height:54px;padding:5px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#0f172a,#1e293b);"><svg width="36" height="20" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#a1a1aa" stroke-opacity="0.45"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Karbon</button>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="join-code-input" maxlength="6" placeholder="KOD" style="flex:1;padding:10px 12px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:13px;letter-spacing:1px;" />
+                <button type="button" class="secondary-btn" id="btn-join-code" style="padding:10px 16px;font-size:12px;font-weight:800;color:#00f0ff;border-color:rgba(0,240,255,0.4);background:rgba(7,11,24,0.9);">Katıl</button>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+                <span style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;">Saha Arenası</span>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+                  <button type="button" class="seg-btn" data-lobby-theme="cyber" style="height:50px;padding:4px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#070b18;"><svg width="32" height="18" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#090d16" stroke="#00f0ff" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#00f0ff" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Koyu</button>
+                  <button type="button" class="seg-btn" data-lobby-theme="ice" style="height:50px;padding:4px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#070b18;"><svg width="32" height="18" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#b2dff9" stroke="#0f172a" stroke-opacity="0.4" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#0f172a" stroke-opacity="0.35"/><rect x="1" y="5" width="2" height="10" fill="#0284c7"/><rect x="33" y="5" width="2" height="10" fill="#db2777"/></svg>Buz</button>
+                  <button type="button" class="seg-btn" data-lobby-theme="lava" style="height:50px;padding:4px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#070b18;"><svg width="32" height="18" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#450a0a" stroke="#f97316" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#f97316" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#f97316"/></svg>Lav</button>
+                  <button type="button" class="seg-btn" data-lobby-theme="emerald" style="height:50px;padding:4px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#070b18;"><svg width="32" height="18" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#022c22" stroke="#10b981" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#10b981" stroke-opacity="0.5"/><rect x="1" y="5" width="2" height="10" fill="#10b981"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Zümrüt</button>
+                  <button type="button" class="seg-btn" data-lobby-theme="carbon" style="height:50px;padding:4px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#070b18;"><svg width="32" height="18" viewBox="0 0 36 20"><rect width="36" height="20" rx="3" fill="#18181b" stroke="#a1a1aa" stroke-width="1"/><line x1="18" y1="1" x2="18" y2="19" stroke="#a1a1aa" stroke-opacity="0.45"/><rect x="1" y="5" width="2" height="10" fill="#00f0ff"/><rect x="33" y="5" width="2" height="10" fill="#ff00a8"/></svg>Karbon</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
