@@ -523,25 +523,45 @@ io.on('connection', (sock) => {
 const feedbackLogs: any[] = [];
 app.post('/api/feedback', async (req, res) => {
   try {
-    const { type, message, screenshot, meta } = req.body || {};
+    const { type, username, playerId, rankInfo, tab, device, ping, message, screenshot, meta } = req.body || {};
     const entry = {
       id: `fb-${Date.now()}`,
       type: type === 'Öneri' ? 'Öneri' : 'Hata',
+      username: String(username || meta?.pilot || 'Misafir'),
+      playerId: String(playerId || ''),
+      rankInfo: String(rankInfo || ''),
+      tab: String(tab || ''),
+      device: String(device || ''),
+      ping: String(ping || ''),
       message: String(message || '').slice(0, 2000),
-      hasScreenshot: Boolean(screenshot),
       screenshot: typeof screenshot === 'string' ? screenshot.slice(0, 500000) : '',
-      meta: meta || {},
       createdAt: new Date().toISOString(),
     };
     feedbackLogs.push(entry);
     if (feedbackLogs.length > 200) feedbackLogs.shift();
+    const sheetUrl = process.env.FEEDBACK_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycby8A0jGi2--_EAD0naZngIW5sfdUgdT3THBd-GwyGriVUepXFDbudwzufK0K1QMG1m-EQ/exec';
+    fetch(sheetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: entry.type,
+        username: entry.username,
+        playerId: entry.playerId,
+        rankInfo: entry.rankInfo,
+        tab: entry.tab,
+        device: entry.device,
+        ping: entry.ping,
+        message: entry.message,
+        screenshot: entry.screenshot,
+      }),
+    }).catch(() => {});
     const webhookUrl = process.env.FEEDBACK_WEBHOOK_URL;
     if (webhookUrl) {
       fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          content: `[VOLTSTRIKE ${entry.type}] ${entry.message}\nMeta: ${JSON.stringify(entry.meta)}`,
+          content: `[VOLTSTRIKE ${entry.type}] ${entry.username}: ${entry.message}`,
         }),
       }).catch(() => {});
     }

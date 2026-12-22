@@ -3067,14 +3067,22 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     }
     err.style.display = 'none';
     try {
+      const mmrVal = Number(localStorage.getItem('neon_elo') || 1000);
+      const tierVal = getLeagueTier(mmrVal).name;
+      const activeTab = document.querySelector('#main-nav-group .active')?.textContent?.trim() || 'Oyna';
       const resp = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: fbType,
+          username: getPilot() || 'Misafir',
+          playerId: net.socket?.id || '',
+          rankInfo: `${tierVal} • ${mmrVal} MMR`,
+          tab: activeTab,
+          device: `${/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'} (${window.innerWidth}x${window.innerHeight})`,
+          ping: (document.getElementById('ping-badge')?.textContent || '-').trim(),
           message: txt,
           screenshot: fbShot,
-          meta: { pilot: getPilot() || 'Misafir', res: `${window.innerWidth}x${window.innerHeight}`, version: 'v1.1' },
         }),
       });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
