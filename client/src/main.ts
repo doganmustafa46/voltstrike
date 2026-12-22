@@ -1414,36 +1414,92 @@ if (lobbyPreviewCanvas) {
       g.addColorStop(1, c1);
       lpCtx.fillStyle = g;
       lpCtx.fillRect(0, 0, w, h);
-      lpCtx.strokeStyle = tKey === 'ice' ? 'rgba(15,23,42,0.28)' : 'rgba(0,240,255,0.35)';
-      lpCtx.lineWidth = 2;
-      lpCtx.strokeRect(4, 4, w - 8, h - 8);
+      // Perspective grid
+      lpCtx.strokeStyle = tKey === 'ice' ? 'rgba(15,23,42,0.12)' : 'rgba(0,240,255,0.12)';
+      lpCtx.lineWidth = 1;
+      for (let gx = 0; gx <= w; gx += 46) {
+        lpCtx.beginPath();
+        lpCtx.moveTo(gx, 0);
+        lpCtx.lineTo(w / 2 + (gx - w / 2) * 1.15, h);
+        lpCtx.stroke();
+      }
+      for (let gy = 0; gy <= h; gy += 34) {
+        lpCtx.beginPath();
+        lpCtx.moveTo(0, gy);
+        lpCtx.lineTo(w, gy);
+        lpCtx.stroke();
+      }
+      // Arena border & center line
+      lpCtx.strokeStyle = tKey === 'ice' ? 'rgba(15,23,42,0.35)' : 'rgba(0,240,255,0.5)';
+      lpCtx.lineWidth = 2.5;
+      lpCtx.strokeRect(8, 8, w - 16, h - 16);
       lpCtx.beginPath();
-      lpCtx.moveTo(w / 2, 4);
-      lpCtx.lineTo(w / 2, h - 4);
+      lpCtx.moveTo(w / 2, 8);
+      lpCtx.lineTo(w / 2, h - 8);
       lpCtx.stroke();
       lpCtx.beginPath();
-      lpCtx.arc(w / 2, h / 2, 32, 0, Math.PI * 2);
+      lpCtx.arc(w / 2, h / 2, 54, 0, Math.PI * 2);
       lpCtx.stroke();
+      // Center lightning emblem
+      lpCtx.fillStyle = 'rgba(0,240,255,0.35)';
+      lpCtx.font = 'bold 28px sans-serif';
+      lpCtx.textAlign = 'center';
+      lpCtx.textBaseline = 'middle';
+      lpCtx.fillText('⚡', w / 2, h / 2);
+      // Glowing goals with net pattern
+      lpCtx.save();
+      lpCtx.shadowBlur = 18;
+      lpCtx.shadowColor = '#00f0ff';
+      lpCtx.fillStyle = 'rgba(0,240,255,0.22)';
+      lpCtx.fillRect(6, h * 0.25, 14, h * 0.5);
       lpCtx.fillStyle = '#00f0ff';
-      lpCtx.fillRect(2, h * 0.28, 6, h * 0.44);
+      lpCtx.fillRect(4, h * 0.25, 5, h * 0.5);
+      lpCtx.shadowColor = '#ff00a8';
+      lpCtx.fillStyle = 'rgba(255,0,168,0.22)';
+      lpCtx.fillRect(w - 20, h * 0.25, 14, h * 0.5);
       lpCtx.fillStyle = '#ff00a8';
-      lpCtx.fillRect(w - 8, h * 0.28, 6, h * 0.44);
-      const p1y = h / 2 + Math.sin(lpt * 1.5) * 38;
-      const p2y = h / 2 + Math.cos(lpt * 1.2) * 38;
-      lpCtx.fillStyle = config.p1Color || '#00f0ff';
-      lpCtx.beginPath();
-      lpCtx.arc(54, p1y, 13, 0, Math.PI * 2);
-      lpCtx.fill();
-      lpCtx.fillStyle = '#ff00a8';
-      lpCtx.beginPath();
-      lpCtx.arc(w - 54, p2y, 13, 0, Math.PI * 2);
-      lpCtx.fill();
-      const px = w / 2 + Math.sin(lpt * 2.3) * 165;
-      const py = h / 2 + Math.cos(lpt * 2.9) * 54;
+      lpCtx.fillRect(w - 9, h * 0.25, 5, h * 0.5);
+      lpCtx.restore();
+      // 3D ringed glowing paddles
+      const p1y = h / 2 + Math.sin(lpt * 1.5) * 68;
+      const p2y = h / 2 + Math.cos(lpt * 1.2) * 68;
+      const draw3DPaddle = (x: number, y: number, col: string) => {
+        lpCtx.save();
+        lpCtx.shadowBlur = 18;
+        lpCtx.shadowColor = col;
+        lpCtx.fillStyle = col;
+        lpCtx.beginPath();
+        lpCtx.arc(x, y, 22, 0, Math.PI * 2);
+        lpCtx.fill();
+        lpCtx.strokeStyle = '#ffffff';
+        lpCtx.lineWidth = 2.5;
+        lpCtx.beginPath();
+        lpCtx.arc(x, y, 13, 0, Math.PI * 2);
+        lpCtx.stroke();
+        lpCtx.restore();
+      };
+      draw3DPaddle(88, p1y, config.p1Color || '#00f0ff');
+      draw3DPaddle(w - 88, p2y, '#ff00a8');
+      // Energy puck with trail
+      const px = w / 2 + Math.sin(lpt * 2.3) * (w * 0.32);
+      const py = h / 2 + Math.cos(lpt * 2.9) * (h * 0.3);
+      for (let ti = 5; ti >= 1; ti--) {
+        const tt = lpt - ti * 0.04;
+        const tx = w / 2 + Math.sin(tt * 2.3) * (w * 0.32);
+        const ty = h / 2 + Math.cos(tt * 2.9) * (h * 0.3);
+        lpCtx.fillStyle = `rgba(251,191,36,${0.12 * (6 - ti)})`;
+        lpCtx.beginPath();
+        lpCtx.arc(tx, ty, 12 - ti * 1.4, 0, Math.PI * 2);
+        lpCtx.fill();
+      }
+      lpCtx.save();
+      lpCtx.shadowBlur = 16;
+      lpCtx.shadowColor = '#fbbf24';
       lpCtx.fillStyle = '#fbbf24';
       lpCtx.beginPath();
-      lpCtx.arc(px, py, 8, 0, Math.PI * 2);
+      lpCtx.arc(px, py, 12, 0, Math.PI * 2);
       lpCtx.fill();
+      lpCtx.restore();
     }
     requestAnimationFrame(drawLobbyPreview);
   };

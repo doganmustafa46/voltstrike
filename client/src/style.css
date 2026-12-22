@@ -326,7 +326,8 @@ body {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  body:not(.in-match) #hud-bar,
+  body:not(.in-match) .scoreboard-bar,
+body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
 body:not(.in-match) .scoreboard {
   display: none !important;
@@ -387,6 +388,7 @@ body:not(.in-match) .scoreboard {
 }
 
 /* FC 27 Modern Clean Lobby Theme */
+body:not(.in-match) .scoreboard-bar,
 body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
 body:not(.in-match) .scoreboard {
