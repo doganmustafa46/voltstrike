@@ -74,7 +74,7 @@ app.innerHTML = `
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <button type="button" class="secondary-btn" id="btn-create-online" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);">👥 Arkadaşla Oyna</button>
-                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">🤖 Antrenman Modu</button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">⚙️ Arena Ayarları</button>
               </div>
 
               <div style="display:flex;gap:8px;align-items:center;">
@@ -149,78 +149,55 @@ app.innerHTML = `
         </div>
 
         <!-- Arena & Görünüm Ayarları Modalı -->
-        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.8);z-index:60;align-items:center;justify-content:center;">
-          <div class="modal-card" style="width:min(420px,92vw);gap:10px;">
+        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);backdrop-filter:blur(8px);z-index:60;align-items:center;justify-content:center;">
+          <div class="modal-card" style="width:min(760px,94vw);background:#0b1120;border:1px solid rgba(56,189,248,0.25);padding:20px;border-radius:16px;gap:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div class="modal-title" style="font-size:16px;">⚙️ Arena & Görünüm Ayarları</div>
               <button type="button" class="secondary-btn" id="btn-close-settings" style="padding:4px 10px;">✕</button>
             </div>
-            <div id="ai-diff-wrap">
-              <div class="field-label">AI Zorluk & Karakter</div>
-              <div class="btn-row" id="diff-group">
-                <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
-                <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
-                <button type="button" class="seg-btn" data-diff="hard">Zor</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div id="ai-diff-wrap">
+                  <div class="field-label">AI Zorluk</div>
+                  <div class="btn-row" id="diff-group">
+                    <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
+                    <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
+                    <button type="button" class="seg-btn" data-diff="hard">Zor</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Raket Rengi</div>
+                  <div class="btn-row" id="color-group">
+                    <button type="button" class="seg-btn active" data-color="#22d3ee">Cyan</button>
+                    <button type="button" class="seg-btn" data-color="#f472b6">Magenta</button>
+                    <button type="button" class="seg-btn" data-color="#fbbf24">Altın</button>
+                    <button type="button" class="seg-btn" data-color="#4ade80">Yeşil</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Saha Teması</div>
+                  <div class="btn-row" id="theme-group" style="flex-wrap:wrap;">
+                    <button type="button" class="seg-btn active" data-theme="cyber">Koyu</button>
+                    <button type="button" class="seg-btn" data-theme="ice">Buz</button>
+                    <button type="button" class="seg-btn" data-theme="lava">Lav</button>
+                    <button type="button" class="seg-btn" data-theme="emerald">Zümrüt</button>
+                    <button type="button" class="seg-btn" data-theme="carbon">Karbon</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-label">Ses</div>
+                  <div style="display:flex;gap:14px;font-size:12px;color:#cbd5e1;">
+                    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="set-sfx" checked /> 🔊 Ses Efektleri</label>
+                    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="set-bgm" /> 🎵 Müzik</label>
+                  </div>
+                </div>
               </div>
-              <div class="btn-row" id="persona-group" style="margin-top:4px;">
-                <button type="button" class="seg-btn" data-persona="wall" style="font-size:10px;padding:4px 6px;">🧊 Duvar</button>
-                <button type="button" class="seg-btn" data-persona="bolt" style="font-size:10px;padding:4px 6px;">⚡ Şimşek</button>
-                <button type="button" class="seg-btn active" data-persona="tactician" style="font-size:10px;padding:4px 6px;">🧠 Taktikçi</button>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="field-label">Canlı Arena Önizlemesi</div>
+                <canvas id="settings-arena-preview" width="420" height="236" style="width:100%;aspect-ratio:1000/560;border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:#020617;display:block;"></canvas>
               </div>
             </div>
-            <div class="field-label">Raket Rengi</div>
-            <div class="btn-row" id="color-group">
-              <button type="button" class="seg-btn active" data-color="#22d3ee">Cyan</button>
-              <button type="button" class="seg-btn" data-color="#f472b6">Magenta</button>
-              <button type="button" class="seg-btn" data-color="#fbbf24">Altın</button>
-              <button type="button" class="seg-btn" data-color="#4ade80">Yeşil</button>
-            </div>
-            <div class="field-label">Tema & Arena Düzeni</div>
-            <div class="btn-row" id="theme-group">
-              <button type="button" class="seg-btn active" data-theme="classic">Klasik</button>
-              <button type="button" class="seg-btn" data-theme="cyber">Cyber</button>
-              <button type="button" class="seg-btn" data-theme="ice">Buz</button>
-            </div>
-            <div class="btn-row" id="layout-group">
-              <button type="button" class="seg-btn active" data-layout="classic" style="font-size:10px;padding:4px 6px;">Klasik Pro</button>
-              <button type="button" class="seg-btn" data-layout="portal" style="font-size:10px;padding:4px 6px;">Portal Arena</button>
-              <button type="button" class="seg-btn" data-layout="barrier" style="font-size:10px;padding:4px 6px;">Bariyer Arena</button>
-            </div>
-            <div class="field-label">Bitiş Koşulu & Saha Deseni</div>
-            <div style="display:flex;gap:6px;">
-              <select id="set-end-cond" style="flex:1;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.18);font-size:11px;">
-                <option value="time-90">Süre: 90 sn</option>
-                <option value="time-60">Süre: 1 dk</option>
-                <option value="time-120">Süre: 2 dk</option>
-                <option value="time-180">Süre: 3 dk</option>
-                <option value="score-5">Skor: 5 Gol</option>
-                <option value="score-7">Skor: 7 Gol</option>
-                <option value="score-10">Skor: 10 Gol</option>
-              </select>
-              <select id="set-puck-style" style="flex:1;padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.18);font-size:11px;">
-                <option value="neon">Klasik Neon Disk</option>
-                <option value="soccer">Futbol Topu</option>
-                <option value="fire">Ateş Çekirdeği</option>
-                <option value="ice">Buz Kristali</option>
-                <option value="gold">Altın Disk</option>
-              </select>
-            </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#cbd5e1;cursor:pointer;">
-              <input type="checkbox" id="set-crowd" checked /> 🏟️ Taraftar Atmosferi & Konfeti
-            </label>
-            <div style="display:flex;gap:12px;font-size:11px;color:#cbd5e1;">
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-sfx" checked /> 🔊 Ses Efektleri</label>
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="set-bgm" /> 🎵 Müzik</label>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
-              <div class="field-label">Canlı Arena Önizlemesi</div>
-              <canvas id="settings-arena-preview" width="420" height="236" style="width:100%;max-width:440px;aspect-ratio:1000/560;border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:#020617;display:block;"></canvas>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="primary-btn" id="btn-save-settings" style="flex:1;padding:8px;font-size:12px;">💾 Ayarları Kaydet</button>
-              <button type="button" class="secondary-btn" id="btn-revert-settings" style="padding:8px 10px;font-size:11px;">↩️ Geri Al</button>
-              <button type="button" class="secondary-btn" id="btn-reset-settings" style="padding:8px 10px;font-size:11px;">🔄 Varsayılan</button>
-            </div>
+            <button type="button" class="primary-btn" id="btn-save-settings" style="width:100%;padding:11px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;box-shadow:0 0 18px rgba(0,240,255,0.35);">💾 Ayarları Kaydet</button>
           </div>
         </div>
 
