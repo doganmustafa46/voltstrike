@@ -63,9 +63,10 @@ app.innerHTML = `
               </div>
             </div>
 
-            <!-- Merkez Vitrin: Altıgen HEMEN OYNA + 4 Renkli Mod Kartı -->
-            <div style="min-height:300px;padding:20px;border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(0,240,255,0.16),rgba(10,16,34,0.92) 70%);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;">
-              <button type="button" class="primary-btn" id="btn-start" style="width:100%;max-width:360px;padding:16px 28px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:linear-gradient(90deg,#00f0ff,#7c3aed,#ff00a8);color:#fff;box-shadow:0 0 28px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
+            <!-- Merkez Vitrin: Canlı Arena Önizleme Canvas'ı + Altıgen HEMEN OYNA + 4 Renkli Mod Kartı -->
+            <div style="min-height:300px;padding:16px;border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(0,240,255,0.12),rgba(10,16,34,0.92) 70%);border:1px solid rgba(0,240,255,0.28);display:flex;flex-direction:column;gap:12px;justify-content:center;align-items:center;">
+              <canvas id="lobby-arena-preview" width="560" height="200" style="width:100%;max-width:560px;aspect-ratio:1000/360;border-radius:10px;border:1px solid rgba(0,240,255,0.25);background:#020617;display:block;"></canvas>
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;max-width:360px;padding:14px 28px;font-size:17px;font-weight:900;letter-spacing:1px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:linear-gradient(90deg,#00f0ff,#7c3aed,#ff00a8);color:#fff;box-shadow:0 0 28px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
               <div style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
                 <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(245,158,11,0.65);color:#fbbf24;">⚡ Hızlı Maç</button>
                 <button type="button" class="secondary-btn" id="btn-create-online" style="padding:12px 8px;font-size:12px;font-weight:800;border-color:rgba(0,240,255,0.65);color:#00f0ff;">👥 Arkadaşla Oyna</button>
@@ -1435,6 +1436,66 @@ document.getElementById('btn-reset-settings')?.addEventListener('click', () => {
   game.resetMatch({ ...config });
   showToast('🔄 Varsayılan ayarlara dönüldü');
 });
+
+const lobbyPreviewCanvas = document.getElementById('lobby-arena-preview') as HTMLCanvasElement | null;
+if (lobbyPreviewCanvas) {
+  const lpCtx = lobbyPreviewCanvas.getContext('2d');
+  let lpt = 0;
+  const lpThemeBg: Record<string, [string, string]> = {
+    cyber: ['#050814', '#0f172a'],
+    classic: ['#050814', '#0f172a'],
+    ice: ['#c8ebff', '#9cd4f5'],
+    lava: ['#2a0808', '#450a0a'],
+    emerald: ['#022c22', '#064e3b'],
+    carbon: ['#18181b', '#27272a'],
+  };
+  const drawLobbyPreview = () => {
+    if (lpCtx && !lobbyOverlay.classList.contains('hidden')) {
+      lpt += 0.032;
+      const w = lobbyPreviewCanvas.width;
+      const h = lobbyPreviewCanvas.height;
+      const tKey = localStorage.getItem('neon_theme') || config.theme || 'cyber';
+      const [c0, c1] = lpThemeBg[tKey] || lpThemeBg.cyber;
+      const g = lpCtx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, c0);
+      g.addColorStop(1, c1);
+      lpCtx.fillStyle = g;
+      lpCtx.fillRect(0, 0, w, h);
+      lpCtx.strokeStyle = tKey === 'ice' ? 'rgba(15,23,42,0.28)' : 'rgba(0,240,255,0.35)';
+      lpCtx.lineWidth = 2;
+      lpCtx.strokeRect(4, 4, w - 8, h - 8);
+      lpCtx.beginPath();
+      lpCtx.moveTo(w / 2, 4);
+      lpCtx.lineTo(w / 2, h - 4);
+      lpCtx.stroke();
+      lpCtx.beginPath();
+      lpCtx.arc(w / 2, h / 2, 32, 0, Math.PI * 2);
+      lpCtx.stroke();
+      lpCtx.fillStyle = '#00f0ff';
+      lpCtx.fillRect(2, h * 0.28, 6, h * 0.44);
+      lpCtx.fillStyle = '#ff00a8';
+      lpCtx.fillRect(w - 8, h * 0.28, 6, h * 0.44);
+      const p1y = h / 2 + Math.sin(lpt * 1.5) * 38;
+      const p2y = h / 2 + Math.cos(lpt * 1.2) * 38;
+      lpCtx.fillStyle = config.p1Color || '#00f0ff';
+      lpCtx.beginPath();
+      lpCtx.arc(54, p1y, 13, 0, Math.PI * 2);
+      lpCtx.fill();
+      lpCtx.fillStyle = '#ff00a8';
+      lpCtx.beginPath();
+      lpCtx.arc(w - 54, p2y, 13, 0, Math.PI * 2);
+      lpCtx.fill();
+      const px = w / 2 + Math.sin(lpt * 2.3) * 165;
+      const py = h / 2 + Math.cos(lpt * 2.9) * 54;
+      lpCtx.fillStyle = '#fbbf24';
+      lpCtx.beginPath();
+      lpCtx.arc(px, py, 8, 0, Math.PI * 2);
+      lpCtx.fill();
+    }
+    requestAnimationFrame(drawLobbyPreview);
+  };
+  requestAnimationFrame(drawLobbyPreview);
+}
 
 const urlRoom = new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase();
 if (urlRoom) {
