@@ -1,7 +1,7 @@
 const PROFANITY_LIST = [
-  'yavsak', 'pic', 'orospu', 'amk', 'aq', 'sik', 'got', 'pust', 'pezevenk', 'kahpe',
-  'serefsiz', 'ibne', 'gerizekali', 'aptal', 'salak', 'dangalak', 'okuz', 'kaltak',
-  'surtuk', 'fahise', 'bok', 'tasak', 'yarrak', 'amcik', 'gavat', 'munafik',
+  'yavsak', 'yvsak', 'yvsk', 'pic', 'orospu', 'orsp', 'amk', 'aq', 'mk', 'sik', 'siktir', 'sktr', 'oc',
+  'got', 'pust', 'pezevenk', 'kahpe', 'serefsiz', 'ibne', 'gerizekali', 'aptal', 'salak', 'dangalak',
+  'okuz', 'kaltak', 'surtuk', 'fahise', 'bok', 'tasak', 'yarak', 'yarrak', 'amcik', 'gavat', 'munafik',
   'fuck', 'shit', 'bitch', 'asshole', 'dick', 'cunt', 'whore', 'slut', 'bastard',
   'nigger', 'faggot', 'retard', 'idiot', 'moron',
 ];
@@ -20,9 +20,11 @@ export const normalizeForProfanity = (input: string): string => {
     .replace(/3/g, 'e')
     .replace(/4/g, 'a')
     .replace(/5/g, 's')
+    .replace(/7/g, 't')
     .replace(/@/g, 'a')
     .replace(/\$/g, 's')
-    .replace(/[\s._\-]+/g, '');
+    .replace(/[\s._\-]+/g, '')
+    .replace(/(.)\1+/g, '$1');
 };
 
 export const containsProfanity = (input: string): boolean => {

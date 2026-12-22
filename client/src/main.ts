@@ -189,7 +189,7 @@ app.innerHTML = `
         </div>
 
         <!-- Arena & Görünüm Ayarları Modalı -->
-        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1000;align-items:center;justify-content:center;">
+        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(6,10,20,0.92);z-index:1200 !important;align-items:center;justify-content:center;">
           <div class="modal-card" style="max-width:780px;width:92%;max-height:82vh;overflow-y:auto;background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:18px 22px;border-radius:16px;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div class="modal-title" style="font-size:15px;">⚙️ Arena & Görünüm Ayarları</div>
@@ -336,7 +336,7 @@ app.innerHTML = `
     </div>
 
     <!-- Duraklat Menüsü -->
-    <div class="overlay hidden" id="pause-overlay">
+    <div class="overlay hidden" id="pause-overlay" style="z-index:900;background:rgba(6,10,20,0.92);">
       <div class="modal-card" style="width:min(380px,92vw);background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:20px;border-radius:16px;gap:12px;">
         <div class="modal-title" style="font-size:18px;letter-spacing:1px;">DURAKLATILDI</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
@@ -348,7 +348,7 @@ app.innerHTML = `
           <button type="button" class="secondary-btn" id="btn-restart-pause" style="padding:9px;font-size:12px;">Yeniden Başlat</button>
           <button type="button" class="secondary-btn" id="btn-lobby-pause" style="padding:9px;font-size:12px;">Ana Menü</button>
         </div>
-        <button type="button" class="secondary-btn" onclick="const m=document.getElementById('arena-settings-modal');if(m){m.classList.remove('hidden');m.style.display='flex';}" style="width:100%;padding:8px;font-size:11px;color:#cbd5e1;border-color:rgba(255,255,255,0.14);">⚙️ Görünüm Ayarları</button>
+        <button type="button" class="secondary-btn" onclick="const m=document.getElementById('arena-settings-modal');if(m){if(m.parentElement!==document.body)document.body.appendChild(m);m.classList.remove('hidden');m.style.display='flex';m.style.zIndex='1200';}" style="width:100%;padding:8px;font-size:11px;color:#cbd5e1;border-color:rgba(255,255,255,0.14);">⚙️ Görünüm Ayarları</button>
         <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:2px;">WASD/Fare: Hareket • Space/Sol Tık: Dash • 1-6: Tepki</div>
       </div>
     </div>
@@ -748,7 +748,14 @@ const backToLobby = (isOpponentLeft = false) => {
   lobbyOverlay.classList.remove('hidden');
 };
 
-document.getElementById('btn-lobby-pause')!.addEventListener('click', () => backToLobby(false));
+document.getElementById('btn-lobby-pause')!.addEventListener('click', () => {
+  const m = document.getElementById('arena-settings-modal');
+  if (m) {
+    m.classList.add('hidden');
+    m.style.display = 'none';
+  }
+  backToLobby(false);
+});
 document.getElementById('btn-lobby-finish')!.addEventListener('click', () => backToLobby(true));
 
 const muteBtn = document.getElementById('btn-mute')!;
@@ -2796,7 +2803,7 @@ document.getElementById('username-gate-save')?.addEventListener('click', () => {
     return;
   }
   if (containsProfanity(val)) {
-    err.textContent = 'Bu kullanıcı adı uygunsuz ifadeler içerdiği için kullanılamaz.';
+    err.textContent = 'Bu kullanıcı adı uygunsuz ifade içeriyor, lütfen başka bir ad seçin.';
     err.style.display = 'block';
     return;
   }
