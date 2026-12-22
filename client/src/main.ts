@@ -2281,65 +2281,70 @@ const renderLeftPanels = () => {
     : '<div style="grid-column:1/-1;font-size:11px;color:#64748b;padding:12px;text-align:center;background:rgba(15,23,42,0.5);border-radius:8px;">Henüz maç geçmişi yok.</div>';
 
   ltabProfile.innerHTML = `
-    <div style="width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px;">
-      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,41,59,0.78));border:1px solid rgba(56,189,248,0.22);border-radius:14px;padding:14px;align-items:center;">
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <button id="prof-avatar-btn" type="button" title="Avatarı değiştir" style="width:52px;height:52px;border-radius:12px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${curAvatar}</button>
+    <div style="width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;flex-direction:column;gap:14px;background:linear-gradient(135deg,rgba(15,23,42,0.94),rgba(30,41,59,0.8));border:1px solid rgba(56,189,248,0.22);border-radius:16px;padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <button id="prof-avatar-btn" type="button" title="Avatarı değiştir" style="width:56px;height:56px;border-radius:14px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${curAvatar}</button>
             <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:16px;font-weight:900;color:#f8fafc;">${curName}</span>
-                ${curCity ? `<span style="font-size:10px;color:#94a3b8;">📍 ${curCity}</span>` : ''}
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:18px;font-weight:900;color:#f8fafc;">${curName}</span>
+                ${curCity ? `<span style="font-size:11px;color:#94a3b8;">📍 ${curCity}</span>` : ''}
               </div>
-              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${league} • ${mmr} MMR • <span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#fbbf24;color:#0f172a;font-size:9px;font-weight:900;vertical-align:middle;">V</span> ${vc} VC</div>
-              ${curBio ? `<div style="font-size:10px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curBio}</div>` : ''}
+              <div style="font-size:12px;font-weight:800;color:#4ade80;margin-top:3px;">${league} • ${mmr} MMR • <span style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#fbbf24;color:#0f172a;font-size:9px;font-weight:900;vertical-align:middle;">V</span> ${vc} VC</div>
+              ${curBio ? `<div style="font-size:11px;color:#94a3b8;margin-top:3px;">${curBio}</div>` : ''}
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:3px;">
-            <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;font-weight:700;">
-              <span>Sonraki Lige: ${mmrLeft} MMR</span><span>Seviye ${level} (${xpPct}/100 XP)</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:6px 12px;font-size:11px;">✏️ Profili Düzenle</button>
+            <button id="btn-logout" type="button" class="secondary-btn" style="padding:6px 12px;font-size:11px;color:#f87171;">🚪 Çıkış Yap</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;font-weight:700;">
+              <span>🏆 ${league}</span><span>Sonraki Lige: ${mmrLeft} MMR</span>
             </div>
             <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
               <div style="height:100%;width:${mmrPct}%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:999px;"></div>
             </div>
           </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">Maç</div>
-            <div style="font-size:14px;font-weight:900;color:#f8fafc;">${totalMatches}</div>
-          </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">G / M</div>
-            <div style="font-size:14px;font-weight:900;color:#4ade80;">${wins}/<span style="color:#f87171;">${losses}</span></div>
-          </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">Kazanma</div>
-            <div style="font-size:14px;font-weight:900;color:#fbbf24;">%${winRate}</div>
-          </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">En Hızlı</div>
-            <div style="font-size:13px;font-weight:900;color:#38bdf8;">${maxKmh}</div>
-          </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">Seri</div>
-            <div style="font-size:14px;font-weight:900;color:#fb923c;">🔥 ${streak}</div>
-          </div>
-          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px;text-align:center;">
-            <div style="font-size:9px;color:#94a3b8;">Başarım</div>
-            <div style="font-size:13px;font-weight:900;color:#a78bfa;">${(wins >= 1 ? 1 : 0) + (maxKmh >= 150 ? 1 : 0) + (streak >= 3 ? 1 : 0) + (totalMatches >= 10 ? 1 : 0)}/4</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;font-weight:700;">
+              <span>⚡ Seviye ${level}</span><span>${xpPct}/100 XP</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+              <div style="height:100%;width:${xpPct}%;background:linear-gradient(90deg,#a78bfa,#f472b6);border-radius:999px;"></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="display:flex;gap:6px;">
-          <button id="btn-tab-hist" type="button" class="primary-btn" style="padding:4px 10px;font-size:11px;">📜 Son 10 Maç</button>
-          <button id="btn-tab-h2h" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">⚔️ Rekabetler (H2H)</button>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button id="btn-toggle-prof-edit" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;">✏️ Profili Düzenle</button>
-          <button id="btn-logout" type="button" class="secondary-btn" style="padding:4px 10px;font-size:11px;color:#f87171;">🚪 Çıkış Yap</button>
+        <div class="prof-stats-6grid">
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Maç</div>
+            <div style="font-size:15px;font-weight:900;color:#f8fafc;">${totalMatches}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">G / M</div>
+            <div style="font-size:15px;font-weight:900;color:#4ade80;">${wins}/<span style="color:#f87171;">${losses}</span></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Kazanma</div>
+            <div style="font-size:15px;font-weight:900;color:#fbbf24;">%${winRate}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">En Hızlı</div>
+            <div style="font-size:14px;font-weight:900;color:#38bdf8;">${maxKmh} KM/S</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Seri</div>
+            <div style="font-size:15px;font-weight:900;color:#fb923c;">🔥 ${streak}</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:10px;color:#94a3b8;">Başarım</div>
+            <div style="font-size:14px;font-weight:900;color:#a78bfa;">${(wins >= 1 ? 1 : 0) + (maxKmh >= 150 ? 1 : 0) + (streak >= 3 ? 1 : 0) + (totalMatches >= 10 ? 1 : 0)}/4</div>
+          </div>
         </div>
       </div>
 
@@ -2349,8 +2354,15 @@ const renderLeftPanels = () => {
         <button id="btn-save-prof" type="button" class="primary-btn" style="padding:5px 12px;font-size:11px;">Kaydet</button>
       </div>
 
-      <div id="prof-hist-panel" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow-y:auto;">${histHtml}</div>
-      <div id="prof-h2h-panel" style="display:none;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="btn-tab-hist" type="button" class="primary-btn" style="padding:6px 12px;font-size:12px;">📜 Son 10 Maç</button>
+        <button id="btn-tab-h2h" type="button" class="secondary-btn" style="padding:6px 12px;font-size:12px;">⚔️ Rekabetler (H2H)</button>
+        <button id="btn-tab-medals" type="button" class="secondary-btn" style="padding:6px 12px;font-size:12px;">🏅 Madalyalar</button>
+      </div>
+
+      <div id="prof-hist-panel" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">${histHtml}</div>
+      <div id="prof-h2h-panel" style="display:none;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      <div id="prof-medals-panel" style="display:none;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
     </div>
   `;
 
@@ -2414,18 +2426,41 @@ const renderLeftPanels = () => {
     });
   }
 
+  const medalsPanel = ltabProfile.querySelector('#prof-medals-panel') as HTMLElement | null;
+  const btnTabMedals = ltabProfile.querySelector('#btn-tab-medals') as HTMLButtonElement | null;
+
   btnTabHist?.addEventListener('click', () => {
-    if (histPanel) histPanel.style.display = 'grid';
+    if (histPanel) histPanel.style.display = 'flex';
     if (h2hPanel) h2hPanel.style.display = 'none';
+    if (medalsPanel) medalsPanel.style.display = 'none';
     btnTabHist.className = 'primary-btn';
     if (btnTabH2h) btnTabH2h.className = 'secondary-btn';
+    if (btnTabMedals) btnTabMedals.className = 'secondary-btn';
   });
 
   btnTabH2h?.addEventListener('click', () => {
     if (histPanel) histPanel.style.display = 'none';
     if (h2hPanel) h2hPanel.style.display = 'flex';
+    if (medalsPanel) medalsPanel.style.display = 'none';
     btnTabH2h.className = 'primary-btn';
     if (btnTabHist) btnTabHist.className = 'secondary-btn';
+    if (btnTabMedals) btnTabMedals.className = 'secondary-btn';
+  });
+
+  btnTabMedals?.addEventListener('click', () => {
+    if (histPanel) histPanel.style.display = 'none';
+    if (h2hPanel) h2hPanel.style.display = 'none';
+    if (medalsPanel) {
+      medalsPanel.style.display = 'flex';
+      let medals: any[] = [];
+      try { medals = JSON.parse(localStorage.getItem('neon_medals') || '[]'); } catch {}
+      medalsPanel.innerHTML = medals.length > 0
+        ? medals.map((m) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.3);"><span style="font-size:13px;font-weight:800;color:#fbbf24;">🏅 ${m.label || m.league}</span><span style="font-size:11px;color:#94a3b8;">${m.league} • #${m.rank} (${m.weekId || ''})</span></div>`).join('')
+        : '<div style="font-size:12px;color:#64748b;padding:16px;text-align:center;background:rgba(15,23,42,0.5);border-radius:10px;">Henüz lig madalyası kazanılmadı.</div>';
+    }
+    btnTabMedals.className = 'primary-btn';
+    if (btnTabHist) btnTabHist.className = 'secondary-btn';
+    if (btnTabH2h) btnTabH2h.className = 'secondary-btn';
   });
 
   ltabProfile.querySelector('#prof-avatar-btn')?.addEventListener('click', () => {

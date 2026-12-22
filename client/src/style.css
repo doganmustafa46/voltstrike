@@ -558,3 +558,14 @@ canvas, #game-canvas, canvas#game {
 #nav-profile-view.hidden {
   display: none !important;
 }
+
+.prof-stats-6grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+@media (max-width: 768px) {
+  .prof-stats-6grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
