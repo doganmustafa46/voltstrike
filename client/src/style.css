@@ -550,3 +550,11 @@ canvas, #game-canvas, canvas#game {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+#lobby-main-grid.hidden,
+#nav-rooms-view.hidden,
+#nav-tournaments-view.hidden,
+#nav-league-view.hidden,
+#nav-profile-view.hidden {
+  display: none !important;
+}
