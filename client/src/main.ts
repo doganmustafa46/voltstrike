@@ -48,9 +48,9 @@ app.innerHTML = `
 
         <!-- 2. OYNA ANA EKRANI (V3.5 Referans Görsel Düzeni) -->
         <div id="lobby-main-grid" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:calc(100vh - 90px);padding:8px 0;">
-          <div style="width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;">
-            <canvas id="lobby-arena-preview" width="920" height="340" style="width:100%;max-width:920px;height:340px;object-fit:contain;border-radius:16px;border:1px solid rgba(255,255,255,0.1);background:#090d16;display:block;"></canvas>
-            <button type="button" class="primary-btn" id="btn-start" style="margin-top:-26px;width:100%;max-width:340px;padding:15px 28px;font-size:17px;font-weight:900;letter-spacing:0.8px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);background:#00f0ff;color:#020617;border:none;box-shadow:0 0 26px rgba(0,240,255,0.45);z-index:2;">⚡ HEMEN OYNA</button>
+          <div style="width:90vw;max-width:1200px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 45%,rgba(0,240,255,0.16),rgba(255,0,168,0.08) 55%,transparent 75%);border-radius:20px;padding:6px 0 0;">
+            <canvas id="lobby-arena-preview" width="1200" height="440" style="width:100%;max-width:1200px;height:440px;max-height:46vh;object-fit:contain;border-radius:16px;border:1px solid rgba(0,240,255,0.28);background:#090d16;display:block;box-shadow:0 0 40px rgba(0,240,255,0.18);"></canvas>
+            <button type="button" class="primary-btn" id="btn-start" style="margin-top:-28px;width:100%;max-width:380px;padding:16px 32px;font-size:18px;font-weight:900;letter-spacing:1px;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);background:#00f0ff;color:#020617;border:none;box-shadow:0 0 32px rgba(0,240,255,0.55);z-index:2;">⚡ HEMEN OYNA</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;width:100%;max-width:760px;">
             <button type="button" class="secondary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:9px 18px;font-size:12px;border-radius:999px;">⚡ AI Maçı</button>
@@ -60,7 +60,7 @@ app.innerHTML = `
               <button type="button" class="secondary-btn" id="btn-join-code" style="padding:8px 14px;font-size:12px;border-radius:999px;color:#00f0ff;border-color:rgba(0,240,255,0.35);">🔗 Oda Kodu ile Katıl</button>
             </div>
           </div>
-          <div style="width:100%;max-width:920px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);">
+          <div style="width:90vw;max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);">
             <div style="display:flex;flex-direction:column;gap:2px;">
               <span style="font-size:13px;font-weight:800;color:#f8fafc;">Saha Arenası</span>
               <span style="font-size:11px;color:#94a3b8;">Oyun sahasını seç, tarzını belirle.</span>
