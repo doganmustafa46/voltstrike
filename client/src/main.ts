@@ -47,8 +47,8 @@ app.innerHTML = `
         </div>
 
         <!-- 2. OYNA ANA EKRANI (3 Kolonlu Yapı + Saydam Arka Planlı Arena) -->
-        <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100vh - 90px);padding:16px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
-          <div style="width:100%;max-width:940px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;align-items:stretch;">
+        <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100vh - 64px);padding:16px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
+          <div style="width:100%;max-width:940px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:stretch;">
             <!-- Sol Kolon: Profil & Durum -->
             <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
               <div style="display:flex;flex-direction:column;gap:8px;">
@@ -80,8 +80,8 @@ app.innerHTML = `
               <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:16px 24px;font-size:18px;font-weight:900;letter-spacing:1px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 24px rgba(0,240,255,0.45);">⚡ HEMEN OYNA</button>
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:11px 10px;font-size:12px;font-weight:800;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);">👥 Arkadaşla Oyna (Oda Kur)</button>
-                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">🤖 Antrenman Modu</button>
+                <button type="button" class="secondary-btn" id="btn-create-online" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);">👥 Arkadaşla Oyna</button>
+                <button type="button" class="secondary-btn" id="btn-arena-settings" style="padding:11px 10px;font-size:12px;font-weight:800;white-space:nowrap;border-color:rgba(255,255,255,0.18);color:#e2e8f0;background:rgba(7,11,24,0.85);">🤖 Antrenman Modu</button>
               </div>
 
               <div style="display:flex;gap:8px;align-items:center;">
