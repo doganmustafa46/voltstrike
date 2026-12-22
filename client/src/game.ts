@@ -455,7 +455,7 @@ export class NeonHockeyGame {
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     if (this.timeLeft <= 0 && this.score1 === this.score2 && !this.goldenGoalAnnounced && !this.demoMode) {
       this.goldenGoalAnnounced = true;
-      this.onAnnounce?.('⚡ ALTIN GOL / SUDDEN DEATH!');
+      this.onAnnounce?.('⚡ ANİ ÖLÜM — SONRAKİ GOL KAZANIR!');
     }
     if (this.timeLeft <= 45 && !this.voltSurgeTriggered && !this.demoMode) {
       this.voltSurgeTriggered = true;

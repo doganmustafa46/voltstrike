@@ -58,7 +58,15 @@ app.innerHTML = `
                   <span style="font-size:14px;font-weight:800;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
                 </div>
               </div>
-              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;font-weight:900;">HEMEN OYNA (AI / Hızlı Maç)</button>
+              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;font-weight:900;box-shadow:0 0 22px rgba(34,211,238,0.35);">⚡ HEMEN OYNA</button>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+                <span style="font-size:10px;color:#94a3b8;margin-right:2px;">Saha:</span>
+                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="padding:3px 7px;font-size:10px;">Koyu</button>
+                <button type="button" class="seg-btn" data-lobby-theme="ice" style="padding:3px 7px;font-size:10px;">Buz</button>
+                <button type="button" class="seg-btn" data-lobby-theme="lava" style="padding:3px 7px;font-size:10px;">Lav</button>
+                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="padding:3px 7px;font-size:10px;">Zümrüt</button>
+                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="padding:3px 7px;font-size:10px;">Karbon</button>
+              </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="secondary-btn" id="btn-create-online" style="flex:1;font-size:12px;">+ Oda Oluştur</button>
                 <button type="button" class="secondary-btn" id="btn-arena-settings" style="flex:1;font-size:12px;">⚙️ Arena & Görünüm</button>
@@ -1333,6 +1341,18 @@ document.getElementById('btn-copy-invite')?.addEventListener('click', () => {
 document.getElementById('btn-quick-online')?.addEventListener('click', async () => {
   const rm = await net.quickMatch(getPilot());
   if (rm) openWaiting(rm);
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-lobby-theme]').forEach((btn) => {
+  if (btn.dataset.lobbyTheme === (localStorage.getItem('neon_theme') || 'cyber')) btn.classList.add('active');
+  btn.addEventListener('click', () => {
+    const t = (btn.dataset.lobbyTheme || 'cyber') as typeof config.theme;
+    config.theme = t;
+    localStorage.setItem('neon_theme', t);
+    document.querySelectorAll('[data-lobby-theme]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    game.resetMatch({ ...config });
+  });
 });
 
 const urlRoom = new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase();
