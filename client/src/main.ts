@@ -224,8 +224,8 @@ app.innerHTML = `
           </div>
         </div>
 
-        <!-- Oda İçi Bekleme Ekranı (4 Sütunlu Sade E-Spor Düzeni) -->
-        <div id="waiting-room-view" class="hidden" style="display:none;flex-direction:column;gap:12px;">
+        <!-- Oda İçi Bekleme Ekranı (3 Sütunlu Sade E-Spor Düzeni) -->
+        <div id="waiting-room-view" class="hidden" style="display:none;flex-direction:column;gap:14px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);">
             <div style="display:flex;align-items:center;gap:10px;">
               <button type="button" class="secondary-btn" id="btn-leave-online" style="padding:5px 10px;font-size:12px;">← Çık</button>
@@ -234,35 +234,29 @@ app.innerHTML = `
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <span id="btn-copy-code" title="Kodu Kopyala" style="cursor:pointer;font-weight:900;font-size:14px;padding:4px 10px;background:#020617;border-radius:8px;border:1px solid rgba(34,211,238,0.45);color:#22d3ee;">#<span id="online-room-code">------</span></span>
               <button type="button" class="secondary-btn" id="btn-copy-invite" style="padding:5px 10px;font-size:12px;border-color:rgba(34,211,238,0.35);color:#22d3ee;">🔗 Davet Linkini Kopyala</button>
+              <button type="button" class="secondary-btn" onclick="document.getElementById('btn-mute')?.click()" style="padding:5px 8px;font-size:12px;" title="Ses">🔊</button>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
-            <!-- Sütun 1: Takım A (Sol) -->
-            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(34,211,238,0.22);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
-              <div style="font-size:11px;font-weight:800;color:#22d3ee;text-transform:uppercase;">Takım A (Sol)</div>
+          <div class="waiting-room-3col">
+            <!-- Sütun 1: Takım A -->
+            <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(34,211,238,0.22);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:190px;">
+              <div style="font-size:11px;font-weight:800;color:#22d3ee;text-transform:uppercase;">Takım A</div>
               <div id="online-slot-p1" style="flex:1;display:flex;flex-direction:column;gap:6px;"></div>
               <button type="button" class="secondary-btn" style="font-size:11px;padding:5px 8px;opacity:0.8;">Bu Takımdasın</button>
             </div>
 
-            <!-- Sütun 2: İzleyiciler (Orta) -->
-            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
-              <div style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;">İzleyiciler</div>
-              <div id="online-slot-spec" style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#64748b;">İzleyici yok</div>
-              <button type="button" class="secondary-btn" id="btn-become-spectator" style="font-size:11px;padding:5px 8px;">İzleyici Ol</button>
-            </div>
-
-            <!-- Sütun 3: Takım B (Sağ) -->
-            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;">
-              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Takım B (Sağ)</div>
+            <!-- Sütun 2: Takım B -->
+            <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:190px;">
+              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Takım B</div>
               <div id="online-slot-p2" style="flex:1;display:flex;flex-direction:column;gap:6px;"></div>
               <button type="button" class="secondary-btn" id="btn-switch-team" style="font-size:11px;padding:5px 8px;">Takım Değiştir</button>
             </div>
 
-            <!-- Sütun 4: Canlı Sohbet (En Sağ) -->
-            <div style="padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;min-height:170px;">
-              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Canlı Sohbet</div>
-              <div id="online-chat-log" style="flex:1;height:120px;overflow-y:auto;background:#020617;padding:8px;border-radius:8px;font-size:11px;"></div>
+            <!-- Sütun 3: Sohbet -->
+            <div style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;min-height:190px;">
+              <div style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Sohbet</div>
+              <div id="online-chat-log" style="flex:1;height:130px;overflow-y:auto;background:#020617;padding:8px;border-radius:8px;font-size:11px;"></div>
               <div style="display:flex;gap:4px;">
                 <input id="online-chat-input" placeholder="Mesaj yaz..." style="flex:1;min-width:0;padding:6px 8px;border-radius:6px;background:#020617;border:1px solid rgba(255,255,255,0.14);color:#fff;font-size:11px;" />
                 <button type="button" class="secondary-btn" id="btn-send-online-chat" style="padding:6px 10px;font-size:11px;">Gönder</button>
@@ -733,6 +727,7 @@ const backToLobby = (isOpponentLeft = false) => {
   net.leaveRoom();
   waitingRoomView.classList.add('hidden');
   waitingRoomView.style.display = 'none';
+  document.body.classList.remove('in-room');
   lobbyMainGrid.classList.remove('hidden');
   lobbyMainGrid.style.display = 'grid';
   game.setDemoMode(true);
@@ -908,6 +903,7 @@ const openWaiting = (room: RoomState) => {
   }
   waitingRoomView.classList.remove('hidden');
   waitingRoomView.style.display = 'flex';
+  document.body.classList.add('in-room');
   const rNameEl = document.getElementById('online-room-name');
   if (rNameEl) rNameEl.textContent = room.name || 'Oda';
   document.getElementById('online-room-code')!.textContent = room.code;
@@ -1010,6 +1006,7 @@ document.getElementById('btn-leave-online')!.addEventListener('click', () => {
   net.leaveRoom();
   waitingRoomView.classList.add('hidden');
   waitingRoomView.style.display = 'none';
+  document.body.classList.remove('in-room');
   lobbyMainGrid.classList.remove('hidden');
 });
 

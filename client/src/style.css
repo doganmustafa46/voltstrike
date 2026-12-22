@@ -327,8 +327,16 @@ body {
 
 @media (orientation: landscape) and (max-height: 520px) {
   body:not(.in-match) .scoreboard-bar,
+.waiting-room-3col { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+@media (max-width: 768px) { .waiting-room-3col { grid-template-columns: 1fr; } }
+body.in-room .lobby-topbar, body.in-room #controls-hint { display: none !important; }
+
 .rooms-2col-grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: stretch; min-height: 360px; }
-@media (max-width: 768px) { .rooms-2col-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .waiting-room-3col { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+@media (max-width: 768px) { .waiting-room-3col { grid-template-columns: 1fr; } }
+body.in-room .lobby-topbar, body.in-room #controls-hint { display: none !important; }
+
+.rooms-2col-grid { grid-template-columns: 1fr; } }
 
 body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
@@ -394,8 +402,16 @@ body:not(.in-match) canvas#game {
 
 /* FC 27 Modern Clean Lobby Theme */
 body:not(.in-match) .scoreboard-bar,
+.waiting-room-3col { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+@media (max-width: 768px) { .waiting-room-3col { grid-template-columns: 1fr; } }
+body.in-room .lobby-topbar, body.in-room #controls-hint { display: none !important; }
+
 .rooms-2col-grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: stretch; min-height: 360px; }
-@media (max-width: 768px) { .rooms-2col-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .waiting-room-3col { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+@media (max-width: 768px) { .waiting-room-3col { grid-template-columns: 1fr; } }
+body.in-room .lobby-topbar, body.in-room #controls-hint { display: none !important; }
+
+.rooms-2col-grid { grid-template-columns: 1fr; } }
 
 body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
