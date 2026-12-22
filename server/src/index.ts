@@ -1,5 +1,5 @@
 import express from 'express';
-import { sanitizePlayerName, censorProfanity } from './profanity.js';
+import { sanitizePlayerName, censorProfanity, containsProfanity } from './profanity.js';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -524,6 +524,10 @@ const feedbackLogs: any[] = [];
 app.post('/api/feedback', async (req, res) => {
   try {
     const { type, username, playerId, rankInfo, tab, device, ping, message, screenshot, meta } = req.body || {};
+    if (containsProfanity(String(message || ''))) {
+      res.status(400).json({ ok: false, error: 'yavsak düzgün yaz yazacaksan' });
+      return;
+    }
     const entry = {
       id: `fb-${Date.now()}`,
       type: type === 'Öneri' ? 'Öneri' : 'Hata',

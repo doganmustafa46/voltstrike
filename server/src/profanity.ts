@@ -1,7 +1,8 @@
 const PROFANITY_LIST = [
-  'yavsak', 'yvsak', 'yvsk', 'pic', 'orospu', 'orsp', 'amk', 'aq', 'mk', 'sik', 'siktir', 'sktr', 'oc',
-  'got', 'pust', 'pezevenk', 'kahpe', 'serefsiz', 'ibne', 'gerizekali', 'aptal', 'salak', 'dangalak',
-  'okuz', 'kaltak', 'surtuk', 'fahise', 'bok', 'tasak', 'yarak', 'yarrak', 'amcik', 'gavat', 'munafik',
+  'yavsak', 'yvsak', 'yvsk', 'pic', 'pc', 'orospu', 'orsp', 'amk', 'aq', 'mk', 'sik', 'sikim', 'siktir', 'sktr', 'oc',
+  'got', 'pust', 'pezevenk', 'pzv', 'kahpe', 'serefsiz', 'haysiyetsiz', 'ibne', 'gerizekali', 'aptal', 'salak', 'dangalak',
+  'okuz', 'kaltak', 'surtuk', 'fahise', 'bok', 'tasak', 'tassak', 'tasag', 'dasak', 'dassak', 'dasag', 'yarak', 'yarrak',
+  'amcik', 'gavat', 'munafik', 'koyim', 'koyayim', 'anasini', 'bacini', 'keserim', 'oldururum',
   'fuck', 'shit', 'bitch', 'asshole', 'dick', 'cunt', 'whore', 'slut', 'bastard',
   'nigger', 'faggot', 'retard', 'idiot', 'moron',
 ];
