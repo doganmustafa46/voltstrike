@@ -568,7 +568,22 @@ document.getElementById('btn-fullscreen')!.addEventListener('click', () => {
   }
 });
 
+type MetricKey = 'visits' | 'matchesStarted' | 'matchesCompleted' | 'rematches' | 'roomsCreated' | 'invitesCopied' | 'inviteJoins';
+const trackMetric = (key: MetricKey) => {
+  try {
+    const raw = localStorage.getItem('neon_metrics');
+    const data = raw ? JSON.parse(raw) : {};
+    data[key] = (Number(data[key]) || 0) + 1;
+    data.lastUpdated = new Date().toISOString();
+    localStorage.setItem('neon_metrics', JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+};
+trackMetric('visits');
+
 const startMatch = () => {
+  trackMetric('matchesStarted');
   canvas.style.visibility = 'visible';
   sound.setGameActive(true);
   document.body.classList.add('in-match');
@@ -602,7 +617,10 @@ document.getElementById('btn-start')!.addEventListener('click', () => {
   }
   startMatch();
 });
-document.getElementById('btn-rematch')!.addEventListener('click', startMatch);
+document.getElementById('btn-rematch')!.addEventListener('click', () => {
+  trackMetric('rematches');
+  startMatch();
+});
 document.getElementById('btn-restart-pause')!.addEventListener('click', startMatch);
 
 const togglePause = () => {
@@ -880,6 +898,7 @@ document.querySelectorAll('#room-filter-group button').forEach((btn) => {
 
 document.getElementById('btn-create-online')!.addEventListener('click', async () => {
   const rm = await net.createRoom(`${getPilot()} Odası`, '1v1', getPilot());
+  if (rm) trackMetric('roomsCreated');
   if (rm) openWaiting(rm);
 });
 
@@ -1218,6 +1237,7 @@ document.getElementById('btn-copy-invite')?.addEventListener('click', () => {
   const url = `${window.location.origin}/?room=${net.currentRoom.code}`;
   void navigator.clipboard?.writeText(url);
   showToast('🔗 Davet linki kopyalandı!');
+  trackMetric('invitesCopied');
   const btn = document.getElementById('btn-copy-invite')!;
   btn.textContent = '✓ Kopyalandı!';
   setTimeout(() => (btn.textContent = '🔗 Davet Linki Kopyala'), 1500);
@@ -1234,7 +1254,10 @@ if (urlRoom) {
   if (codeInp) codeInp.value = urlRoom;
   const autoJoinFromUrl = async () => {
     const rm = await net.joinRoom(urlRoom, getPilot());
-    if (rm) openWaiting(rm);
+    if (rm) {
+      trackMetric('inviteJoins');
+      openWaiting(rm);
+    }
     else {
       const spec = await net.spectateRoom(urlRoom, getPilot());
       if (spec) {
@@ -1299,6 +1322,7 @@ game.onAnnounce = (text) => {
 };
 
 game.onMatchAnalysis = (a) => {
+  trackMetric('matchesCompleted');
   finishAnalysis.innerHTML = `
     <div>⚡ En Hızlı Şut: <b>${a.maxKmh} KM/S</b></div>
     <div>🎯 Şut / İsabet: <b>${a.shots} / ${a.shotsOnTarget}</b></div>
