@@ -116,7 +116,7 @@ canvas#arena {
   position: absolute;
   inset: 0;
   background: rgba(5, 8, 20, 0.84);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 15, 30, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -441,7 +441,7 @@ body:not(.in-match) canvas#game {
 
 #lobby-overlay {
   background: radial-gradient(circle at 20% 25%, rgba(0, 240, 255, 0.14), transparent 45%), radial-gradient(circle at 80% 70%, rgba(255, 0, 168, 0.12), transparent 48%), rgba(2, 6, 23, 0.65) !important;
-  backdrop-filter: blur(3px) !important;
+  background: rgba(12, 18, 34, 0.92) !important;
 }
 #lobby-overlay .modal-card {
   max-width: 1440px !important;
@@ -466,18 +466,15 @@ body:not(.in-match) canvas#game {
 
 /* Broadcast Esports Scoreboard HUD */
 #hud-bar {
-  background: rgba(8, 13, 28, 0.72) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  background: rgba(8, 13, 28, 0.92) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 14px !important;
   margin-top: 8px !important;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
 }
 #hud-bar button {
-  background: rgba(15, 23, 42, 0.75) !important;
+  background: rgba(15, 23, 42, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  backdrop-filter: blur(6px) !important;
   border-radius: 8px !important;
 }
 
@@ -530,4 +527,26 @@ body:not(.in-match) #hud-bar,
 body:not(.in-match) .hud,
 body:not(.in-match) .scoreboard-bar {
   display: none !important;
+}
+
+/* Mobile 100dvh, canvas touch-action & nav overflow */
+html, body, #app {
+  height: 100dvh;
+  overflow: hidden;
+}
+canvas, #game-canvas, canvas#game {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hidden {
+  display: none !important;
+}
+@media (max-width: 768px) {
+  #main-nav-group {
+    overflow-x: auto;
+    white-space: nowrap;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
 }

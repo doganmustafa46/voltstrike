@@ -172,7 +172,8 @@ export class NeonHockeyGame {
     this.ctx = ctx;
     this.canvas.width = ARENA_W;
     this.canvas.height = ARENA_H;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 768;
+    const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvas.width = ARENA_W * dpr;
     this.canvas.height = ARENA_H * dpr;
     this.staticArenaCanvas = document.createElement('canvas');
@@ -1007,7 +1008,8 @@ export class NeonHockeyGame {
 
   public render(): void {
     const c = this.ctx;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 768;
+    const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save();
     if (this.shakeTimer > 0) {
@@ -1065,7 +1067,7 @@ export class NeonHockeyGame {
     c.save();
     c.lineWidth = 5;
     c.strokeStyle = leftCol;
-    c.shadowBlur = 16;
+    c.shadowBlur = window.innerWidth < 900 ? 0 : 6;
     c.shadowColor = leftCol;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 12);
@@ -1136,7 +1138,7 @@ export class NeonHockeyGame {
       c.translate(bp.x, bp.y);
       c.strokeStyle = `rgba(74, 222, 128, ${pulse})`;
       c.shadowColor = '#4ade80';
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 14;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 6;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(0, 0, bp.r, 0, Math.PI * 2);
@@ -1156,7 +1158,7 @@ export class NeonHockeyGame {
       c.save();
       c.strokeStyle = b.color;
       c.shadowColor = b.color;
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 8;
       c.lineWidth = 3.5;
       c.fillStyle = 'rgba(15, 23, 42, 0.92)';
       c.beginPath();
@@ -1268,7 +1270,7 @@ export class NeonHockeyGame {
       }
       c.fillStyle = puckPal.fill;
       c.shadowColor = puckPal.shadow;
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 8;
       c.beginPath();
       c.arc(puck.x, puck.y, puck.radius, 0, Math.PI * 2);
       c.fill();
@@ -1281,7 +1283,7 @@ export class NeonHockeyGame {
       c.globalAlpha = Math.max(0, rg.life / 0.28);
       c.strokeStyle = rg.color;
       c.shadowColor = rg.color;
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 14;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 6;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
@@ -1330,7 +1332,7 @@ export class NeonHockeyGame {
       c.fillRect(ARENA_W / 2 - boxW / 2, ARENA_H / 2 - 44, boxW, 72);
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f59e0b';
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 8;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(this.goalBannerText, ARENA_W / 2, ARENA_H / 2 - 8);
@@ -1345,7 +1347,7 @@ export class NeonHockeyGame {
       c.fill();
       c.fillStyle = '#22d3ee';
       c.shadowColor = '#22d3ee';
-      c.shadowBlur = window.innerWidth < 900 ? 0 : 22;
+      c.shadowBlur = window.innerWidth < 900 ? 0 : 8;
       c.font = '900 58px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
@@ -1360,7 +1362,7 @@ export class NeonHockeyGame {
     c.strokeStyle = color;
     c.lineWidth = 4;
     c.shadowColor = color;
-    c.shadowBlur = window.innerWidth < 900 ? 0 : 16;
+    c.shadowBlur = window.innerWidth < 900 ? 0 : 6;
     c.fillStyle = '#0f172a';
     c.beginPath();
     c.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
