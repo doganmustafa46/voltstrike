@@ -518,3 +518,35 @@ io.on('connection', (sock) => {
     });
   });
 });
+
+// Kapalı Beta Hata/Öneri Bildirim Endpoint'i
+const feedbackLogs: any[] = [];
+app.post('/api/feedback', async (req, res) => {
+  try {
+    const { type, message, screenshot, meta } = req.body || {};
+    const entry = {
+      id: `fb-${Date.now()}`,
+      type: type === 'Öneri' ? 'Öneri' : 'Hata',
+      message: String(message || '').slice(0, 2000),
+      hasScreenshot: Boolean(screenshot),
+      screenshot: typeof screenshot === 'string' ? screenshot.slice(0, 500000) : '',
+      meta: meta || {},
+      createdAt: new Date().toISOString(),
+    };
+    feedbackLogs.push(entry);
+    if (feedbackLogs.length > 200) feedbackLogs.shift();
+    const webhookUrl = process.env.FEEDBACK_WEBHOOK_URL;
+    if (webhookUrl) {
+      fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: `[VOLTSTRIKE ${entry.type}] ${entry.message}\nMeta: ${JSON.stringify(entry.meta)}`,
+        }),
+      }).catch(() => {});
+    }
+    res.json({ ok: true, id: entry.id });
+  } catch {
+    res.status(500).json({ ok: false });
+  }
+});

@@ -2935,3 +2935,155 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
   (window as any).__voltstrikeRanked = isRankedMatch;
   startMatch();
 });
+
+// Kapalı Beta Karşılama Modalı & Ekran Alıntılı Hata/Öneri Sistemi
+(() => {
+  if (!localStorage.getItem('betaNoticeSeen')) {
+    const bm = document.createElement('div');
+    bm.id = 'beta-welcome-modal';
+    bm.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1300;display:flex;align-items:center;justify-content:center;';
+    bm.innerHTML = `
+      <div style="width:min(420px,92vw);background:#0b1120;border:1px solid rgba(0,240,255,0.35);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:17px;font-weight:900;color:#fbbf24;">🚧 BETA TEST SÜRÜMÜ</div>
+        <div style="font-size:13px;line-height:1.5;color:#cbd5e1;">Oyun henüz geliştirme aşamasında. Eksik veya hata bulursan boş yapma, sağ alttaki 'Hata / Öneri' butonundan ekran görüntüsüyle gönder. En iyi bug'ı bulan kazanır!</div>
+        <button type="button" id="btn-beta-start" class="primary-btn" style="padding:10px 16px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">Tamam, Test Başlasın</button>
+      </div>
+    `;
+    document.body.appendChild(bm);
+    document.getElementById('btn-beta-start')?.addEventListener('click', () => {
+      localStorage.setItem('betaNoticeSeen', 'true');
+      bm.remove();
+    });
+  }
+
+  const fbBtn = document.createElement('button');
+  fbBtn.id = 'btn-beta-feedback';
+  fbBtn.type = 'button';
+  fbBtn.textContent = '🐞 Hata / Öneri';
+  fbBtn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:800;padding:8px 12px;border-radius:999px;background:#0b1120;color:#fbbf24;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:800;cursor:pointer;';
+  document.body.appendChild(fbBtn);
+
+  const fm = document.createElement('div');
+  fm.id = 'beta-feedback-modal';
+  fm.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1350;align-items:center;justify-content:center;';
+  fm.innerHTML = `
+    <div style="width:min(460px,94vw);max-height:88vh;overflow-y:auto;background:#0b1120;border:1px solid rgba(56,189,248,0.3);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:15px;font-weight:900;color:#f8fafc;">🐞 Hata / Öneri Bildir</span>
+        <button type="button" id="fb-close" class="secondary-btn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="seg-btn active" data-fb-type="Hata" style="flex:1;padding:6px;font-size:12px;">Hata</button>
+        <button type="button" class="seg-btn" data-fb-type="Öneri" style="flex:1;padding:6px;font-size:12px;">Öneri</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="fb-capture" class="secondary-btn" style="padding:6px 10px;font-size:11px;color:#00f0ff;border-color:rgba(0,240,255,0.4);">📸 Anlık Ekranı Yakala</button>
+        <label class="secondary-btn" style="padding:6px 10px;font-size:11px;cursor:pointer;">📁 Dosya Yükle<input type="file" id="fb-file" accept="image/*" style="display:none;" /></label>
+        <span style="font-size:10px;color:#64748b;">veya Ctrl+V yapıştır</span>
+      </div>
+      <img id="fb-preview" style="display:none;max-height:110px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);object-fit:contain;background:#020617;" />
+      <textarea id="fb-text" rows="3" placeholder="Sorunu veya önerini kısaca yaz..." style="padding:10px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:12px;resize:vertical;"></textarea>
+      <div id="fb-tech" style="font-size:10px;color:#64748b;"></div>
+      <div id="fb-err" style="display:none;font-size:11px;color:#f87171;font-weight:700;"></div>
+      <button type="button" id="fb-send" class="primary-btn" style="padding:10px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;">Gönder</button>
+    </div>
+  `;
+  document.body.appendChild(fm);
+
+  let fbType = 'Hata';
+  let fbShot = '';
+
+  fm.querySelectorAll('[data-fb-type]').forEach((b) => {
+    b.addEventListener('click', () => {
+      fm.querySelectorAll('[data-fb-type]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      fbType = (b as HTMLElement).dataset.fbType || 'Hata';
+    });
+  });
+
+  const setShot = (dataUrl: string) => {
+    fbShot = dataUrl;
+    const img = document.getElementById('fb-preview') as HTMLImageElement;
+    if (img) {
+      img.src = dataUrl;
+      img.style.display = dataUrl ? 'block' : 'none';
+    }
+  };
+
+  fbBtn.addEventListener('click', () => {
+    const activeTab = document.querySelector('#main-nav-group .active')?.textContent?.trim() || 'Oyna';
+    const tech = document.getElementById('fb-tech');
+    if (tech) {
+      tech.textContent = `Sekme: ${activeTab} • Oyuncu: ${getPilot() || 'Misafir'} • ${window.innerWidth}x${window.innerHeight} • v1.1`;
+    }
+    const err = document.getElementById('fb-err');
+    if (err) err.style.display = 'none';
+    fm.style.display = 'flex';
+  });
+
+  document.getElementById('fb-close')?.addEventListener('click', () => { fm.style.display = 'none'; });
+  document.getElementById('fb-capture')?.addEventListener('click', () => {
+    const cv = document.querySelector('canvas#game, #game-canvas') as HTMLCanvasElement | null;
+    if (cv) {
+      try { setShot(cv.toDataURL('image/jpeg', 0.6)); return; } catch {}
+    }
+    const tmp = document.createElement('canvas');
+    tmp.width = 320; tmp.height = 180;
+    const ctx = tmp.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 320, 180);
+      ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`VOLTSTRIKE ${window.innerWidth}x${window.innerHeight}`, 16, 40);
+      setShot(tmp.toDataURL('image/jpeg', 0.7));
+    }
+  });
+
+  document.getElementById('fb-file')?.addEventListener('change', (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => setShot(String(r.result || ''));
+    r.readAsDataURL(f);
+  });
+
+  fm.addEventListener('paste', (e: ClipboardEvent) => {
+    const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith('image/'));
+    const f = item?.getAsFile();
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => setShot(String(r.result || ''));
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('fb-send')?.addEventListener('click', async () => {
+    const txt = (document.getElementById('fb-text') as HTMLTextAreaElement).value.trim();
+    const err = document.getElementById('fb-err')!;
+    const low = txt.toLocaleLowerCase('tr-TR');
+    const junk = ['çöp', 'kötü', 'boş', 'berbat', 'leş'];
+    if (!fbShot && (txt.length < 8 || junk.includes(low))) {
+      err.textContent = 'Kanıtsız boş yapma! Hata varsa ekran görüntüsü ekle ya da ne olduğunu adam akıllı yaz.';
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    try {
+      await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: fbType,
+          message: txt,
+          screenshot: fbShot,
+          meta: { pilot: getPilot() || 'Misafir', res: `${window.innerWidth}x${window.innerHeight}`, version: 'v1.1' },
+        }),
+      });
+      fm.style.display = 'none';
+      (document.getElementById('fb-text') as HTMLTextAreaElement).value = '';
+      setShot('');
+      game.onAnnounce?.('Geri bildirimin iletildi, eyvallah!');
+    } catch {
+      err.textContent = 'Gönderim başarısız, lütfen tekrar dene.';
+      err.style.display = 'block';
+    }
+  });
+})();
