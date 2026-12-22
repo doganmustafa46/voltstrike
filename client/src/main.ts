@@ -97,22 +97,41 @@ app.innerHTML = `
         </div>
 
         <!-- Odalar & Çevrimiçi Oyuncular Tam Ekran Sekmesi -->
-        <div id="nav-rooms-view" class="hidden" style="display:none;grid-template-columns:1fr 320px;gap:14px;">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="field-label">Açık Odalar</div>
-              <div class="btn-row" id="room-filter-group">
-                <button type="button" class="seg-btn active" data-filter="all" style="padding:4px 8px;font-size:11px;">Tümü</button>
-                <button type="button" class="seg-btn" data-filter="waiting" style="padding:4px 8px;font-size:11px;">Bekliyor</button>
-                <button type="button" class="seg-btn" data-filter="playing" style="padding:4px 8px;font-size:11px;">Oynanıyor</button>
-              </div>
+        <div id="nav-rooms-view" class="hidden" style="display:none;flex-direction:column;gap:16px;width:100%;max-width:1040px;margin:16px auto 0;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);">
+            <button type="button" class="primary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="padding:10px 18px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;box-shadow:0 0 18px rgba(0,240,255,0.35);">+ Oda Oluştur</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="rooms-join-code-input" maxlength="6" placeholder="ODA KODU" style="width:120px;padding:9px 12px;border-radius:10px;background:#070b18;border:1px solid rgba(255,255,255,0.14);color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:1px;" />
+              <button type="button" class="secondary-btn" onclick="const v=(document.getElementById('rooms-join-code-input') as HTMLInputElement)?.value?.trim().toUpperCase();if(v){const j=document.getElementById('join-code-input') as HTMLInputElement;if(j)j.value=v;document.getElementById('btn-join-code')?.click();}" style="padding:9px 14px;font-size:12px;font-weight:800;color:#00f0ff;border-color:rgba(0,240,255,0.4);">Katıl</button>
             </div>
-            <div id="online-rooms-list" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div class="field-label">Çevrimiçi Oyuncular</div>
-            <div id="online-players-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;"></div>
+
+          <div class="rooms-2col-grid">
+            <div style="display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:13px;font-weight:900;color:#f8fafc;letter-spacing:0.6px;">AÇIK ODALAR</span>
+                  <span id="rooms-count-badge" style="padding:2px 8px;border-radius:999px;background:rgba(0,240,255,0.15);color:#00f0ff;font-size:11px;font-weight:800;">0</span>
+                </div>
+                <div class="btn-row" id="room-filter-group">
+                  <button type="button" class="seg-btn active" data-filter="all" style="padding:4px 10px;font-size:11px;">Tümü</button>
+                  <button type="button" class="seg-btn" data-filter="waiting" style="padding:4px 10px;font-size:11px;">Bekliyor</button>
+                  <button type="button" class="seg-btn" data-filter="playing" style="padding:4px 10px;font-size:11px;">Oynanıyor</button>
+                </div>
+              </div>
+              <div id="online-rooms-list" style="flex:1;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:13px;font-weight:900;color:#f8fafc;letter-spacing:0.6px;">ÇEVRİMİÇİ OYUNCULAR</span>
+                <span id="players-count-badge" style="padding:2px 8px;border-radius:999px;background:rgba(74,222,128,0.15);color:#4ade80;font-size:11px;font-weight:800;">0</span>
+              </div>
+              <div id="online-players-list" style="flex:1;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;"></div>
+            </div>
           </div>
+
+          <div style="margin-top:24px;text-align:center;font-size:12px;color:#64748b;">İpucu: Bir oda kodunu paylaşarak arkadaşını anında maça davet edebilirsin.</div>
         </div>
 
         <!-- Turnuva Tam Ekran Sekmesi -->
