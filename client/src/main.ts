@@ -1291,6 +1291,37 @@ const getLeagueTier = (mmr: number) => {
   return { name: '⚡ Amatör Lig', next: 1100, min: 0 };
 };
 
+const calculatePromoRelegationCount = (n: number, tierName: string) => {
+  let promote = 0;
+  let relegate = 0;
+  if (n < 4) { promote = n > 0 ? 1 : 0; relegate = 0; }
+  else if (n < 8) { promote = 1; relegate = 1; }
+  else if (n < 15) { promote = 2; relegate = 2; }
+  else { promote = Math.floor(n * 0.20); relegate = Math.floor(n * 0.20); }
+  if (tierName.includes('Amatör')) relegate = 0;
+  if (tierName.includes('Süper')) promote = 0;
+  return { promote, relegate };
+};
+
+const getTurkeyWeekInfo = () => {
+  const nowUtc = Date.now();
+  const trOffset = 3 * 3600 * 1000;
+  const trNow = new Date(nowUtc + trOffset);
+  const day = trNow.getUTCDay(); // 0=Sun, 1=Mon
+  const diffToMon = (day === 0 ? -6 : 1 - day);
+  const mon = new Date(trNow);
+  mon.setUTCDate(trNow.getUTCDate() + diffToMon);
+  mon.setUTCHours(0, 0, 0, 0);
+  const nextMonMs = mon.getTime() + 7 * 86400 * 1000;
+  const remMs = Math.max(0, nextMonMs - trNow.getTime());
+  const days = Math.floor(remMs / 86400000);
+  const hours = Math.floor((remMs % 86400000) / 3600000);
+  const yearStart = new Date(Date.UTC(mon.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((mon.getTime() - yearStart.getTime()) / 86400000) + yearStart.getUTCDay() + 1) / 7);
+  const weekId = `${mon.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  return { weekId, countdown: `${days}g ${hours}s` };
+};
+
 const renderLeagueView = () => {
   const lv = document.getElementById('nav-league-view');
   if (!lv) return;
@@ -1298,10 +1329,26 @@ const renderLeagueView = () => {
   const tier = getLeagueTier(mmr);
   const pct = tier.next ? Math.min(100, Math.round(((mmr - tier.min) / (tier.next - tier.min)) * 100)) : 100;
   const rem = tier.next ? Math.max(0, tier.next - mmr) : 0;
+  const week = getTurkeyWeekInfo();
+  const prevWeek = localStorage.getItem('neon_league_week_id');
+  if (prevWeek && prevWeek !== week.weekId) {
+    localStorage.setItem('neon_league_week_id', week.weekId);
+  } else if (!prevWeek) {
+    localStorage.setItem('neon_league_week_id', week.weekId);
+  }
+
+  const standingsEl = document.getElementById('online-standings-list');
+  const rowsCount = standingsEl ? standingsEl.children.length : 0;
+  const { promote, relegate } = calculatePromoRelegationCount(rowsCount, tier.name);
+  const promoText = tier.name.includes('Süper')
+    ? 'Bu hafta: 1. olan haftanın şampiyonu olur'
+    : `Bu hafta: İlk ${promote} üst lige çıkar${relegate > 0 ? ` • Son ${relegate} alt lige düşer` : ' • Düşme yok'}`;
+
   lv.innerHTML = `
     <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span style="font-size:18px;font-weight:900;color:#f8fafc;">${tier.name}</span>
+        <span style="font-size:11px;font-weight:700;color:#94a3b8;">⏳ Hafta bitimine: <b style="color:#00f0ff;">${week.countdown}</b> (${week.weekId})</span>
         <span style="font-size:14px;font-weight:800;color:#00f0ff;">${mmr} MMR</span>
       </div>
       <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
@@ -1313,9 +1360,26 @@ const renderLeagueView = () => {
     <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px;">
       <span style="font-size:13px;font-weight:900;color:#f8fafc;">${tier.name} — Haftalık Puan Tablosu</span>
       <div style="font-size:12px;color:#94a3b8;">Amatör Lig (&lt;1100) • 3. Lig (1100+) • 2. Lig (1300+) • 1. Lig (1500+) • Süper Lig (1800+)</div>
-      <div id="league-standings-list" style="font-size:12px;color:#cbd5e1;">${document.getElementById('online-standings-list')?.innerHTML || 'Henüz kayıtlı sıralama yok.'}</div>
+      <div id="league-standings-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">${standingsEl?.innerHTML || 'Henüz kayıtlı sıralama yok.'}</div>
+      <div style="margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#94a3b8;">${promoText}</div>
     </div>
   `;
+
+  const listEl = lv.querySelector('#league-standings-list');
+  if (listEl && rowsCount > 0) {
+    const kids = Array.from(listEl.children) as HTMLElement[];
+    kids.forEach((el, i) => {
+      if (promote > 0 && i < promote) {
+        el.style.borderLeft = '3px solid #22d3ee';
+        el.style.paddingLeft = '8px';
+        el.title = 'Yükselir';
+      } else if (relegate > 0 && i >= kids.length - relegate) {
+        el.style.borderLeft = '3px solid #ef4444';
+        el.style.paddingLeft = '8px';
+        el.title = 'Düşer';
+      }
+    });
+  }
 };
 
 const updateProfileUI = () => {
