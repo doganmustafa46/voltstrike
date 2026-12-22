@@ -1099,6 +1099,13 @@ const renderTrailsAndQuests = () => {
 renderTrailsAndQuests();
 
 game.onShotSpeed = (kmh) => {
+  if (kmh >= 150) {
+    const toast = document.createElement('div');
+    toast.textContent = `⚡ SÜPER ŞUT! ${kmh} KM/S`;
+    toast.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);color:#fbbf24;border:1px solid rgba(251,191,36,0.65);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.45);';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 1200);
+  }
   const prev = Number(localStorage.getItem('neon_max_kmh') || 0);
   if (kmh > prev) {
     localStorage.setItem('neon_max_kmh', String(kmh));
