@@ -80,10 +80,16 @@ app.innerHTML = `
 
             <!-- Sağ Kolon: Oyun Başlatma Merkezi -->
             <div style="display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);box-shadow:0 0 28px rgba(0,240,255,0.08);">
-              <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px 20px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 24px rgba(0,240,255,0.45);display:flex;flex-direction:column;align-items:center;gap:2px;">
-                <span style="font-size:17px;font-weight:900;letter-spacing:0.8px;">🏆 DERECELİ MAÇ</span>
-                <span style="font-size:11px;font-weight:700;opacity:0.8;">Ligde Yüksel</span>
-              </button>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+                <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:12px 14px;border-radius:12px;background:#00f0ff;color:#020617;border:none;box-shadow:0 0 20px rgba(0,240,255,0.4);display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="font-size:15px;font-weight:900;letter-spacing:0.6px;">🏆 DERECELİ MAÇ</span>
+                  <span style="font-size:10px;font-weight:700;opacity:0.8;">Ligde Yüksel • MMR</span>
+                </button>
+                <button type="button" class="secondary-btn" id="btn-quick-casual" style="width:100%;padding:12px 14px;border-radius:12px;background:rgba(7,11,24,0.9);color:#00f0ff;border:1px solid rgba(0,240,255,0.55);display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="font-size:15px;font-weight:900;letter-spacing:0.6px;">⚡ HIZLI MAÇ</span>
+                  <span style="font-size:10px;font-weight:700;color:#94a3b8;">MMR Etkilemez • Isınma</span>
+                </button>
+              </div>
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <button type="button" class="secondary-btn" id="btn-create-online" style="padding:10px;border-color:rgba(0,240,255,0.45);color:#00f0ff;background:rgba(7,11,24,0.85);display:flex;flex-direction:column;align-items:center;gap:2px;">
@@ -2909,4 +2915,23 @@ net.socket.on('spectator_react_fx', (data: { side: 'p1' | 'p2'; emoji: string })
   fx.style.left = data?.side === 'p2' ? `${72 + Math.random() * 14}%` : `${14 + Math.random() * 14}%`;
   document.body.appendChild(fx);
   setTimeout(() => fx.remove(), 1150);
+});
+
+let isRankedMatch = true;
+(window as any).__voltstrikeRanked = true;
+document.getElementById('btn-start')?.addEventListener('click', () => {
+  isRankedMatch = true;
+  (window as any).__voltstrikeRanked = true;
+}, true);
+document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
+  const cur = getPilot();
+  if (!cur || cur.trim().length < 3 || containsProfanity(cur)) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    requireUsername(() => document.getElementById('btn-quick-casual')?.click());
+    return;
+  }
+  isRankedMatch = false;
+  (window as any).__voltstrikeRanked = isRankedMatch;
+  startMatch();
 });
