@@ -1228,9 +1228,11 @@ document.getElementById('btn-quick-online')?.addEventListener('click', async () 
   if (rm) openWaiting(rm);
 });
 
-const urlRoom = new URLSearchParams(window.location.search).get('room');
+const urlRoom = new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase();
 if (urlRoom) {
-  net.socket.once('connect', async () => {
+  const codeInp = document.getElementById('room-code-input') as HTMLInputElement | null;
+  if (codeInp) codeInp.value = urlRoom;
+  const autoJoinFromUrl = async () => {
     const rm = await net.joinRoom(urlRoom, getPilot());
     if (rm) openWaiting(rm);
     else {
@@ -1240,7 +1242,9 @@ if (urlRoom) {
         else openWaiting(spec);
       }
     }
-  });
+  };
+  if (net.socket.connected) void autoJoinFromUrl();
+  else net.socket.once('connect', () => void autoJoinFromUrl());
 }
 
 let last = performance.now();
