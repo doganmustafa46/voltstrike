@@ -60,14 +60,7 @@ app.innerHTML = `
                 <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">🎯 Günlük Görev</span>
-                  <span style="font-size:11px;font-weight:700;color:#00f0ff;">${Math.min(1, Number(localStorage.getItem('neon_wins') || 0))}/1</span>
-                </div>
-                <span style="font-size:13px;color:#e2e8f0;">1 Maç Kazan</span>
-                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(1, Number(localStorage.getItem('neon_wins') || 0)) * 100}%;background:#00f0ff;"></div></div>
-              </div>
+              <div id="lobby-daily-quest-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);"></div>
 
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);">
                 <span style="font-size:12px;font-weight:700;color:#cbd5e1;">🏆 En Yüksek Şut Hızı</span>
@@ -507,6 +500,7 @@ game.onMatchEnd = (winner, s1, s2) => {
       localStorage.setItem('neon_ice_prog', String(iceProg));
       if (iceProg >= 3) localStorage.setItem('neon_ice_trail', '1');
     }
+    advanceDailyQuest('match', { won: s1 > s2, goals: s1 });
     const finishWinnerEl = document.getElementById('finish-winner');
     if (finishWinnerEl) {
       const myName = getPilot();
@@ -1128,7 +1122,88 @@ const onlineCountEl = document.getElementById('online-count')!;
 const profileStatsEl = document.getElementById('profile-stats')!;
 let cachedPlayers: OnlinePlayer[] = [];
 
+type DailyQuestState = {
+  date: string;
+  id: 'win_1' | 'goals_5' | 'play_3' | 'shot_150';
+  title: string;
+  target: number;
+  progress: number;
+  rewardVC: number;
+  rewardXP: number;
+  claimed: boolean;
+};
+
+const DAILY_QUEST_POOL: Omit<DailyQuestState, 'date' | 'progress' | 'claimed'>[] = [
+  { id: 'win_1', title: '1 Maç Kazan', target: 1, rewardVC: 50, rewardXP: 40 },
+  { id: 'goals_5', title: '5 Gol At', target: 5, rewardVC: 40, rewardXP: 30 },
+  { id: 'play_3', title: '3 Maç Yap', target: 3, rewardVC: 35, rewardXP: 25 },
+  { id: 'shot_150', title: '150+ KM/S Şut Çek', target: 1, rewardVC: 60, rewardXP: 50 },
+];
+
+const getDailyQuest = (): DailyQuestState => {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = localStorage.getItem('neon_daily_quest');
+    if (raw) {
+      const parsed = JSON.parse(raw) as DailyQuestState;
+      if (parsed && parsed.date === today && parsed.id) return parsed;
+    }
+  } catch { /* ignore */ }
+  const idx = Math.floor(Math.random() * DAILY_QUEST_POOL.length);
+  const pick = DAILY_QUEST_POOL[idx];
+  const fresh: DailyQuestState = { ...pick, date: today, progress: 0, claimed: false };
+  localStorage.setItem('neon_daily_quest', JSON.stringify(fresh));
+  return fresh;
+};
+
+const renderLobbyDailyQuest = () => {
+  const box = document.getElementById('lobby-daily-quest-box');
+  if (!box) return;
+  const q = getDailyQuest();
+  const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+  const canClaim = q.progress >= q.target && !q.claimed;
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">🎯 Günlük Görev</span>
+      <span style="font-size:11px;font-weight:700;color:#00f0ff;">${q.progress}/${q.target} • +${q.rewardVC} VC</span>
+    </div>
+    <span style="font-size:13px;color:#e2e8f0;font-weight:600;">${q.title}</span>
+    <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:#00f0ff;transition:width 0.3s;"></div></div>
+    ${canClaim ? `<button type="button" id="btn-claim-daily-quest" style="margin-top:4px;padding:7px 10px;border-radius:8px;border:none;background:linear-gradient(90deg,#00f0ff,#22d3ee);color:#020617;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 0 14px rgba(0,240,255,0.45);">Ödülü Al (+${q.rewardVC} VC)</button>` : ''}
+    ${q.claimed ? `<span style="font-size:11px;font-weight:700;color:#4ade80;">✓ Alındı (Yarın yeni görev)</span>` : ''}
+  `;
+  document.getElementById('btn-claim-daily-quest')?.addEventListener('click', () => {
+    const cur = getDailyQuest();
+    if (cur.progress < cur.target || cur.claimed) return;
+    cur.claimed = true;
+    localStorage.setItem('neon_daily_quest', JSON.stringify(cur));
+    localStorage.setItem('neon_vc', String(Number(localStorage.getItem('neon_vc') || 0) + cur.rewardVC));
+    localStorage.setItem('neon_xp', String(Number(localStorage.getItem('neon_xp') || 0) + cur.rewardXP));
+    updateProfileUI();
+    renderLobbyDailyQuest();
+  });
+};
+
+const advanceDailyQuest = (type: 'match' | 'shot', data: { won?: boolean; goals?: number; kmh?: number }) => {
+  const q = getDailyQuest();
+  if (q.claimed || q.progress >= q.target) return;
+  let delta = 0;
+  if (type === 'match') {
+    if (q.id === 'win_1' && data.won) delta = 1;
+    else if (q.id === 'goals_5' && data.goals) delta = data.goals;
+    else if (q.id === 'play_3') delta = 1;
+  } else if (type === 'shot' && q.id === 'shot_150' && (data.kmh || 0) >= 150) {
+    delta = 1;
+  }
+  if (delta > 0) {
+    q.progress = Math.min(q.target, q.progress + delta);
+    localStorage.setItem('neon_daily_quest', JSON.stringify(q));
+    renderLobbyDailyQuest();
+  }
+};
+
 const updateProfileUI = () => {
+  renderLobbyDailyQuest();
   const wins = Number(localStorage.getItem('neon_wins') || 0);
   const losses = Number(localStorage.getItem('neon_losses') || 0);
   const streak = Number(localStorage.getItem('neon_streak') || 0);
@@ -1208,6 +1283,9 @@ game.onShotSpeed = (kmh) => {
     toast.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);color:#fbbf24;border:1px solid rgba(251,191,36,0.65);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,0.45);';
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 1200);
+  }
+  if (kmh >= 150) {
+    advanceDailyQuest('shot', { kmh });
   }
   const prev = Number(localStorage.getItem('neon_max_kmh') || 0);
   if (kmh > prev) {
