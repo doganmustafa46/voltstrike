@@ -189,14 +189,14 @@ app.innerHTML = `
         </div>
 
         <!-- Arena & Görünüm Ayarları Modalı -->
-        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);z-index:60;align-items:center;justify-content:center;">
-          <div class="modal-card" style="width:min(780px,95vw);max-height:92vh;overflow-y:auto;background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:18px;border-radius:16px;gap:12px;">
+        <div id="arena-settings-modal" class="hidden" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:1000;align-items:center;justify-content:center;">
+          <div class="modal-card" style="max-width:780px;width:92%;max-height:82vh;overflow-y:auto;background:#0b1120 !important;border:1px solid rgba(56,189,248,0.28);padding:18px 22px;border-radius:16px;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="modal-title" style="font-size:16px;">⚙️ Arena & Görünüm Ayarları</div>
+              <div class="modal-title" style="font-size:15px;">⚙️ Arena & Görünüm Ayarları</div>
               <button type="button" class="secondary-btn" id="btn-close-settings" style="padding:4px 10px;">✕</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start;">
-              <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:6px;">
                 <div style="font-size:10px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyun Ayarları</div>
                 <div>
                   <div class="field-label">Maç Süresi</div>
@@ -264,9 +264,9 @@ app.innerHTML = `
                   </div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div class="field-label">Canlı Arena Önizlemesi</div>
-                <canvas id="settings-arena-preview" width="420" height="236" style="width:100%;aspect-ratio:1000/560;border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:#020617;display:block;"></canvas>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+                <div class="field-label" style="align-self:flex-start;">Canlı Arena Önizlemesi</div>
+                <canvas id="settings-arena-preview" width="420" height="236" style="width:100%;max-width:300px;height:190px;border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:#020617;display:block;"></canvas>
               </div>
             </div>
             <button type="button" class="primary-btn" id="btn-save-settings" style="width:100%;padding:11px;font-size:13px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:10px;box-shadow:0 0 18px rgba(0,240,255,0.35);">💾 Ayarları Kaydet</button>
@@ -348,7 +348,7 @@ app.innerHTML = `
           <button type="button" class="secondary-btn" id="btn-restart-pause" style="padding:9px;font-size:12px;">Yeniden Başlat</button>
           <button type="button" class="secondary-btn" id="btn-lobby-pause" style="padding:9px;font-size:12px;">Ana Menü</button>
         </div>
-        <button type="button" class="secondary-btn" onclick="document.getElementById('btn-arena-settings')?.click()" style="width:100%;padding:8px;font-size:11px;color:#cbd5e1;border-color:rgba(255,255,255,0.14);">⚙️ Görünüm Ayarları</button>
+        <button type="button" class="secondary-btn" onclick="const m=document.getElementById('arena-settings-modal');if(m){m.classList.remove('hidden');m.style.display='flex';}" style="width:100%;padding:8px;font-size:11px;color:#cbd5e1;border-color:rgba(255,255,255,0.14);">⚙️ Görünüm Ayarları</button>
         <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:2px;">WASD/Fare: Hareket • Space/Sol Tık: Dash • 1-6: Tepki</div>
       </div>
     </div>
