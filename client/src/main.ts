@@ -1,4 +1,5 @@
 import './style.css';
+import { containsProfanity, sanitizePlayerName, censorProfanity } from './profanity';
 import { SoundEngine } from './audio';
 import { NeonHockeyGame } from './game';
 import { NetClient, type OnlinePlayer, type PublicRoom, type PublicTournament, type RoomState, type TournamentState } from './net';
@@ -768,18 +769,40 @@ const onlineRoomsList = document.getElementById('online-rooms-list')!;
 const onlineSlots = document.getElementById('online-slots')!;
 const onlineChatLog = document.getElementById('online-chat-log')!;
 const pilotNameInput = document.getElementById('pilot-name') as HTMLInputElement;
+if (pilotNameInput && containsProfanity(pilotNameInput.value)) {
+  const safe = sanitizePlayerName(pilotNameInput.value);
+  pilotNameInput.value = safe;
+  localStorage.setItem('neon_pilot', safe);
+}
 
 let roomFilter: 'all' | 'waiting' | 'playing' = 'all';
 let cachedRooms: PublicRoom[] = [];
 
 const getPilot = () => {
   const v = pilotNameInput.value.trim();
+  if (containsProfanity(v)) {
+    const safe = sanitizePlayerName(v);
+    pilotNameInput.value = safe;
+    localStorage.setItem('neon_pilot', safe);
+    return safe;
+  }
   const res = v.length >= 2 ? v.slice(0, 16) : 'Pilot';
   localStorage.setItem('neon_pilot', res);
   return res;
 };
 
+pilotNameInput.addEventListener('change', () => {
+  if (containsProfanity(pilotNameInput.value)) {
+    alert('Bu kullanıcı adı uygunsuz ifadeler içerdiği için kullanılamaz.');
+    const safe = sanitizePlayerName(pilotNameInput.value);
+    pilotNameInput.value = safe;
+    localStorage.setItem('neon_pilot', safe);
+    net.setName(safe);
+  }
+});
+
 pilotNameInput.addEventListener('input', () => {
+  if (containsProfanity(pilotNameInput.value)) return;
   const name = getPilot();
   net.setName(name);
 });
@@ -995,7 +1018,7 @@ document.getElementById('btn-start-online')!.addEventListener('click', () => {
 document.getElementById('btn-send-online-chat')!.addEventListener('click', () => {
   const inp = document.getElementById('online-chat-input') as HTMLInputElement;
   if (!inp.value.trim()) return;
-  net.sendChat(inp.value.trim(), getPilot());
+  net.sendChat(censorProfanity(inp.value.trim()), getPilot());
   inp.value = '';
 });
 

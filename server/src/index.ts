@@ -1,4 +1,5 @@
 import express from 'express';
+import { sanitizePlayerName, censorProfanity } from './profanity.js';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -171,14 +172,16 @@ io.on('connection', (socket) => {
   socket.on('create_room', (payload: { name: string; mode: '1v1' | '2v2'; pilotName: string }, cb) => {
     const code = genCode();
     const maxPlayers = payload.mode === '2v2' ? 4 : 2;
+    const safePilot = sanitizePlayerName(payload.pilotName);
+    const safeRoomName = payload.name ? censorProfanity(payload.name) : `${safePilot} Odası`;
     const room: Room = {
       code,
-      name: payload.name || `${payload.pilotName} Odası`,
+      name: safeRoomName,
       mode: payload.mode || '1v1',
       maxPlayers,
       status: 'waiting',
       hostId: socket.id,
-      players: [{ id: socket.id, name: payload.pilotName || 'Pilot', isHost: true, isAi: false }],
+      players: [{ id: socket.id, name: safePilot, isHost: true, isAi: false }],
       spectators: [],
     };
     rooms.set(code, room);
@@ -196,10 +199,11 @@ io.on('connection', (socket) => {
     if (room.players.length >= room.maxPlayers || room.status === 'playing') {
       return cb?.({ ok: false, error: 'Oda dolu veya maç başladı' });
     }
-    room.players.push({ id: socket.id, name: payload.pilotName || 'Pilot', isHost: false, isAi: false });
+    const safePilot = sanitizePlayerName(payload.pilotName);
+    room.players.push({ id: socket.id, name: safePilot, isHost: false, isAi: false });
     socket.join(room.code);
     io.to(room.code).emit('room_state', room);
-    io.to(room.code).emit('chat_message', { sender: 'Sistem', text: `${payload.pilotName} odaya katıldı.` });
+    io.to(room.code).emit('chat_message', { sender: 'Sistem', text: `${safePilot} odaya katıldı.` });
     broadcastRooms();
     cb?.({ ok: true, room });
   });
@@ -207,7 +211,7 @@ io.on('connection', (socket) => {
   socket.on('spectate_room', (payload: { code: string; pilotName: string }, cb) => {
     const room = rooms.get(payload.code?.toUpperCase());
     if (!room) return cb?.({ ok: false, error: 'Oda bulunamadı' });
-    room.spectators.push({ id: socket.id, name: payload.pilotName || 'İzleyici' });
+    room.spectators.push({ id: socket.id, name: sanitizePlayerName(payload.pilotName) });
     socket.join(room.code);
     io.to(room.code).emit('room_state', room);
     broadcastRooms();
@@ -215,7 +219,10 @@ io.on('connection', (socket) => {
   });
 
   socket.on('chat_message', (payload: { code: string; sender: string; text: string }) => {
-    io.to(payload.code).emit('chat_message', { sender: payload.sender, text: payload.text });
+    io.to(payload.code).emit('chat_message', {
+      sender: sanitizePlayerName(payload.sender),
+      text: censorProfanity(payload.text),
+    });
   });
 
   socket.on('start_match', (payload: { code: string; fillAi?: boolean }) => {
