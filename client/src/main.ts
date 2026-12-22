@@ -3067,7 +3067,7 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
     }
     err.style.display = 'none';
     try {
-      await fetch('/api/feedback', {
+      const resp = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -3077,10 +3077,15 @@ document.getElementById('btn-quick-casual')?.addEventListener('click', (e) => {
           meta: { pilot: getPilot() || 'Misafir', res: `${window.innerWidth}x${window.innerHeight}`, version: 'v1.1' },
         }),
       });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
       fm.style.display = 'none';
       (document.getElementById('fb-text') as HTMLTextAreaElement).value = '';
       setShot('');
-      game.onAnnounce?.('Geri bildirimin iletildi, eyvallah!');
+      const toast = document.createElement('div');
+      toast.textContent = 'Geri bildirimin iletildi, eyvallah!';
+      toast.style.cssText = 'position:fixed;bottom:64px;right:16px;z-index:1400;background:#0b1120;color:#4ade80;border:1px solid rgba(74,222,128,0.55);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:800;';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
     } catch {
       err.textContent = 'Gönderim başarısız, lütfen tekrar dene.';
       err.style.display = 'block';
