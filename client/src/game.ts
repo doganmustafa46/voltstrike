@@ -72,6 +72,7 @@ export class NeonHockeyGame {
   private demoMode = false;
   private lastGoalKmh = 0;
   private goldenGoalAnnounced = false;
+  private isSuddenDeath = false;
   private voltSurgeTriggered = false;
   private voltSurgeTimer = 0;
   private comboCount = 0;
@@ -237,6 +238,7 @@ export class NeonHockeyGame {
     this.shakeTimer = 0;
     this.paused = false;
     this.ended = false;
+    this.isSuddenDeath = false;
     this.particles = [];
     this.powerUps = [];
     this.shotHeatmap = [];
@@ -455,6 +457,7 @@ export class NeonHockeyGame {
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     if (this.timeLeft <= 0 && this.score1 === this.score2 && !this.goldenGoalAnnounced && !this.demoMode) {
       this.goldenGoalAnnounced = true;
+      this.isSuddenDeath = true;
       this.onAnnounce?.('⚡ ANİ ÖLÜM — SONRAKİ GOL KAZANIR!');
     }
     if (this.timeLeft <= 45 && !this.voltSurgeTriggered && !this.demoMode) {
@@ -900,7 +903,7 @@ export class NeonHockeyGame {
     this.goalBannerText = `${scorerName} GOL! • ${this.lastGoalKmh} KM/S`;
     this.spawnSparks(scorer === 1 ? ARENA_W - 20 : 20, ARENA_H / 2, scorer === 1 ? '#22d3ee' : '#f472b6', 28);
 
-    if (this.score1 >= this.config.targetScore || this.score2 >= this.config.targetScore || this.timeLeft <= 0) {
+    if (this.isSuddenDeath || this.score1 >= this.config.targetScore || this.score2 >= this.config.targetScore || this.timeLeft <= 0) {
       this.finishMatch();
       return;
     }

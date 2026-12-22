@@ -59,13 +59,12 @@ app.innerHTML = `
                 </div>
               </div>
               <button type="button" class="primary-btn" id="btn-start" style="width:100%;padding:14px;font-size:15px;font-weight:900;box-shadow:0 0 22px rgba(34,211,238,0.35);">⚡ HEMEN OYNA</button>
-              <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-                <span style="font-size:10px;color:#94a3b8;margin-right:2px;">Saha:</span>
-                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="padding:3px 7px;font-size:10px;">Koyu</button>
-                <button type="button" class="seg-btn" data-lobby-theme="ice" style="padding:3px 7px;font-size:10px;">Buz</button>
-                <button type="button" class="seg-btn" data-lobby-theme="lava" style="padding:3px 7px;font-size:10px;">Lav</button>
-                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="padding:3px 7px;font-size:10px;">Zümrüt</button>
-                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="padding:3px 7px;font-size:10px;">Karbon</button>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+                <button type="button" class="seg-btn" data-lobby-theme="cyber" style="padding:8px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:24px;height:12px;border-radius:3px;background:linear-gradient(90deg,#0f172a,#22d3ee);border:1px solid rgba(34,211,238,0.5);"></span>Koyu</button>
+                <button type="button" class="seg-btn" data-lobby-theme="ice" style="padding:8px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:24px;height:12px;border-radius:3px;background:linear-gradient(90deg,#c8ebff,#7dd3fc);border:1px solid rgba(125,211,252,0.7);"></span>Buz</button>
+                <button type="button" class="seg-btn" data-lobby-theme="lava" style="padding:8px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:24px;height:12px;border-radius:3px;background:linear-gradient(90deg,#450a0a,#f97316);border:1px solid rgba(249,115,22,0.6);"></span>Lav</button>
+                <button type="button" class="seg-btn" data-lobby-theme="emerald" style="padding:8px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:24px;height:12px;border-radius:3px;background:linear-gradient(90deg,#022c22,#10b981);border:1px solid rgba(16,185,129,0.6);"></span>Zümrüt</button>
+                <button type="button" class="seg-btn" data-lobby-theme="carbon" style="padding:8px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,#0f172a,#1e293b);"><span style="width:24px;height:12px;border-radius:3px;background:linear-gradient(90deg,#18181b,#52525b);border:1px solid rgba(161,161,170,0.5);"></span>Karbon</button>
               </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="secondary-btn" id="btn-create-online" style="flex:1;font-size:12px;">+ Oda Oluştur</button>
