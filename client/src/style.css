@@ -326,7 +326,11 @@ body {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  #lobby-overlay {
+  body:not(.in-match) #hud-bar {
+  display: none !important;
+}
+
+#lobby-overlay {
     align-items: flex-start !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
@@ -381,6 +385,10 @@ body {
 }
 
 /* FC 27 Modern Clean Lobby Theme */
+body:not(.in-match) #hud-bar {
+  display: none !important;
+}
+
 #lobby-overlay {
   background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.08), rgba(2, 6, 23, 0.42) 75%) !important;
   backdrop-filter: blur(2px) !important;
