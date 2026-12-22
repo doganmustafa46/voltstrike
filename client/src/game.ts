@@ -190,14 +190,14 @@ export class NeonHockeyGame {
     if (!c) return;
     const th = String(this.config?.theme || 'neon').toLowerCase();
     const palettes: Record<string, { c0: string; c1: string; c2: string; line: string; text: string }> = {
-      ice: { c0: '#c8ebff', c1: '#b2dff9', c2: '#9cd4f5', line: 'rgba(15, 23, 42, 0.35)', text: 'rgba(15, 23, 42, 0.18)' },
-      buz: { c0: '#c8ebff', c1: '#b2dff9', c2: '#9cd4f5', line: 'rgba(15, 23, 42, 0.35)', text: 'rgba(15, 23, 42, 0.18)' },
-      cyber: { c0: '#2e1065', c1: '#170836', c2: '#090318', line: 'rgba(244, 114, 182, 0.28)', text: 'rgba(244, 114, 182, 0.12)' },
-      emerald: { c0: '#064e3b', c1: '#022c22', c2: '#011812', line: 'rgba(74, 222, 128, 0.22)', text: 'rgba(74, 222, 128, 0.1)' },
-      lava: { c0: '#450a0a', c1: '#2a0a0a', c2: '#140404', line: 'rgba(251, 146, 60, 0.22)', text: 'rgba(251, 146, 60, 0.1)' },
-      carbon: { c0: '#27272a', c1: '#18181b', c2: '#09090b', line: 'rgba(228, 228, 231, 0.2)', text: 'rgba(228, 228, 231, 0.08)' },
-      neon: { c0: '#0f172a', c1: '#070b19', c2: '#02040a', line: 'rgba(56, 189, 248, 0.16)', text: 'rgba(255, 255, 255, 0.06)' },
-      klasik: { c0: '#0f172a', c1: '#070b19', c2: '#02040a', line: 'rgba(56, 189, 248, 0.16)', text: 'rgba(255, 255, 255, 0.06)' },
+      ice: { c0: '#d8f1ff', c1: '#bce5fc', c2: '#a4daf8', line: 'rgba(15, 59, 102, 0.35)', text: 'rgba(15, 59, 102, 0.22)' },
+      buz: { c0: '#d8f1ff', c1: '#bce5fc', c2: '#a4daf8', line: 'rgba(15, 59, 102, 0.35)', text: 'rgba(15, 59, 102, 0.22)' },
+      cyber: { c0: '#13233f', c1: '#0e1a2f', c2: '#091224', line: 'rgba(56, 189, 248, 0.24)', text: 'rgba(56, 189, 248, 0.14)' },
+      emerald: { c0: '#0a634b', c1: '#064030', c2: '#03261c', line: 'rgba(74, 222, 128, 0.26)', text: 'rgba(74, 222, 128, 0.14)' },
+      lava: { c0: '#5c1414', c1: '#3b0e0e', c2: '#1f0606', line: 'rgba(251, 146, 60, 0.26)', text: 'rgba(251, 146, 60, 0.14)' },
+      carbon: { c0: '#323236', c1: '#222226', c2: '#121215', line: 'rgba(228, 228, 231, 0.22)', text: 'rgba(228, 228, 231, 0.1)' },
+      neon: { c0: '#13233f', c1: '#0e1a2f', c2: '#091224', line: 'rgba(56, 189, 248, 0.24)', text: 'rgba(56, 189, 248, 0.14)' },
+      klasik: { c0: '#13233f', c1: '#0e1a2f', c2: '#091224', line: 'rgba(56, 189, 248, 0.24)', text: 'rgba(56, 189, 248, 0.14)' },
     };
     const pal = palettes[th] || palettes.neon;
 
@@ -208,9 +208,35 @@ export class NeonHockeyGame {
     c.fillStyle = grad;
     c.fillRect(0, 0, ARENA_W, ARENA_H);
 
-    // Subtle center emblem & ice lines
+    // Stadyum ışığı
+    const spot = c.createRadialGradient(ARENA_W / 2, ARENA_H / 2, 20, ARENA_W / 2, ARENA_H / 2, ARENA_W * 0.45);
+    spot.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+    spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = spot;
+    c.fillRect(0, 0, ARENA_W, ARENA_H);
+
+    // Hafif saha grid çizgileri
     c.strokeStyle = pal.line;
-    c.lineWidth = 2;
+    c.lineWidth = 1;
+    c.save();
+    c.globalAlpha = 0.22;
+    for (let gx = 60; gx < ARENA_W; gx += 60) {
+      c.beginPath();
+      c.moveTo(gx, 14);
+      c.lineTo(gx, ARENA_H - 14);
+      c.stroke();
+    }
+    for (let gy = 60; gy < ARENA_H; gy += 60) {
+      c.beginPath();
+      c.moveTo(14, gy);
+      c.lineTo(ARENA_W - 14, gy);
+      c.stroke();
+    }
+    c.restore();
+
+    // Orta saha çizgisi, çemberi ve kale yayları
+    c.strokeStyle = pal.line;
+    c.lineWidth = 2.5;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 14);
     c.lineTo(ARENA_W / 2, ARENA_H - 14);
@@ -219,6 +245,20 @@ export class NeonHockeyGame {
     c.beginPath();
     c.arc(ARENA_W / 2, ARENA_H / 2, 74, 0, Math.PI * 2);
     c.stroke();
+
+    c.save();
+    c.fillStyle = 'rgba(56, 189, 248, 0.06)';
+    c.beginPath();
+    c.arc(12, ARENA_H / 2, 86, -Math.PI / 2, Math.PI / 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = 'rgba(244, 114, 182, 0.06)';
+    c.beginPath();
+    c.arc(ARENA_W - 12, ARENA_H / 2, 86, Math.PI / 2, -Math.PI / 2);
+    c.fill();
+    c.stroke();
+    c.restore();
 
     c.fillStyle = pal.text;
     c.font = '900 18px system-ui, sans-serif';
@@ -1013,10 +1053,20 @@ export class NeonHockeyGame {
     c.arc(ARENA_W / 2, ARENA_H / 2, 75, 0, Math.PI * 2);
     c.stroke();
 
-    // Sol (Cyan) ve Sağ (Magenta) çerçeve veya seçili çerçeve rengi
+    // Sol (Cyan) ve Sağ (Magenta) çerçeve + ambient glow + kale filesi
+    const thName = String(this.config?.theme || 'neon').toLowerCase();
+    const isIceTheme = thName === 'ice' || thName === 'buz';
     const borderCol = localStorage.getItem('neon_border_color') || 'cyber';
+    const leftCol = isIceTheme ? '#0c2d4d' : (borderCol === 'cyber' ? '#22d3ee' : borderCol);
+    const rightCol = isIceTheme ? '#0c2d4d' : (borderCol === 'cyber' ? '#f472b6' : borderCol);
+    const leftNetCol = isIceTheme ? 'rgba(2, 132, 199, 0.65)' : 'rgba(34, 211, 238, 0.35)';
+    const rightNetCol = isIceTheme ? 'rgba(190, 18, 60, 0.65)' : 'rgba(244, 114, 182, 0.35)';
+
+    c.save();
     c.lineWidth = 5;
-    c.strokeStyle = borderCol === 'cyber' ? '#22d3ee' : borderCol;
+    c.strokeStyle = leftCol;
+    c.shadowBlur = 16;
+    c.shadowColor = leftCol;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 12);
     c.lineTo(12, 12);
@@ -1026,7 +1076,8 @@ export class NeonHockeyGame {
     c.lineTo(ARENA_W / 2, ARENA_H - 12);
     c.stroke();
 
-    c.strokeStyle = borderCol === 'cyber' ? '#f472b6' : borderCol;
+    c.strokeStyle = rightCol;
+    c.shadowColor = rightCol;
     c.beginPath();
     c.moveTo(ARENA_W / 2, 12);
     c.lineTo(ARENA_W - 12, 12);
@@ -1035,6 +1086,30 @@ export class NeonHockeyGame {
     c.lineTo(ARENA_W - 12, ARENA_H - 12);
     c.lineTo(ARENA_W / 2, ARENA_H - 12);
     c.stroke();
+    c.restore();
+
+    // Kale fileleri (çapraz ızgara deseni)
+    c.save();
+    c.lineWidth = isIceTheme ? 1.5 : 1;
+    c.strokeStyle = leftNetCol;
+    for (let y = GOAL_TOP; y <= GOAL_BOT; y += 12) {
+      c.beginPath();
+      c.moveTo(2, y);
+      c.lineTo(12, y + 6);
+      c.moveTo(12, y);
+      c.lineTo(2, y + 6);
+      c.stroke();
+    }
+    c.strokeStyle = rightNetCol;
+    for (let y = GOAL_TOP; y <= GOAL_BOT; y += 12) {
+      c.beginPath();
+      c.moveTo(ARENA_W - 12, y);
+      c.lineTo(ARENA_W - 2, y + 6);
+      c.moveTo(ARENA_W - 2, y);
+      c.lineTo(ARENA_W - 12, y + 6);
+      c.stroke();
+    }
+    c.restore();
 
     // Kalkan çizgileri
     if (this.p1.shieldTimer > 0) {
@@ -1229,12 +1304,13 @@ export class NeonHockeyGame {
     // Gol Kutlama Yazısı veya Geri Sayım (üst üste binmez, koyu arka planla tampondan ayrışır)
     if (this.goalBannerTimer > 0) {
       c.save();
-      c.fillStyle = 'rgba(5, 8, 20, 0.78)';
-      c.fillRect(ARENA_W / 2 - 200, ARENA_H / 2 - 44, 400, 72);
+      c.font = '900 42px sans-serif';
+      const boxW = Math.max(400, c.measureText(this.goalBannerText).width + 64);
+      c.fillStyle = 'rgba(5, 8, 20, 0.82)';
+      c.fillRect(ARENA_W / 2 - boxW / 2, ARENA_H / 2 - 44, boxW, 72);
       c.fillStyle = '#fbbf24';
       c.shadowColor = '#f59e0b';
       c.shadowBlur = window.innerWidth < 900 ? 0 : 18;
-      c.font = '900 42px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(this.goalBannerText, ARENA_W / 2, ARENA_H / 2 - 8);
