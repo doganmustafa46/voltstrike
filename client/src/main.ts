@@ -9,9 +9,9 @@ const app = document.getElementById('app')!;
 app.innerHTML = `
   <div class="game-shell">
     <div class="scoreboard-bar">
-      <span class="score-p1" id="label-p1">PLAYER 1</span>
+      <span class="score-p1" id="label-p1" style="border-bottom:2px solid #22d3ee;padding-bottom:2px;">PLAYER 1</span>
       <span class="score-digits" id="score-digits">[ 00 - 00 ]</span>
-      <span class="score-p2" id="label-p2">AI BOT</span>
+      <span class="score-p2" id="label-p2" style="border-bottom:2px solid #f472b6;padding-bottom:2px;">AI BOT</span>
       <span class="match-timer" id="match-timer">02:00</span>
     </div>
 
@@ -94,6 +94,7 @@ app.innerHTML = `
               </div>
             </div>
           </div>
+          <div id="lobby-live-matches" style="display:none;width:100%;max-width:940px;margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(244,114,182,0.28);flex-direction:column;gap:8px;"></div>
         </div>
 
         <!-- Odalar & Çevrimiçi Oyuncular Tam Ekran Sekmesi -->
@@ -814,7 +815,19 @@ const renderRooms = () => {
   try {
   if (!onlineRoomsList) return;
   const list = cachedRooms.filter((r) => (roomFilter === 'all' ? true : r.status === roomFilter));
+  const rc = document.getElementById('rooms-count-badge');
+  if (rc) rc.textContent = String(list.length);
   onlineRoomsList.innerHTML = '';
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#94a3b8;';
+    empty.innerHTML = `
+      <div style="font-size:14px;font-weight:800;color:#e2e8f0;">Şu an açık oda yok</div>
+      <div style="font-size:12px;color:#64748b;">İlk odayı oluştur veya davet koduyla katıl.</div>
+      <button type="button" class="primary-btn" onclick="document.getElementById('btn-create-online')?.click()" style="margin-top:4px;padding:8px 14px;font-size:12px;font-weight:800;background:#00f0ff;color:#020617;border:none;border-radius:8px;">+ Oda Oluştur</button>
+    `;
+    onlineRoomsList.appendChild(empty);
+  }
   for (const r of list) {
     const row = document.createElement('div');
     row.style.cssText =
@@ -885,6 +898,33 @@ const renderRooms = () => {
     document.getElementById('btn-create-tournament')?.click();
   });
   onlineRoomsList.appendChild(arenaCard);
+  const liveBox = document.getElementById('lobby-live-matches');
+  if (liveBox) {
+    const liveRooms = cachedRooms.filter((r) => r.status === 'playing');
+    if (liveRooms.length === 0) {
+      liveBox.style.display = 'none';
+      liveBox.innerHTML = '';
+    } else {
+      liveBox.style.display = 'flex';
+      liveBox.innerHTML = `<div style="font-size:11px;font-weight:800;color:#f472b6;text-transform:uppercase;letter-spacing:0.6px;">🔴 CANLI MAÇLAR</div>` +
+        liveRooms.map((r) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(7,11,24,0.75);border:1px solid rgba(255,255,255,0.08);">
+            <span style="font-size:13px;font-weight:700;color:#f8fafc;">${r.name} <span style="color:#94a3b8;font-size:11px;">(${r.players}/${r.maxPlayers})</span></span>
+            <button type="button" class="secondary-btn" data-live-watch="${r.code}" style="padding:5px 12px;font-size:11px;font-weight:800;color:#22d3ee;border-color:rgba(34,211,238,0.45);">👁️ İzle</button>
+          </div>
+        `).join('');
+      liveBox.querySelectorAll('[data-live-watch]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = (btn as HTMLElement).dataset.liveWatch || '';
+          const rm = await net.spectateRoom(code, getPilot());
+          if (rm) {
+            if (rm.status === 'playing') startMatch();
+            else openWaiting(rm);
+          }
+        });
+      });
+    }
+  }
   } catch (err) {
     console.error('renderRooms error:', err);
   }

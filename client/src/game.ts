@@ -1301,6 +1301,26 @@ export class NeonHockeyGame {
 
     c.restore();
 
+    // Maç başlangıcında kendi raketinin üstünde SEN etiketi ve halka nabzı
+    if (this.countdownTimer > 0 || (this.config.durationSec - this.timeLeft) < 3.0) {
+      const myPaddle = this.p1;
+      const pulse = 1 + 0.18 * Math.sin(performance.now() * 0.008);
+      c.save();
+      c.strokeStyle = '#22d3ee';
+      c.lineWidth = 2.5;
+      c.globalAlpha = 0.75;
+      c.beginPath();
+      c.arc(myPaddle.x, myPaddle.y, (myPaddle.radius + 10) * pulse, 0, Math.PI * 2);
+      c.stroke();
+      c.globalAlpha = 1;
+      c.fillStyle = '#22d3ee';
+      c.font = '900 13px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'bottom';
+      c.fillText('SEN', myPaddle.x, myPaddle.y - myPaddle.radius - 12);
+      c.restore();
+    }
+
     // Gol Kutlama Yazısı veya Geri Sayım (üst üste binmez, koyu arka planla tampondan ayrışır)
     if (this.goalBannerTimer > 0) {
       c.save();
