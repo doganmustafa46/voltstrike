@@ -583,3 +583,13 @@ canvas, #game-canvas, canvas#game {
   z-index: 950;
   animation: specFloatUp 1.1s ease-out forwards;
 }
+
+#waiting-room-view {
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+#waiting-room-view .seg-btn:not(:disabled) {
+  pointer-events: auto;
+  cursor: pointer;
+}
