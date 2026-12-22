@@ -52,14 +52,14 @@ app.innerHTML = `
         <div id="lobby-main-grid" style="display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:32px 16px 24px;background-color:#070b18;background-image:linear-gradient(rgba(0,240,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.035) 1px,transparent 1px),radial-gradient(circle at 20% 25%,rgba(0,240,255,0.08),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,0,168,0.06),transparent 45%);background-size:36px 36px,36px 36px,100% 100%,100% 100%;border-radius:16px;">
           <div style="width:100%;max-width:940px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:stretch;">
             <!-- Sol Kolon: Profil & Durum -->
-            <div style="height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
+            <div style="height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:20px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.2);box-shadow:0 0 24px rgba(0,240,255,0.06);">
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.8px;">Oyuncu Kimliği</span>
                 <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                  <span style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
-                  <span style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. ${Math.max(1, Math.floor(Number(localStorage.getItem('neon_wins') || 0) / 3) + 1)} • ${Number(localStorage.getItem('neon_elo') || localStorage.getItem('neon_mmr') || 1000)} MMR</span>
+                  <span id="lobby-identity-name" style="font-size:18px;font-weight:900;color:#f8fafc;">${localStorage.getItem('neon_pilot') || 'Pilot'}</span>
+                  <span id="lobby-identity-meta" style="font-size:13px;font-weight:800;color:#00f0ff;">Sv. 1 • 1000 MMR</span>
                 </div>
-                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(((Number(localStorage.getItem('neon_elo') || localStorage.getItem('neon_mmr') || 1000) % 500) / 500) * 100))}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
+                <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div id="lobby-identity-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#ff00a8);transition:width 0.3s ease;"></div></div>
               </div>
 
               <div id="lobby-daily-quest-box" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);"></div>
@@ -67,6 +67,14 @@ app.innerHTML = `
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(255,255,255,0.06);">
                 <span style="font-size:12px;font-weight:700;color:#cbd5e1;">🏆 En Yüksek Şut Hızı</span>
                 <b id="strip-max-kmh" style="font-size:16px;font-weight:900;color:#f8fafc;">${Number(localStorage.getItem('neon_max_kmh') || 0)} KM/S</b>
+              </div>
+
+              <div id="lobby-league-tier-box" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(7,11,24,0.7);border:1px solid rgba(0,240,255,0.16);">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;">Lig Kademesi</span>
+                  <span id="lobby-league-tier-name" style="font-size:14px;font-weight:900;color:#f8fafc;">🥉 Amatör Lig</span>
+                </div>
+                <span id="lobby-league-next" style="font-size:11px;font-weight:700;color:#00f0ff;">Sonraki Lige: 100 MMR</span>
               </div>
             </div>
 
@@ -102,9 +110,12 @@ app.innerHTML = `
               </div>
             </div>
           </div>
-          <div id="lobby-weekly-top3" style="width:100%;max-width:940px;margin-top:12px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);display:flex;flex-direction:column;gap:8px;">
-            <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.6px;">🏅 Canlı Sıralama (Haftalık)</span>
-            <div id="lobby-weekly-top3-list" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#94a3b8;">Henüz kayıtlı sıralama yok.</div>
+          <div id="lobby-weekly-top3" style="width:100%;max-width:940px;margin-top:12px;padding:14px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.18);display:flex;flex-direction:column;gap:10px;box-sizing:border-box;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:11px;font-weight:800;color:#00f0ff;text-transform:uppercase;letter-spacing:0.6px;">🏅 Canlı Sıralama (Haftalık)</span>
+              <span style="font-size:11px;color:#64748b;">Katılmak için Dereceli Maç oyna!</span>
+            </div>
+            <div id="lobby-weekly-top3-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;"></div>
           </div>
           <div id="lobby-live-matches" style="display:none;width:100%;max-width:940px;margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(12,18,34,0.88);border:1px solid rgba(244,114,182,0.28);flex-direction:column;gap:8px;"></div>
         </div>
@@ -1484,13 +1495,44 @@ if (!localStorage.getItem('neon_reset_v1')) {
 }
 
 const updateProfileUI = () => {
+  const lv = getPlayerLevel();
+  const vc = Number(localStorage.getItem('neon_vc') || 100);
+  const mmr = Number(localStorage.getItem('neon_elo') || 1000);
+  const pilot = localStorage.getItem('neon_pilot') || 'Pilot';
   const navSum = document.getElementById('nav-player-summary');
   if (navSum) {
-    const lv = getPlayerLevel();
-    const vc = Number(localStorage.getItem('neon_vc') || 100);
-    const mmr = Number(localStorage.getItem('neon_elo') || 1000);
     navSum.textContent = `Sv.${lv} • ${vc} VC • ${mmr} MMR`;
   }
+  const idName = document.getElementById('lobby-identity-name');
+  if (idName) idName.textContent = pilot;
+  const idMeta = document.getElementById('lobby-identity-meta');
+  if (idMeta) idMeta.textContent = `Sv. ${lv} • ${mmr} MMR`;
+  const idBar = document.getElementById('lobby-identity-bar') as HTMLElement | null;
+  const tier = getLeagueTier(mmr);
+  if (idBar) {
+    const pct = tier.next ? Math.max(0, Math.min(100, Math.round(((mmr - tier.min) / (tier.next - tier.min)) * 100))) : 100;
+    idBar.style.width = `${pct}%`;
+  }
+  const ltName = document.getElementById('lobby-league-tier-name');
+  if (ltName) ltName.textContent = `🏆 ${tier.name}`;
+  const ltNext = document.getElementById('lobby-league-next');
+  if (ltNext) ltNext.textContent = tier.next ? `Sonraki Lige: ${Math.max(0, tier.next - mmr)} MMR` : 'En Üst Lig';
+
+  const top3El = document.getElementById('lobby-weekly-top3-list');
+  if (top3El) {
+    let st: any = { players: {} };
+    try { st = JSON.parse(localStorage.getItem('neon_weekly_league_v1') || '{"players":{}}'); } catch {}
+    const sorted = Object.values(st.players || {}).sort((a: any, b: any) => (b.pts - a.pts) || ((b.gf - b.ga) - (a.gf - a.ga)) || (b.mmr - a.mmr));
+    top3El.innerHTML = [0, 1, 2].map((idx) => {
+      const p: any = sorted[idx];
+      if (!p) {
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(7,11,24,0.65);border:1px dashed rgba(255,255,255,0.1);color:#64748b;font-size:12px;"><span><b>#${idx + 1}</b> Bekleniyor...</span><span>—</span></div>`;
+      }
+      const badge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(7,11,24,0.85);border:1px solid rgba(0,240,255,0.18);font-size:12px;"><span style="font-weight:800;color:#f8fafc;">${badge} #${idx + 1} ${p.name}</span><span style="font-weight:900;color:#00f0ff;">${p.pts} P</span></div>`;
+    }).join('');
+  }
+
   renderLobbyDailyQuest();
   const wins = Number(localStorage.getItem('neon_wins') || 0);
   const losses = Number(localStorage.getItem('neon_losses') || 0);
