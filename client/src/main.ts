@@ -1284,11 +1284,11 @@ const advanceDailyQuest = (type: 'match' | 'shot', data: { won?: boolean; goals?
 
 let currentMatchMaxKmh = 0;
 const getLeagueTier = (mmr: number) => {
-  if (mmr >= 1800) return { name: '💎 Elmas', next: null as number | null, min: 1800 };
-  if (mmr >= 1500) return { name: '💠 Platin', next: 1800, min: 1500 };
-  if (mmr >= 1300) return { name: '🥇 Altın', next: 1500, min: 1300 };
-  if (mmr >= 1100) return { name: '🥈 Gümüş', next: 1300, min: 1100 };
-  return { name: '🥉 Bronz', next: 1100, min: 0 };
+  if (mmr >= 1800) return { name: '🏆 Süper Lig', next: null as number | null, min: 1800 };
+  if (mmr >= 1500) return { name: '🥇 1. Lig', next: 1800, min: 1500 };
+  if (mmr >= 1300) return { name: '🥈 2. Lig', next: 1500, min: 1300 };
+  if (mmr >= 1100) return { name: '🥉 3. Lig', next: 1300, min: 1100 };
+  return { name: '⚡ Amatör Lig', next: 1100, min: 0 };
 };
 
 const renderLeagueView = () => {
@@ -1301,15 +1301,18 @@ const renderLeagueView = () => {
   lv.innerHTML = `
     <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(0,240,255,0.22);display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:18px;font-weight:900;color:#f8fafc;">${tier.name} Ligi</span>
+        <span style="font-size:18px;font-weight:900;color:#f8fafc;">${tier.name}</span>
         <span style="font-size:14px;font-weight:800;color:#00f0ff;">${mmr} MMR</span>
       </div>
       <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00f0ff,#ff00a8);"></div></div>
-      <div style="font-size:12px;color:#94a3b8;">${tier.next ? `Sonraki lige kalan: <b style="color:#f8fafc;">${rem} MMR</b>` : 'En yüksek ligdesin!'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12px;color:#94a3b8;">${tier.next ? `Sonraki lige kalan: <b style="color:#f8fafc;">${rem} MMR</b>` : 'En yüksek ligdesin!'}</span>
+        <button type="button" class="primary-btn" onclick="document.getElementById('btn-start')?.click()" style="padding:7px 14px;font-size:12px;font-weight:900;background:#00f0ff;color:#020617;border:none;border-radius:8px;">⚡ Dereceli Maç Oyna</button>
+      </div>
     </div>
     <div style="padding:18px;border-radius:16px;background:rgba(12,18,34,0.88);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px;">
-      <span style="font-size:13px;font-weight:900;color:#f8fafc;">Haftalık Lig Sıralaması</span>
-      <div style="font-size:12px;color:#94a3b8;">Bronz (&lt;1100) • Gümüş (1100+) • Altın (1300+) • Platin (1500+) • Elmas (1800+)</div>
+      <span style="font-size:13px;font-weight:900;color:#f8fafc;">${tier.name} — Haftalık Puan Tablosu</span>
+      <div style="font-size:12px;color:#94a3b8;">Amatör Lig (&lt;1100) • 3. Lig (1100+) • 2. Lig (1300+) • 1. Lig (1500+) • Süper Lig (1800+)</div>
       <div id="league-standings-list" style="font-size:12px;color:#cbd5e1;">${document.getElementById('online-standings-list')?.innerHTML || 'Henüz kayıtlı sıralama yok.'}</div>
     </div>
   `;
